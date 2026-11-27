@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CertiVerf V2.2 Private Decryption</title>
+    <style>
+        body {
+            font: 16px system-ui;
+            max-width: 650px;
+            margin: 3rem auto;
+            padding: 1rem;
+            line-height: 1.6
+        }
+
+        label {
+            display: block;
+            margin: 1.2rem 0
+        }
+
+        button {
+            padding: .7rem 1rem
+        }
+
+        #status {
+            white-space: pre-wrap
+        }
+    </style>
+</head>
+
+<body>
+    <h1>CertiVerf V2.2: University-only PDF recovery</h1>
+    <p>Runs locally in your browser. Select the private recovery record and the encrypted <code>.cvfenc</code> file
+        retrieved from its IPFS CID. Never upload or share the private recovery record.</p><label>Private recovery
+        record (.json) <input id="record" type="file" accept=".json"></label><label>Encrypted certificate (.cvfenc)
+        <input id="cipher" type="file" accept=".cvfenc,application/octet-stream"></label><button id="decrypt">Decrypt
+        and verify PDF</button>
+    <p id="status" role="status"></p>
+    <script>
+        const hexBytes = h => { if (typeof h !== 'string' || !/^0x(?:[a-f\d]{2})+$/i.test(h)) throw Error('Invalid hexadecimal key or IV'); return Uint8Array.from(h.slice(2).match(/../g), x => parseInt(x, 16)); };
+        const digest = async b => '0x' + Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', b)), x => x.toString(16).padStart(2, '0')).join('');
+        document.getElementById('decrypt').onclick = async () => {
+            const status = document.getElementById('status'); status.textContent = 'Decrypting locally…'; try {
+                const recordFile = document.getElementById('record').files[0], encryptedFile = document.getElementById('cipher').files[0]; if (!recordFile || !encryptedFile) throw Error('Select both files.');
+                const r = JSON.parse(await recordFile.text()); if (r.format !== 'certiverf-aes256gcm-v1') throw Error('Unsupported record format.');
+                const encrypted = await encryptedFile.arrayBuffer(); if (await digest(encrypted) !== r.ciphertextHash.toLowerCase()) throw Error('Encrypted file hash mismatch.');
+                const key = await crypto.subtle.importKey('raw', hexBytes(r.aes256Key), { name: 'AES-GCM' }, false, ['decrypt']);
+                const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: hexBytes(r.iv) }, key, encrypted);
+                if (await digest(plain) !== r.docHash.toLowerCase()) throw Error('Original PDF SHA-256 mismatch.');
+                if (new TextDecoder().decode(plain.slice(0, 5)) !== '%PDF-') throw Error('Recovered file is not a PDF.');
+                const url = URL.createObjectURL(new Blob([plain], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = url; a.download = 'certiverf-recovered-certificate.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000); status.textContent = 'Verified. PDF downloaded. Decryption key remains on this device.';
+            } catch (e) { status.textContent = 'Failed: ' + e.message; }
+        };
+    </script>
+</body>
+
+</html>

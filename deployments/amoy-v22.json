@@ -1,0 +1,14 @@
+{
+  "network": "polygon-amoy",
+  "chainId": 80002,
+  "deployer": "0x44F586b4991B622fC44b31225aAE0B85415EfB6e",
+  "institutionRegistry": "0x8be1D3106d14dEa2079683dC42e16E2F0D5cBB8a",
+  "certificateRegistry": "0x6270cd6EaDA9B0867dE9Ba51Ae201fE962Fb1aE9",
+  "institutionTxHash": "0xc9341aba4e8cba00ade532e6bf0452f37d700efea9ef245b081d4d320bcef84b",
+  "certificateTxHash": "0x42ef2d2168a6844bca17580407caff5f8cd644a22ad28844b03e9deee375b808",
+  "institutionBlock": 53031573,
+  "certificateBlock": 53031579,
+  "institutionGasUsed": "1570892",
+  "certificateGasUsed": "741099",
+  "deployedAt": "2026-11-16T18:36:47.033Z"
+}

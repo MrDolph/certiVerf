@@ -13,8 +13,7 @@ async function main() {
   if (!isHash(metaHash) || !/^[A-Z0-9_-]{2,24}$/.test(expectedCode || ''))
     fail('Usage: node storage-reconcile.cjs 0x<METAHASH> INSTITUTION_CODE');
   const rpc = process.env.AMOY_RPC_URL;
-  const contractAddress = process.env.CERTIFICATE_REGISTRY_ADDRESS ||
-    '0x30d5AEa8d649856a7f986d8D41DA314145Ecd6f5';
+  const contractAddress = require('./certiverf-v2_2-config.js').legacy.certificateRegistry;
   if (!rpc || !ethers.isAddress(contractAddress)) fail('Missing RPC or valid certificate registry address');
   const provider = new ethers.JsonRpcProvider(rpc);
   const net = await provider.getNetwork();
@@ -29,7 +28,7 @@ async function main() {
   if (!inst || inst.code !== expectedCode) fail('On-chain issuer does not match NUC wallet mapping and institution code');
   if (!isCid(c.ipfsCid) || !isHash(c.docHash)) fail('On-chain certificate CID or document hash is invalid');
   const gateway = (process.env.PINATA_GATEWAY_URL || 'https://gateway.pinata.cloud').replace(/\/$/, '');
-  const response = await fetch(`${gateway}/ipfs/${encodeURIComponent(c.ipfsCid)}`, {signal: AbortSignal.timeout(45000)});
+  const response = await fetch(`${gateway}/ipfs/${encodeURIComponent(c.ipfsCid)}`, { signal: AbortSignal.timeout(45000) });
   if (!response.ok) fail(`IPFS retrieval failed (HTTP ${response.status})`);
   const length = Number(response.headers.get('content-length') || 0);
   if (length > 10 * 1024 * 1024) fail('IPFS document exceeds 10MB audit limit');
@@ -37,18 +36,18 @@ async function main() {
   const chunks = [];
   let size = 0;
   while (true) {
-    const {done,value} = await reader.read();
+    const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
     if (size > 10 * 1024 * 1024) { await reader.cancel(); fail('IPFS document exceeds 10MB audit limit'); }
     chunks.push(Buffer.from(value));
   }
   const bytes = Buffer.concat(chunks);
-  if (bytes.subarray(0,5).toString() !== '%PDF-') fail('IPFS object is not a PDF');
+  if (bytes.subarray(0, 5).toString() !== '%PDF-') fail('IPFS object is not a PDF');
   const digest = '0x' + crypto.createHash('sha256').update(bytes).digest('hex');
   if (digest.toLowerCase() !== c.docHash.toLowerCase()) fail('SHA-256 mismatch between IPFS PDF and on-chain docHash');
   const rows = fs.existsSync(inventoryFile)
-    ? fs.readFileSync(inventoryFile,'utf8').split(/\r?\n/).filter(Boolean).map(JSON.parse)
+    ? fs.readFileSync(inventoryFile, 'utf8').split(/\r?\n/).filter(Boolean).map(JSON.parse)
     : [];
   const matches = rows.filter(r => (r.metaHash || '').toLowerCase() === metaHash.toLowerCase() ||
     (r.cid === c.ipfsCid && (r.docHash || '').toLowerCase() === digest.toLowerCase()));

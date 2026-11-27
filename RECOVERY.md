@@ -1,0 +1,5 @@
+# CertiVerf recovery candidate
+
+Use a separate folder. Do not overwrite your existing project. Copy your existing .env and private directory locally into this folder; never upload them. Existing registry address variables are no longer used by runtime; public addresses live in certiverf-v2_2-config.js. Run npm ci then node server.cjs and open http://localhost:8085. No deployment command is required.
+
+V1 and active V2.2 have separate configuration. V2.2 verification tries the previous configured V2.2 registry only on an explicit not-found revert; its ABI and live availability still need testing. The old workspace script was not loaded by index.html; integrated issuance is in scripts.js. Original archive retains the unused workspace, backups, migration utility and private evidence. Legacy storage administration remains tied to V1. The public read RPC proxy has a basic global rate cap; production abuse protection and persistence still need review. Rotate the previously embedded Alchemy key. On Render set HOST=0.0.0.0 and use persistent private storage if needed. Do not publish until runtime tests pass.
