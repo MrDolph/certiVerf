@@ -510,7 +510,7 @@ async function onPdf(input) {
 // V2.2 uses salted commitments; never upload a plaintext student PDF to public IPFS.
 const CV22_REGISTRY = window.CERTIVERF_CONFIG.active.institutionRegistry;
 const CV22_CERTIFICATE = window.CERTIVERF_CONFIG.active.certificateRegistry;
-const CV22_REG_ABI = ['function isActiveIssuer(address) view returns (bool)', 'function institutionIdOf(address) view returns (uint256)'];
+const CV22_REG_ABI = ['function isActiveIssuer(address) view returns (bool)', 'function institutionIdOf(address) view returns (uint256)', 'function getInstitution(uint256) view returns ((string name,string acronym,string website,address currentWallet,uint8 status))'];
 const CV22_CERT_ABI = ['function issueCertificate(bytes32,bytes32,bytes32,bytes32,bytes32) returns (bytes32)', 'event CertificateIssued(bytes32 indexed certificateId,bytes32 indexed logicalId,uint256 indexed institutionId,address issuer,bytes32 docHash,bytes32 metadataCommitment)'];
 function cvIssueVersionChanged() {
     const v = document.getElementById('issueVersion').value;
@@ -522,6 +522,13 @@ function cvIssueVersionChanged() {
     document.getElementById('issueBtn').disabled = v === 'v1' && !cvV1Upload;
     if (v === 'v1' && document.getElementById('certPdf').files[0] && !cvV1Upload) onPdf(document.getElementById('certPdf'));
 }
+function cvStudentNames() {
+ const get=id=>document.getElementById(id).value.trim();
+ const surname=get('stuSurname'),firstName=get('stuFirstName'),otherNames=get('stuOtherNames');
+ document.getElementById('stuName').value=[surname,firstName,otherNames].filter(Boolean).join(' ');
+ return {surname,firstName,otherNames};
+}
+function cvPrivatePart(v){return String(v).normalize('NFC').trim().toUpperCase().replace(/[<>:"/\\|?*\x00-\x1f\x7f\s]+/g,'_').replace(/[. ]+$/g,'').slice(0,48)||'UNKNOWN';}
 function cv22SavePrivateRecord(record,filename) {
     const blob=new Blob([JSON.stringify(record,null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob);
@@ -545,6 +552,8 @@ async function cv22UploadEncrypted(file,hash) {
     return result;
 }
 async function cvIssueV22() {
+    const student=cvStudentNames();
+    if(!student.surname || !student.firstName){setSt('issueSt','error','Enter surname and first name.');return;}
     const btn = document.getElementById('issueBtn');
     if (btn.disabled) return;
     const get = id => document.getElementById(id).value.trim();
@@ -556,6 +565,11 @@ async function cvIssueV22() {
     try {
         const reg=new ethers.Contract(CV22_REGISTRY,CV22_REG_ABI,cv22Reader());
         if (!(await reg.isActiveIssuer(userAddress))) throw new Error('This wallet is not an active V2.2 institution issuer. NUC must approve it in the V2.2 registry.');
+        const institutionId=await reg.institutionIdOf(userAddress);
+        const institution=await reg.getInstitution(institutionId);
+        const institutionCode=String(institution.acronym ?? institution[1] ?? '').trim();
+        if(!institutionCode) throw Error('Institution acronym unavailable.');
+        const privatePrefix=[institutionCode,id,student.surname].map(cvPrivatePart).join('-');
         const chain=await provider.getNetwork();
         if (Number(chain.chainId)!==80002) throw new Error('Switch MetaMask to Polygon Amoy (80002).');
         if (!pdf.name.toLowerCase().endsWith('.pdf') || pdf.size>10*1024*1024) throw new Error('Select a PDF of at most 10 MB.');
@@ -584,9 +598,9 @@ async function cvIssueV22() {
         const recovery={version:'v2.2',format:'certiverf-aes256gcm-v1',
           encryptedCid:stored.cid,ciphertextHash,docHash,iv:hex(iv),aes256Key:hex(rawKey),
           salt,logicalId,identityCommitment,metadataCommitment,
-          studentName:name,studentId:id,programme:prog,degreeClass:cls,completionYear:year,email};
+          institutionCode,institutionId:String(institutionId),studentSurname:student.surname,studentFirstName:student.firstName,studentOtherNames:student.otherNames,keyId:'CVF-KEY-'+privatePrefix+'-'+logicalId.slice(2,26),certificateRegistry:CV22_CERTIFICATE,studentName:name,studentId:id,programme:prog,degreeClass:cls,completionYear:year,email};
         // Save recovery material BEFORE submitting the blockchain transaction.
-        cv22SavePrivateRecord(recovery,'certiverf-v22-RECOVERY-'+stored.cid.slice(0,12)+'.json');
+        cv22SavePrivateRecord(recovery,'CertiVerf-'+privatePrefix+'-'+stored.cid.slice(-12)+'-RECOVERY-PRIVATE.json');
         const cert=new ethers.Contract(CV22_CERTIFICATE,CV22_CERT_ABI,signer);
         const args=[logicalId,identityCommitment,metadataCommitment,docHash,ethers.ZeroHash];
         const estimated=await cert.issueCertificate.estimateGas(...args);
@@ -598,7 +612,7 @@ async function cvIssueV22() {
         for (const log of receipt.logs) { try { const ev=cert.interface.parseLog(log); if(ev?.name==='CertificateIssued') {certificateId=ev.args.certificateId;break;} }catch{} }
         if(!certificateId) throw new Error('Transaction confirmed but certificate ID could not be extracted. Inspect '+tx.hash);
         const record={...recovery,certificateId,transactionHash:tx.hash};
-        cv22SavePrivateRecord(record,'certiverf-v22-'+certificateId.slice(2,14)+'-private-record.json');
+        cv22SavePrivateRecord(record,'CertiVerf-'+privatePrefix+'-'+certificateId.slice(2,14)+'-PRIVATE.json');
         document.getElementById('issuedHash').textContent=certificateId;
         document.getElementById('issueResult').style.display='block';
         const qr=document.getElementById('issueQR'); qr.style.display='flex';
@@ -610,6 +624,8 @@ async function cvIssueV22() {
 }
 
 async function doIssue(options = {}) {
+    const student=cvStudentNames();
+    if(!student.surname || !student.firstName){setSt('issueSt','error','Enter surname and first name.');return;}
     if (document.getElementById('issueVersion')?.value === 'v2.2') return cvIssueV22();
     const diagnostic = options?.diagnostic === true;
     const btn = document.getElementById("issueBtn");

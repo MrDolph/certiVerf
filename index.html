@@ -242,8 +242,8 @@
         <div class="card" id="issueCard" style="display:none">
           <div class="card-hdr">
             <div>
-              <h2>Issue a Certificate</h2>
-              <p>All data is permanently stored on the blockchain — review before submitting</p>
+              <h2>Issue a Certificate</h2><a class="btn btn-ghost btn-sm" href="./decrypt-v22.html">Private Certificate Recovery</a>
+              <p>Review before submitting. V1 publishes graduate data; V2.2 stores commitments and encrypted PDF.</p>
             </div>
           </div>
           <div class="card-body">
@@ -252,8 +252,9 @@
               <div class="hint" id="issueVersionHint">V1 stores graduate details on-chain and uploads the PDF to IPFS. Only use test data.</div>
             </div>
             <div class="fg">
-              <div class="field"><label>Student Full Name <span class="req">*</span></label><input type="text"
-                  id="stuName" placeholder="e.g. Fatai Olalekan" /></div>
+              <div class="field"><label for="stuSurname">Surname <span class="req">*</span></label><input id="stuSurname" type="text" autocomplete="family-name" /></div>
+<div class="field"><label for="stuFirstName">First Name <span class="req">*</span></label><input id="stuFirstName" type="text" autocomplete="given-name" /></div>
+<div class="field"><label for="stuOtherNames">Other Names</label><input id="stuOtherNames" type="text" autocomplete="additional-name" /></div><input type="hidden" id="stuName" />
               <div class="field"><label>Student Matric / ID <span class="req">*</span></label><input type="text"
                   id="stuId" placeholder="e.g. CSC/2020/001" /></div>
               <div class="field full"><label>Degree Programme <span class="req">*</span></label><input type="text"

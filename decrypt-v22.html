@@ -5,51 +5,28 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>CertiVerf V2.2 Private Decryption</title>
-    <style>
-        body {
-            font: 16px system-ui;
-            max-width: 650px;
-            margin: 3rem auto;
-            padding: 1rem;
-            line-height: 1.6
-        }
-
-        label {
-            display: block;
-            margin: 1.2rem 0
-        }
-
-        button {
-            padding: .7rem 1rem
-        }
-
-        #status {
-            white-space: pre-wrap
-        }
-    </style>
+    <link rel="stylesheet" href="./styles.css"><style>main{max-width:800px;margin:32px auto;padding:16px}main label{display:block;margin:18px 0}main input{display:block;width:100%;margin-top:8px}#status,#recordInfo{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}</style>
 </head>
 
-<body>
-    <h1>CertiVerf V2.2: University-only PDF recovery</h1>
-    <p>Runs locally in your browser. Select the private recovery record and the encrypted <code>.cvfenc</code> file
-        retrieved from its IPFS CID. Never upload or share the private recovery record.</p><label>Private recovery
-        record (.json) <input id="record" type="file" accept=".json"></label><label>Encrypted certificate (.cvfenc)
-        <input id="cipher" type="file" accept=".cvfenc,application/octet-stream"></label><button id="decrypt">Decrypt
-        and verify PDF</button>
-    <p id="status" role="status"></p>
-    <script>
+<body><main><a href="./" class="btn btn-ghost">Back to dashboard</a><div class="card" style="margin-top:16px"><div class="card-hdr"><h2>CertiVerf V2.2 | Private Certificate Recovery</h2></div><div class="card-body"><p>Keep the private JSON confidential. Decryption runs locally. Possession of the key permits recovery.</p><label>Private recovery record (.json)<input id="record" type="file" accept=".json"></label><p id="recordInfo"></p><label>Encrypted certificate (optional for automatic IPFS retrieval)<input id="cipher" type="file" accept=".cvfenc,application/octet-stream"></label><button class="btn btn-green" id="decrypt">Decrypt and recover PDF</button><p id="status" role="status"></p><a id="verifyLink" class="btn btn-ghost" hidden>Verify on Blockchain</a></div></div></main><script>
         const hexBytes = h => { if (typeof h !== 'string' || !/^0x(?:[a-f\d]{2})+$/i.test(h)) throw Error('Invalid hexadecimal key or IV'); return Uint8Array.from(h.slice(2).match(/../g), x => parseInt(x, 16)); };
         const digest = async b => '0x' + Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', b)), x => x.toString(16).padStart(2, '0')).join('');
-        document.getElementById('decrypt').onclick = async () => {
+        document.getElementById('record').onchange=async()=>{const info=document.getElementById('recordInfo');document.getElementById('verifyLink').hidden=true;info.textContent='';try{const f=document.getElementById('record').files[0];if(!f)return;const r=JSON.parse(await f.text());if(r.format!=='certiverf-aes256gcm-v1')throw Error('Unsupported format');info.textContent=['Institution: '+(r.institutionCode||'Historical record'),'Student: '+(r.studentName||'Unknown'),'Matric: '+(r.studentId||'Unknown'),'Key ID: '+(r.keyId||'Legacy record')].join('\n');}catch(e){info.textContent=e.message;}};
+ document.getElementById('decrypt').onclick = async () => {
             const status = document.getElementById('status'); status.textContent = 'Decrypting locally…'; try {
-                const recordFile = document.getElementById('record').files[0], encryptedFile = document.getElementById('cipher').files[0]; if (!recordFile || !encryptedFile) throw Error('Select both files.');
+                const recordFile = document.getElementById('record').files[0], encryptedFile = document.getElementById('cipher').files[0]; if (!recordFile) throw Error('Select a private recovery record.');
                 const r = JSON.parse(await recordFile.text()); if (r.format !== 'certiverf-aes256gcm-v1') throw Error('Unsupported record format.');
-                const encrypted = await encryptedFile.arrayBuffer(); if (await digest(encrypted) !== r.ciphertextHash.toLowerCase()) throw Error('Encrypted file hash mismatch.');
+                let encrypted;
+if(encryptedFile){encrypted=await encryptedFile.arrayBuffer();}else{
+ if(!/^[a-zA-Z0-9]{20,120}$/.test(r.encryptedCid||''))throw Error('Invalid CID. Select encrypted file manually.');
+ try{const res=await fetch('https://gateway.pinata.cloud/ipfs/'+encodeURIComponent(r.encryptedCid),{signal:AbortSignal.timeout(30000),credentials:'omit',referrerPolicy:'no-referrer'});if(!res.ok)throw Error('Gateway unavailable');encrypted=await res.arrayBuffer();}catch{throw Error('Automatic retrieval failed. Select the encrypted file manually.');}
+}
+if(encrypted.byteLength>10*1024*1024+16)throw Error('Encrypted file too large.'); if (await digest(encrypted) !== r.ciphertextHash.toLowerCase()) throw Error('Encrypted file hash mismatch.');
                 const key = await crypto.subtle.importKey('raw', hexBytes(r.aes256Key), { name: 'AES-GCM' }, false, ['decrypt']);
                 const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: hexBytes(r.iv) }, key, encrypted);
                 if (await digest(plain) !== r.docHash.toLowerCase()) throw Error('Original PDF SHA-256 mismatch.');
                 if (new TextDecoder().decode(plain.slice(0, 5)) !== '%PDF-') throw Error('Recovered file is not a PDF.');
-                const url = URL.createObjectURL(new Blob([plain], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = url; a.download = 'certiverf-recovered-certificate.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000); status.textContent = 'Verified. PDF downloaded. Decryption key remains on this device.';
+                const url = URL.createObjectURL(new Blob([plain], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = url; a.download = 'certiverf-recovered-certificate.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000); status.textContent='PDF recovered. Local integrity check passed. Verify the recovered PDF against the blockchain separately.';const link=document.getElementById('verifyLink');if(/^0x[a-f0-9]{64}$/i.test(r.certificateId||'')){link.href='./?version=v2.2&hash='+encodeURIComponent(r.certificateId);link.hidden=false;}
             } catch (e) { status.textContent = 'Failed: ' + e.message; }
         };
     </script>
