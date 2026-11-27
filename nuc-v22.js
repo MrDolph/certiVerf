@@ -38,6 +38,7 @@ async function cv22InstitutionRefresh() {
     const id = await reg.institutionIdOf(userAddress);
     if (id > 0n) {
       const inst = await reg.getInstitution(id); const active = await reg.isActiveIssuer(userAddress);
+      if (inst.currentWallet.toLowerCase() === userAddress.toLowerCase()) document.getElementById('histCard').style.display = 'block';
       el.textContent = 'Institution #' + id + ' — ' + CV22_GOV_STATUS[Number(inst.status)] + '; ' + (active ? 'Authorised to issue V2.2 certificates.' : 'Not authorised to issue V2.2 certificates with this wallet.'); return;
     }
     const req = await reg.requests(userAddress);

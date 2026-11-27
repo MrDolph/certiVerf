@@ -264,6 +264,7 @@ async function connectWallet() {
 }
 
 function disconnectWallet() {
+    ++cvHistoryRun; ++cvStatsRun; window._histData=[]; window._statsData=null; document.getElementById("histContent").textContent="Click Refresh to load your certificate history"; document.getElementById("statsContent").textContent="Click Refresh to load statistics";
     for (const id of ["cv22AdminCard", "cv22PendingCard", "cv22RegisteredCard", "cv22InstitutionCard"]) { const el = document.getElementById(id); if (el) el.style.display = "none"; }
     // FIX 2: Set flag so auto-reconnect does not fire on next refresh
     sessionStorage.setItem("walletDisconnected", "true");
@@ -292,6 +293,7 @@ function disconnectWallet() {
 }
 
 async function detectRole() {
+    ++cvHistoryRun; ++cvStatsRun; window._histData=[]; window._statsData=null; document.getElementById("histContent").textContent="Click Refresh to load your certificate history";
     try {
         const reg = new ethers.Contract(REGISTRY_ADDR, REG_ABI, new ethers.JsonRpcProvider(RPC_URL, AMOY_ID, {batchMaxCount:1}));
         const owner = await reg.owner();
@@ -887,7 +889,7 @@ async function doRevoke() {
 function downloadCSV(filename, headers, rows) {
     const escape = v => {
         const s = String(v ?? "");
-        return s.includes(",") || s.includes('"') || s.includes("\n")
+        return s.includes(",") || s.includes('"') || s.includes("\n") || s.includes("\r")
             ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
     const csv = [headers.map(escape).join(","),
@@ -899,87 +901,63 @@ function downloadCSV(filename, headers, rows) {
     a.click();
 }
 
-async function loadHistory() {
-    const el = document.getElementById("histContent");
-    el.innerHTML = `<div class="empty"><span class="ei spin">⟳</span><p>Loading from The Graph...</p></div>`;
-    try {
-        const query = `{
-            certificateIssueds(
-                where: { issuer: "${userAddress.toLowerCase()}" }
-                orderBy: issuedAt
-                orderDirection: desc
-                first: 1000
-            ) { metaHash studentName studentId programme issuedAt }
-        }`;
-        const res = await fetch(GRAPH_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query })
-        });
-        const jsonHist = await res.json();
-        if (jsonHist.errors) throw new Error(jsonHist.errors[0].message);
-        const events = jsonHist.data ? jsonHist.data.certificateIssueds : [];
-        if (!events || !events.length) {
-            el.innerHTML = `<div class="empty"><span class="ei">📜</span><p>No certificates issued yet.</p></div>`;
-            return;
+// Indexed issuance discovery; blockchain remains authoritative for validity.
+async function cvGraphPage(entity, fields, filter = '') {
+    let cursor = '', rows = [];
+    do {
+        const query = `{ ${entity}(first: 1000, orderBy: id, orderDirection: asc, where: {id_gt: "${cursor}" ${filter}}) { id ${fields} } _meta { block { number } hasIndexingErrors } }`;
+        const res = await fetch(GRAPH_URL, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
+        const json = await res.json();
+        if (!res.ok || json.errors?.length || !Array.isArray(json.data?.[entity]) || json.data._meta?.hasIndexingErrors) throw Error(json.errors?.[0]?.message || 'Subgraph unavailable or indexing errors detected');
+        const page = json.data[entity]; rows.push(...page);
+        if (page.length < 1000) return rows;
+        const next = page[page.length-1].id; if(next === cursor) throw Error('Pagination did not advance'); cursor = next;
+    } while(true);
+}
+function cvHistoryNode(tag, value) { const el=document.createElement(tag); if(value!==undefined) el.textContent=String(value); return el; }
+function cvHistoryTable(out, headers, rows) {
+    const scroll=cvHistoryNode('div'); scroll.style.overflowX='auto'; const table=cvHistoryNode('table'); table.className='hist-tbl';
+    const head=cvHistoryNode('thead'), tr=cvHistoryNode('tr'); headers.forEach(h=>tr.append(cvHistoryNode('th',h))); head.append(tr); table.append(head);
+    const body=cvHistoryNode('tbody'); rows.forEach(row=>{const tr=cvHistoryNode('tr'); row.forEach(v=>{const td=cvHistoryNode('td'); if(v instanceof Node) td.append(v); else td.textContent=String(v??''); tr.append(td);}); body.append(tr);}); table.append(body); scroll.append(table); out.append(scroll);
+}
+async function cvHistoryRecords(wallet = null) {
+    const rpc=cv22Reader(), reg=new ethers.Contract(CV22_REGISTRY,CV22_REG_ABI,rpc);
+    const warnings=[], records=[];
+    const tasks=[(async()=>{
+        if(wallet && !await new ethers.Contract(REGISTRY_ADDR,REG_ABI,rpc).isRegistered(wallet)) return;
+        const rows=await cvGraphPage('certificateIssueds','metaHash issuer institutionName studentName studentId programme issuedAt',wallet?`, issuer: "${wallet.toLowerCase()}"`:'');
+        records.push(...rows.map(c=>({...c,version:'V1',certificateId:c.metaHash,registry:CERT_ADDR})));
+    })(),(async()=>{
+        let filter=''; if(wallet){const id=await reg.institutionIdOf(wallet); if(id===0n)return; const inst=await reg.getInstitution(id); if(inst.currentWallet.toLowerCase()!==wallet.toLowerCase())return; filter=`, institutionId: "${id}"`;}
+        const rows=await cvGraphPage('v22CertificateIssueds','certificateId institutionId issuer docHash blockTimestamp transactionHash',filter);
+        records.push(...rows.map(c=>({...c,version:'V2.2',registry:CV22_CERTIFICATE,issuedAt:c.blockTimestamp,studentName:'Private',studentId:'',programme:'Private'})));
+    })()];
+    const results=await Promise.allSettled(tasks); results.forEach((r,i)=>{if(r.status==='rejected')warnings.push(`${i?'V2.2':'V1'} history incomplete: ${r.reason.message}`);});
+    const unique=[...new Map(records.map(c=>[c.registry.toLowerCase()+':'+c.certificateId.toLowerCase(),c])).values()];
+    const v1=new ethers.Contract(CERT_ADDR,CERT_ABI,rpc), v22=new ethers.Contract(CV22_CERTIFICATE,CV22_VERIFY_CERT_ABI,rpc);
+    const names=new Map();
+    for(let i=0;i<unique.length;i+=3) await Promise.all(unique.slice(i,i+3).map(async c=>{
+        c.status='Status unconfirmed';
+        if(c.version==='V2.2'){
+            if(!names.has(c.institutionId)) names.set(c.institutionId,reg.getInstitution(c.institutionId).catch(()=>null));
+            const inst=await names.get(c.institutionId); c.institutionName=inst?.name || 'Institution #'+c.institutionId; c.currentWallet=inst?.currentWallet || '';
         }
-        // Check on-chain validity for each certificate
-        const rp = new ethers.JsonRpcProvider(RPC_URL, AMOY_ID, {batchMaxCount:1});
-        const cert = new ethers.Contract(CERT_ADDR, CERT_ABI, rp);
-        const statuses = await Promise.all(events.map(async c => {
-            try {
-                const r = await cert.verifyCertificate(c.metaHash);
-                return { valid: r.isValid, reason: r.revokeReason, revokedAt: r.revokedAt };
-            } catch { return { valid: true, reason: "", revokedAt: 0 }; }
-        }));
-
-        // Store for CSV export
-        window._histData = events.map((c, i) => ({ ...c, ...statuses[i] }));
-
-        const rows = events.map((c, i) => {
-            const s = statuses[i];
-            const statusBadge = s.valid
-                ? `<span class="badge b-green" style="font-size:.65rem">✓ Valid</span>`
-                : `<span class="badge b-red" style="font-size:.65rem">✗ Revoked</span>`;
-            return `<tr>
-                <td>${i + 1}</td>
-                <td><strong>${c.studentName}</strong><br/><span style="color:var(--n500);font-size:.75rem">${c.studentId}</span></td>
-                <td>${c.programme}</td>
-                <td>${fmtDate(c.issuedAt)}</td>
-                <td>${statusBadge}${!s.valid ? `<br/><span style="font-size:.7rem;color:var(--revoked)">${s.reason.slice(0, 40)}${s.reason.length > 40 ? "..." : ""}</span>` : ""}</td>
-                <td><span class="mono-sm">${c.metaHash.slice(0, 14)}...</span><br/>
-                <button class="copy-btn" style="margin-top:4px" onclick="navigator.clipboard.writeText('${c.metaHash}')">Copy</button></td>
-            </tr>`;
-        }).join("");
-
-        const validCount = statuses.filter(s => s.valid).length;
-        const revokedCount = statuses.filter(s => !s.valid).length;
-
-        el.innerHTML = `
-            <div style="display:flex;gap:12px;padding:16px 16px 0;flex-wrap:wrap">
-                <span style="background:var(--g50);border:1px solid var(--g200);border-radius:8px;padding:8px 16px;font-size:.82rem;font-weight:600;color:var(--g700)">✓ ${validCount} Valid</span>
-                ${revokedCount > 0 ? `<span style="background:#FFF5F5;border:1px solid #FECACA;border-radius:8px;padding:8px 16px;font-size:.82rem;font-weight:600;color:var(--revoked)">✗ ${revokedCount} Revoked</span>` : ""}
-                <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="exportHistCSV()">⬇ Export CSV</button>
-            </div>
-            <div style="overflow-x:auto">
-            <table class="hist-tbl">
-                <thead><tr><th>#</th><th>Graduate</th><th>Programme</th><th>Date Issued</th><th>Status</th><th>Certificate Hash</th></tr></thead>
-                <tbody>${rows}</tbody>
-            </table></div>`;
-    } catch (e) {
-        el.innerHTML = `<div class="empty"><span class="ei">⚠️</span><p>${e.message}</p></div>`;
-    }
+        try { if(c.version==='V1'){const r=await v1.verifyCertificate(c.certificateId); c.status=r.isValid?'Valid':'Revoked';}else{const r=await v22.verifyCertificate(c.certificateId); if(String(r.record.institutionId)!==String(c.institutionId))throw Error('Institution mismatch'); const status=CV22_STATUSES[Number(r.status)]; c.status=r.currentlyValid && status==='Valid'?'Valid':!r.currentlyValid && status && status!=='Valid'?status:'Status unconfirmed';} }catch(e){console.warn('Certificate status unavailable',c.certificateId,e);}
+    }));
+    return {records:unique.sort((a,b)=>Number(b.issuedAt)-Number(a.issuedAt)),warnings};
 }
-
-function exportHistCSV() {
-    const data = window._histData || [];
-    if (!data.length) return;
-    downloadCSV(
-        "certiverf_certificate_history.csv",
-        ["#", "Student Name", "Student ID", "Programme", "Date Issued", "Status", "MetaHash"],
-        data.map((c, i) => [i + 1, c.studentName, c.studentId, c.programme, fmtDate(c.issuedAt), c.valid ? "Valid" : "Revoked", c.metaHash])
-    );
+let cvHistoryRun=0, cvStatsRun=0;
+async function loadHistory(){
+    const el=document.getElementById('histContent'), wallet=userAddress, run=++cvHistoryRun; window._histData=[]; el.textContent='Loading V1 and V2.2 history…'; if(!wallet)return;
+    try{const {records,warnings}=await cvHistoryRecords(wallet); if(run!==cvHistoryRun||userAddress!==wallet)return; window._histData=records; el.replaceChildren();
+        el.append(cvHistoryNode('p','Indexed records: '+records.length+' · Valid: '+records.filter(c=>c.status==='Valid').length+' · Status unconfirmed: '+records.filter(c=>c.status==='Status unconfirmed').length));
+        el.append(cvHistoryNode('p','Scope: V1 and active V2.2 only. Recent transactions may await indexing. V2.2 graduate details remain private.'));
+        warnings.forEach(w=>el.append(cvHistoryNode('p',w))); const btn=cvHistoryNode('button','Export CSV'); btn.className='btn btn-ghost btn-sm'; btn.onclick=exportHistCSV; el.append(btn);
+        cvHistoryTable(el,['Version','Graduate / ID','Programme','Issued','Status','Certificate ID'],records.map(c=>{const b=cvHistoryNode('button',c.certificateId.slice(0,14)+'… Copy'); b.className='copy-btn'; b.title=c.certificateId; b.onclick=()=>navigator.clipboard.writeText(c.certificateId); return [c.version,[c.studentName,c.studentId].filter(Boolean).join(' / '),c.programme,fmtDate(c.issuedAt),c.status,b];}));
+    }catch(e){if(run===cvHistoryRun&&userAddress===wallet)el.textContent=e.message;}
 }
+function cvCsvSafe(v){return /^[\s]*[=+\-@\t\r]/.test(String(v??''))?"'"+v:v;}
+function exportHistCSV(){const rows=window._histData||[]; if(!rows.length)return; downloadCSV('certiverf_certificate_history.csv',['Version','Registry','Certificate ID','Institution ID','Student Name','Student ID','Programme','Issued','Status'],rows.map(c=>[c.version,c.registry,c.certificateId,c.institutionId||'',c.studentName,c.studentId,c.programme,fmtDate(c.issuedAt),c.status].map(cvCsvSafe)));}
 
 async function loadPending() {
     const list = document.getElementById("pendingList");
@@ -1244,142 +1222,23 @@ function showResult(c, hash) {
     document.getElementById("certCard").scrollIntoView({ behavior: "smooth" });
 }
 
-async function loadStats() {
-    const el = document.getElementById("statsContent");
-    el.innerHTML = `<div class="empty"><span class="ei spin">⟳</span><p>Loading statistics from The Graph...</p></div>`;
-    try {
-        const query = `{
-            certificateIssueds(first: 1000) { id metaHash issuer institutionName studentName studentId programme issuedAt }
-            registrationApproveds(first: 1000) { id wallet name timestamp }
-        }`;
-        const res = await fetch(GRAPH_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query })
-        });
-        const json = await res.json();
-        if (json.errors) throw new Error(json.errors[0].message);
-        if (!json.data) throw new Error("No data returned from The Graph");
-        const issued = json.data.certificateIssueds || [];
-        const approved = (json.data.registrationApproveds || [])
-            .filter(a => !HIDDEN_WALLETS.includes(a.wallet.toLowerCase()));
-
-        // Check revocation status for all certificates
-        const rp = new ethers.JsonRpcProvider(RPC_URL, AMOY_ID, {batchMaxCount:1});
-        const cert = new ethers.Contract(CERT_ADDR, CERT_ABI, rp);
-        const statusMap = {};
-        await Promise.all(issued.map(async c => {
-            try {
-                const r = await cert.verifyCertificate(c.metaHash || c.id);
-                statusMap[c.id] = r.isValid;
-            } catch { statusMap[c.id] = true; }
-        }));
-
-        const totalIssued = issued.length;
-        const totalRevoked = Object.values(statusMap).filter(v => !v).length;
-        const totalValid = totalIssued - totalRevoked;
-        const totalInstitutions = approved.length;
-
-        // Per-institution breakdown with full details
-        const instMap = {};
-        for (const c of issued) {
-            const key = c.issuer.toLowerCase();
-            if (!instMap[key]) {
-                const inst = approved.find(a => a.wallet.toLowerCase() === key);
-                instMap[key] = {
-                    name: c.institutionName,
-                    wallet: c.issuer,
-                    website: "",
-                    registeredAt: inst ? inst.timestamp : 0,
-                    total: 0, revoked: 0, certs: []
-                };
-            }
-            instMap[key].total++;
-            if (!statusMap[c.id]) instMap[key].revoked++;
-            instMap[key].certs.push(c);
-        }
-
-        // Get website from contract for every approved institution (not just active issuers)
-        const reg = new ethers.Contract(REGISTRY_ADDR, REG_ABI, rp);
-        const websiteMap = {};
-        await Promise.all(approved.map(async a => {
-            const key = a.wallet.toLowerCase();
-            try { const d = await reg.getInstitution(a.wallet); websiteMap[key] = d[2]; }
-            catch { websiteMap[key] = ""; }
-        }));
-        for (const key of Object.keys(instMap)) instMap[key].website = websiteMap[key] || "";
-
-        // Store for CSV
-        window._statsData = { issued, approved, statusMap, websiteMap };
-
-        const statCards = `
-            <div class="stat-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px">
-                <div style="background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:18px;text-align:center">
-                    <div style="font-size:2rem;font-weight:800;color:var(--g600);font-family:'Playfair Display',serif">${totalIssued}</div>
-                    <div style="font-size:.75rem;font-weight:600;color:var(--n500);margin-top:4px;text-transform:uppercase;letter-spacing:.06em">Total Issued</div>
-                </div>
-                <div style="background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:18px;text-align:center">
-                    <div style="font-size:2rem;font-weight:800;color:var(--g600);font-family:'Playfair Display',serif">${totalValid}</div>
-                    <div style="font-size:.75rem;font-weight:600;color:var(--n500);margin-top:4px;text-transform:uppercase;letter-spacing:.06em">Currently Valid</div>
-                </div>
-                <div style="background:#FFF5F5;border:1px solid #FECACA;border-radius:10px;padding:18px;text-align:center">
-                    <div style="font-size:2rem;font-weight:800;color:var(--revoked);font-family:'Playfair Display',serif">${totalRevoked}</div>
-                    <div style="font-size:.75rem;font-weight:600;color:var(--n500);margin-top:4px;text-transform:uppercase;letter-spacing:.06em">Revoked</div>
-                </div>
-                <div style="background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:18px;text-align:center">
-                    <div style="font-size:2rem;font-weight:800;color:var(--g600);font-family:'Playfair Display',serif">${totalInstitutions}</div>
-                    <div style="font-size:.75rem;font-weight:600;color:var(--n500);margin-top:4px;text-transform:uppercase;letter-spacing:.06em">Institutions</div>
-                </div>
-            </div>`;
-
-        const instRows = Object.entries(instMap)
-            .sort((a, b) => b[1].total - a[1].total)
-            .map(([wallet, info], i) => `<tr>
-                <td>${i + 1}</td>
-                <td>
-                    <strong>${info.name}</strong><br/>
-                    ${info.website ? `<a href="${info.website}" target="_blank" rel="noopener" style="color:var(--g600);font-size:.75rem">${info.website}</a>` : ""}
-                </td>
-                <td style="font-family:monospace;font-size:.68rem;color:var(--n400)">${wallet.slice(0, 10)}...${wallet.slice(-6)}</td>
-                <td>${info.registeredAt ? fmtDate(info.registeredAt) : "—"}</td>
-                <td style="text-align:center"><span style="background:var(--g100);color:var(--g700);font-weight:700;padding:4px 10px;border-radius:20px;font-size:.82rem">${info.total}</span></td>
-                <td style="text-align:center">${info.revoked > 0 ? `<span style="background:#FEE2E2;color:var(--revoked);font-weight:700;padding:4px 10px;border-radius:20px;font-size:.82rem">${info.revoked}</span>` : `<span style="color:var(--n400);font-size:.8rem">—</span>`}</td>
-                <td style="text-align:center"><span style="background:var(--g50);color:var(--g700);font-weight:700;padding:4px 10px;border-radius:20px;font-size:.82rem">${info.total - info.revoked}</span></td>
-            </tr>`).join("");
-
-        const instTable = instRows ? `
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-                <div style="font-size:.82rem;font-weight:700;color:var(--n700);text-transform:uppercase;letter-spacing:.06em">Per-Institution Breakdown</div>
-                <button class="btn btn-ghost btn-sm" onclick="exportStatsCSV()">⬇ Export CSV</button>
-            </div>
-            <div style="overflow-x:auto">
-                <table class="hist-tbl">
-                    <thead><tr><th>#</th><th>Institution</th><th>Wallet</th><th>Registered</th><th style="text-align:center">Total</th><th style="text-align:center">Revoked</th><th style="text-align:center">Valid</th></tr></thead>
-                    <tbody>${instRows}</tbody>
-                </table>
-            </div>` : `<div class="empty"><span class="ei">📜</span><p>No certificates issued yet.</p></div>`;
-
-        el.innerHTML = statCards + instTable;
-
-    } catch (e) {
-        el.innerHTML = `<div class="empty"><span class="ei">⚠️</span><p>${e.message}</p></div>`;
-    }
+async function loadStats(){
+    const el=document.getElementById('statsContent'), wallet=userAddress, run=++cvStatsRun; window._statsData=null; el.textContent='Loading V1 and V2.2 statistics…'; if(!isOwner)return;
+    try{const {records,warnings}=await cvHistoryRecords(); if(run!==cvStatsRun||userAddress!==wallet||!isOwner)return;
+        const groups=new Map(); for(const c of records){const key=c.registry.toLowerCase()+':'+(c.version==='V1'?c.issuer.toLowerCase():c.institutionId); if(!groups.has(key))groups.set(key,{version:c.version,registry:c.registry,name:c.institutionName,id:c.institutionId||'',wallet:c.currentWallet||c.issuer,rows:[]}); groups.get(key).rows.push(c);}
+        const count=(rows,status)=>rows.filter(c=>c.status===status).length;
+        const summarize=rows=>[rows.length,count(rows,'Valid'),count(rows,'Revoked'),count(rows,'Superseded'),count(rows,'Institution revoked'),count(rows,'Status unconfirmed')];
+        const data=[...groups.values()].map(g=>[g.version,g.registry,g.name,g.id,g.wallet,...summarize(g.rows)]); window._statsData=data;
+        el.replaceChildren(); el.append(cvHistoryNode('p','Indexed issuance statistics — V1 and active V2.2; previous V2.2 deployment excluded. Institutions without issued certificates are not listed.'));
+        warnings.forEach(w=>el.append(cvHistoryNode('p',w)));
+        const headers=['Issued','Valid','Revoked','Superseded','Institution revoked','Unconfirmed'];
+        cvHistoryTable(el,['Version',...headers],['V1','V2.2','Combined'].map(v=>[v,...summarize(v==='Combined'?records:records.filter(c=>c.version===v))]));
+        const btn=cvHistoryNode('button','Export CSV'); btn.className='btn btn-ghost btn-sm'; btn.onclick=exportStatsCSV; el.append(btn);
+        cvHistoryTable(el,['Version','Institution','Institution ID','Wallet',...headers],data.map(r=>[r[0],...r.slice(2)]));
+    }catch(e){if(run===cvStatsRun&&userAddress===wallet)el.textContent=e.message;}
 }
+function exportStatsCSV(){const data=window._statsData;if(!data?.length)return;downloadCSV('certiverf_statistics.csv',['Version','Registry','Institution','Institution ID','Wallet','Issued','Valid','Revoked','Superseded','Institution revoked','Unconfirmed'],data.map(r=>r.map(cvCsvSafe)));}
 
-function exportStatsCSV() {
-    const d = window._statsData;
-    if (!d) return;
-    downloadCSV(
-        "certiverf_statistics.csv",
-        ["Institution", "Website", "Wallet", "Registered", "Total Issued", "Revoked", "Valid"],
-        d.approved.map(a => {
-            const certs = d.issued.filter(c => c.issuer.toLowerCase() === a.wallet.toLowerCase());
-            const revoked = certs.filter(c => !d.statusMap[c.id]).length;
-            const website = (d.websiteMap && d.websiteMap[a.wallet.toLowerCase()]) || "";
-            return [a.name, website, a.wallet, fmtDate(a.timestamp), certs.length, revoked, certs.length - revoked];
-        })
-    );
-}
 // Phase 4.2: authenticated, server-mediated IPFS upload.
 // No Pinata token is ever sent to the browser.
 async function uploadCertificateToPinata(file, expectedHash) {
