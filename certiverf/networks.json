@@ -6,6 +6,14 @@
     },
     "CertificateRegistry": {
       "address": "0x30d5AEa8d649856a7f986d8D41DA314145Ecd6f5"
+    },
+    "InstitutionRegistryV2_2": {
+      "address": "0x8be1D3106d14dEa2079683dC42e16E2F0D5cBB8a",
+      "startBlock": 53031573
+    },
+    "CertificateRegistryV2_2": {
+      "address": "0x6270cd6EaDA9B0867dE9Ba51Ae201fE962Fb1aE9",
+      "startBlock": 53031579
     }
   }
 }

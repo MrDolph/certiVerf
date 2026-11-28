@@ -54,3 +54,58 @@ dataSources:
         - event: CertificateRevoked(indexed bytes32,indexed address,string,uint256)
           handler: handleCertificateRevoked
       file: ./src/certificate-registry.ts
+  - kind: ethereum
+    name: InstitutionRegistryV2_2
+    network: polygon-amoy
+    source:
+      address: "0x8be1D3106d14dEa2079683dC42e16E2F0D5cBB8a"
+      abi: InstitutionRegistryV2_2
+      startBlock: 53031573
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      entities:
+        - V22InstitutionKeyRotated
+        - V22InstitutionStatusChanged
+        - V22RegistrationApproved
+        - V22RegistrationRejected
+        - V22RegistrationRequested
+      abis:
+        - name: InstitutionRegistryV2_2
+          file: ./abis/InstitutionRegistryV2_2.json
+      eventHandlers:
+        - event: InstitutionKeyRotated(indexed uint256,indexed address,indexed address)
+          handler: handleInstitutionKeyRotated
+        - event: InstitutionStatusChanged(indexed uint256,uint8)
+          handler: handleInstitutionStatusChanged
+        - event: RegistrationApproved(indexed uint256,indexed address)
+          handler: handleRegistrationApproved
+        - event: RegistrationRejected(indexed address)
+          handler: handleRegistrationRejected
+        - event: RegistrationRequested(indexed address)
+          handler: handleRegistrationRequested
+      file: ./src/InstitutionRegistryV2_2.ts
+  - kind: ethereum
+    name: CertificateRegistryV2_2
+    network: polygon-amoy
+    source:
+      address: "0x6270cd6EaDA9B0867dE9Ba51Ae201fE962Fb1aE9"
+      abi: CertificateRegistryV2_2
+      startBlock: 53031579
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      entities:
+        - V22CertificateIssued
+        - V22CertificateRevoked
+      abis:
+        - name: CertificateRegistryV2_2
+          file: ./abis/CertificateRegistryV2_2.json
+      eventHandlers:
+        - event: CertificateIssued(indexed bytes32,indexed bytes32,indexed uint256,address,bytes32,bytes32)
+          handler: handleCertificateIssued
+        - event: CertificateRevoked(indexed bytes32,indexed uint256,address,bytes32)
+          handler: handleCertificateRevoked
+      file: ./src/CertificateRegistryV2_2.ts

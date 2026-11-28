@@ -50,3 +50,71 @@ type CertificateRevoked @entity(immutable: true) {
   blockTimestamp: BigInt!
   transactionHash: Bytes!
 }
+
+type V22InstitutionKeyRotated @entity(immutable: true) {
+  id: Bytes!
+  institutionId: BigInt!
+  previousWallet: Bytes!
+  currentWallet: Bytes!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type V22InstitutionStatusChanged @entity(immutable: true) {
+  id: Bytes!
+  institutionId: BigInt!
+  status: Int!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type V22RegistrationApproved @entity(immutable: true) {
+  id: Bytes!
+  institutionId: BigInt!
+  wallet: Bytes!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type V22RegistrationRejected @entity(immutable: true) {
+  id: Bytes!
+  wallet: Bytes!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type V22RegistrationRequested @entity(immutable: true) {
+  id: Bytes!
+  wallet: Bytes!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type V22CertificateIssued @entity(immutable: true) {
+  id: Bytes!
+  certificateId: Bytes!
+  logicalId: Bytes!
+  institutionId: BigInt!
+  issuer: Bytes!
+  docHash: Bytes!
+  metadataCommitment: Bytes!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type V22CertificateRevoked @entity(immutable: true) {
+  id: Bytes!
+  certificateId: Bytes!
+  institutionId: BigInt!
+  actor: Bytes!
+  reasonCommitment: Bytes!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
