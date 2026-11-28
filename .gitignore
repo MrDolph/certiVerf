@@ -155,3 +155,5 @@ Test Certificates/
 /storage/
 /private/
 /audit-exports/
+
+/private/institution-records.sqlite*
