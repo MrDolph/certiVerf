@@ -5,7 +5,7 @@ import {
   clearStore,
   beforeAll,
   afterAll
-} from "matchstick-as/assembly/index"
+} from "matchstick-as"
 import { Bytes, Address, BigInt } from "@graphprotocol/graph-ts"
 import { CertificateIssued } from "../generated/schema"
 import { CertificateIssued as CertificateIssuedEvent } from "../generated/CertificateRegistry/CertificateRegistry"

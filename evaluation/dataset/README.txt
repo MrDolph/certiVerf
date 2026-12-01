@@ -1,0 +1,1 @@
+Synthetic research dataset only. No institutional endorsement. AFUT name unexpanded pending confirmation. Programmes and classifications are illustrative, not verified offerings. QR is a dataset reference, not an on-chain ID (which depends on the PDF hash). Extract into a new folder. No blockchain transactions performed.

@@ -5,7 +5,7 @@ import {
   clearStore,
   beforeAll,
   afterAll
-} from "matchstick-as/assembly/index"
+} from "matchstick-as"
 import { Address, BigInt } from "@graphprotocol/graph-ts"
 import { RegistrationApproved } from "../generated/schema"
 import { RegistrationApproved as RegistrationApprovedEvent } from "../generated/InstitutionRegistry/InstitutionRegistry"

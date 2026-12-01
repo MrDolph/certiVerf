@@ -157,3 +157,44 @@ Test Certificates/
 /audit-exports/
 
 /private/institution-records.sqlite*
+
+# ============================================================
+# CertiVerf Research Evaluation and Temporary Outputs
+# ============================================================
+
+# Development backups
+/.stage*-backup-*/
+/.stage*-removal-backup-*/
+/evaluation/*-backup-*/
+/evaluation/**/*.bak
+
+# Generated evaluation results
+/evaluation-results/
+/evaluation-output/
+/evaluation-outputs/
+/evaluation-reports/
+
+# Local evaluation state
+/evaluation/.cache/
+/evaluation/tmp/
+/evaluation/logs/
+/evaluation/f2a-current.json
+
+# Bulk certificate datasets
+/evaluation/dataset/certificates/
+
+# Generated regression and coverage reports
+/stage*-coverage.txt
+/stage*-regression*.txt
+/stage*-final-regression.txt
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+

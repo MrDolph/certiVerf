@@ -38,7 +38,7 @@ async function cv22InstitutionRefresh() {
     const id = await reg.institutionIdOf(userAddress);
     if (id > 0n) {
       const inst = await reg.getInstitution(id); const active = await reg.isActiveIssuer(userAddress);
-      if (inst.currentWallet.toLowerCase() === userAddress.toLowerCase()) document.getElementById('histCard').style.display = 'block';
+      if (inst.currentWallet.toLowerCase() === userAddress.toLowerCase()) { document.getElementById('histCard').style.display = 'block'; if (active) { document.getElementById('issueCard').style.display = 'block'; document.getElementById('revokeCard').style.display = 'block'; } }
       el.textContent = 'Institution #' + id + ' — ' + CV22_GOV_STATUS[Number(inst.status)] + '; ' + (active ? 'Authorised to issue V2.2 certificates.' : 'Not authorised to issue V2.2 certificates with this wallet.'); return;
     }
     const req = await reg.requests(userAddress);
@@ -119,7 +119,12 @@ function cv22RenderPending() {
   const out = document.getElementById('cv22AdminPending'); if (!out) return;
   const rows = cv22QueueState.rows || [];
   out.replaceChildren();
-  if (!rows.length) { out.appendChild(cv22Node('p', cv22QueueState.complete ? 'No pending V2.2 applications.' : 'No pending applications discovered yet; synchronisation incomplete.')); return; }
+  if (!rows.length) {
+    const empty = cv22Node('div'); empty.className = 'empty';
+    const icon = cv22Node('span', cv22QueueState.complete ? '✅' : '📋'); icon.className = 'ei'; icon.setAttribute('aria-hidden', 'true');
+    empty.append(icon, cv22Node('p', cv22QueueState.complete ? 'No pending applications at this time.' : 'Awaiting registry synchronisation.'));
+    out.appendChild(empty); return;
+  }
   for (const r of rows) {
     const el = cv22Node('div'); el.className = 'pend-row';
     const info = cv22Node('div'); info.className = 'pend-info';
@@ -190,11 +195,11 @@ async function cv22LoadPending() {
       const wallets = [...state.wallets];
       for (let i = 0; i < wallets.length; i += 4) {
         await Promise.all(wallets.slice(i, i + 4).map(async wallet => {
-          try { const req = await reg.requests(wallet); if (req.exists) rows.set(wallet, {wallet, name:req.name, acronym:req.acronym, website:req.website}); else rows.delete(wallet); }
+          try { const req = await reg.requests(wallet); if (req.exists) rows.set(wallet, { wallet, name: req.name, acronym: req.acronym, website: req.website }); else rows.delete(wallet); }
           catch { lookupFailed = true; }
         }));
       }
-      cv22QueueState.rows = [...rows.values()].sort((a,b) => a.name.localeCompare(b.name)); cv22RenderPending();
+      cv22QueueState.rows = [...rows.values()].sort((a, b) => a.name.localeCompare(b.name)); cv22RenderPending();
     });
     cv22QueueState.complete = result.complete && !lookupFailed; cv22RenderPending();
     status.textContent = cv22QueueState.complete ? `Up to date · ${cv22QueueState.rows.length} pending application(s)` : `Partial results · scanned through ${result.checkpoint.toLocaleString()} of ${result.latest.toLocaleString()}. Click Refresh V2.2 to resume.`;
@@ -264,35 +269,15 @@ async function cv22AdminLookup() {
 
 /* Accessible in-page confirmation dialog; wallet confirmation remains in MetaMask. */
 function cv22Confirm(message, destructive = false) {
-  return new Promise(resolve => {
-    const overlay = document.createElement('div');
-    overlay.setAttribute('role', 'presentation');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(7,15,31,.65);display:flex;align-items:center;justify-content:center;padding:20px';
-    const panel = document.createElement('section');
-    panel.setAttribute('role', 'alertdialog'); panel.setAttribute('aria-modal', 'true');
-    panel.setAttribute('aria-labelledby', 'cv22DialogTitle'); panel.setAttribute('aria-describedby', 'cv22DialogBody');
-    panel.style.cssText = 'width:min(100%,440px);background:#fff;color:#101b32;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px';
-    const title = cv22Node('h2', destructive ? 'Confirm sensitive action' : 'Confirm NUC decision');
-    title.id = 'cv22DialogTitle'; title.style.cssText = 'font-size:19px;margin:0 0 12px';
-    const body = cv22Node('p', message); body.id = 'cv22DialogBody'; body.style.cssText = 'line-height:1.55;overflow-wrap:anywhere;margin:0 0 22px';
-    const buttons = document.createElement('div'); buttons.style.cssText = 'display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap';
-    const cancel = cv22Node('button', 'Cancel'); cancel.type = 'button'; cancel.className = 'btn btn-ghost';
-    const proceed = cv22Node('button', 'Continue to MetaMask'); proceed.type = 'button'; proceed.className = 'btn ' + (destructive ? 'btn-danger' : 'btn-green');
-    buttons.append(cancel, proceed); panel.append(title, body, buttons); overlay.appendChild(panel);
-    const previous = document.activeElement;
-    function finish(value) { document.removeEventListener('keydown', onKey); overlay.remove(); if (previous && previous.isConnected && previous.focus) previous.focus(); resolve(value); }
-    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); finish(false); } else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === cancel ? proceed : cancel).focus(); } }
-    cancel.addEventListener('click', () => finish(false)); proceed.addEventListener('click', () => finish(true));
-    overlay.addEventListener('click', e => { if (e.target === overlay) finish(false); });
-    document.addEventListener('keydown', onKey); document.body.appendChild(overlay); cancel.focus();
-  });
+  const wallet = userAddress, activeSigner = signer;
+  return cvDialog(message, { title: destructive ? 'Confirm sensitive action' : 'Confirm NUC decision', action: 'Continue to MetaMask', destructive }).then(ok => ok && wallet === userAddress && activeSigner === signer);
 }
 async function cv22AdminDecision(addr, approve) {
   if (!await cv22Confirm((approve ? 'Approve' : 'Reject') + ' V2.2 application for ' + addr + '?', !approve)) return;
   try {
     cv22Message('cv22AdminSt', 'Confirm V2.2 decision in wallet...');
     const reg = cv22GovWrite(); const tx = approve ? await reg.approveRegistration(addr, cv22Fee()) : await reg.rejectRegistration(addr, cv22Fee()); await tx.wait();
-    cv22Message('cv22AdminSt', 'V2.2 ' + (approve ? 'approval' : 'rejection') + ' confirmed on-chain.'); cv22ApplyConfirmedDecision(addr, approve); if (approve) { try { const id = Number(await reg.institutionIdOf(addr)); if (id > 0) { const inst = await reg.getInstitution(id); const record = { id, name: inst.name, acronym: inst.acronym, wallet: inst.currentWallet, status: Number(inst.status) }; cv22InstitutionsState.rows = [...cv22InstitutionsState.rows.filter(r => r.id !== id), record].sort((a, b) => a.id - b.id); cv22RenderInstitutions(); } } catch (e) { console.warn('[CertiVerf] Approved institution row update:', e); } } if (document.getElementById('cv22AdminWallet').value.trim()) await cv22AdminLookup();
+    cv22Message('cv22AdminSt', 'V2.2 ' + (approve ? 'approval' : 'rejection') + ' confirmed on-chain.'); cv22ApplyConfirmedDecision(addr, approve); if (approve) fetch('/api/v22/storage/sync', { method: 'POST' }).catch(() => { }); if (approve) { try { const id = Number(await reg.institutionIdOf(addr)); if (id > 0) { const inst = await reg.getInstitution(id); const record = { id, name: inst.name, acronym: inst.acronym, wallet: inst.currentWallet, status: Number(inst.status) }; cv22InstitutionsState.rows = [...cv22InstitutionsState.rows.filter(r => r.id !== id), record].sort((a, b) => a.id - b.id); cv22RenderInstitutions(); } } catch (e) { console.warn('[CertiVerf] Approved institution row update:', e); } } if (document.getElementById('cv22AdminWallet').value.trim()) await cv22AdminLookup();
   } catch (e) { cv22Message('cv22AdminSt', e.shortMessage || e.reason || e.message, true); }
 }
 async function cv22AdminStatus(id, suspend) {
@@ -307,6 +292,58 @@ async function cv22AdminRevoke(id) {
 }
 /* Preserve V1 role detection and V1 dashboard; add V2.2 panels only. */
 const cv22OriginalShowAdmin = showAdmin;
-showAdmin = function (...args) { cv22OriginalShowAdmin(...args); for (const id of ['cv22AdminCard','cv22PendingCard','cv22RegisteredCard']) document.getElementById(id).style.display = 'block'; cv22AdminRefresh(); cv22LoadPending(); };
+showAdmin = function (...args) { cv22OriginalShowAdmin(...args); for (const id of ['cv22AdminCard', 'cv22PendingCard', 'cv22RegisteredCard']) document.getElementById(id).style.display = 'block'; cv22AdminRefresh(); cv22LoadPending(); };
 const cv22OriginalShowInstitution = showInstitution;
 showInstitution = function (...args) { cv22OriginalShowInstitution(...args); document.getElementById('cv22InstitutionCard').style.display = 'block'; cv22InstitutionRefresh(); };
+
+/* Stage 6B: presentation only; existing registry actions remain independent. */
+let cvNucSection = 'overview';
+const cvNucGroups = { overview: ['cvNucOverview', 'cv22AdminCard'], applications: ['cv22PendingCard', 'cvNucLegacyPending'], institutions: ['cv22RegisteredCard', 'regInstCard', 'cv22AdminCard'], storage: ['nucStorageCard'], statistics: ['statsCard'] };
+function cvNucTab(section) {
+  if (!cvNucGroups[section]) return;
+  cvNucSection = section;
+  const version = document.getElementById('cvNucVersion').value;
+  document.getElementById('cvNucFilter').hidden = !['applications', 'institutions'].includes(section);
+  for (const id of new Set(Object.values(cvNucGroups).flat())) {
+    const node = document.getElementById(id);
+    let visible = cvNucGroups[section].includes(id);
+    if (['cv22PendingCard', 'cv22RegisteredCard'].includes(id) && version === 'v1') visible = false;
+    if (['cvNucLegacyPending', 'regInstCard'].includes(id) && version === 'v22') visible = false;
+    node.classList.toggle('cv-nuc-hidden', !visible);
+  }
+  document.getElementById('cvNucLegacyLookup').classList.add('cv-nuc-hidden');
+  for (const b of document.querySelectorAll('[data-nuc-tab]')) b.setAttribute('aria-pressed', String(b.dataset.nucTab === section));
+  cvNucMetrics();
+}
+function cvNucMetrics() {
+  const out = document.getElementById('cvNucMetrics'); if (!out) return;
+  const rows = window._statsData;
+  const total = i => Array.isArray(rows) ? rows.reduce((n, r) => n + Number(r[i] || 0), 0) : '—';
+  const metrics = [['V2.2 institutions', cv22InstitutionsState.complete ? cv22InstitutionsState.rows.length : '—'], ['Indexed certificates', total(5)], ['Valid certificates', total(6)], ['Revoked certificates', total(7)]];
+  out.replaceChildren(); for (const [label, value] of metrics) { const item = cv22Node('div'); item.append(cv22Node('span', label), cv22Node('strong', value)); out.append(item); }
+}
+async function cvNucLookup() {
+  const addr = document.getElementById('cv22AdminWallet').value.trim();
+  const out = document.getElementById('cvNucLegacyResult'); out.replaceChildren();
+  if (!ethers.isAddress(addr)) { await cv22AdminLookup(); return; }
+  // Read-only legacy lookup, avoiding interpolated registry strings in HTML.
+  const wallet = userAddress;
+  await Promise.allSettled([cv22AdminLookup(), (async () => {
+    try {
+      const reg = new ethers.Contract(REGISTRY_ADDR, REG_ABI, provider); let message;
+      if (await reg.isRegistered(addr)) { const d = await reg.getInstitution(addr); message = 'V1 registered: ' + d[0] + ' (' + d[1] + ')'; }
+      else { message = 'V1: no confirmed registration. Check Applications for pending requests.'; }
+      if (wallet === userAddress && addr === document.getElementById('cv22AdminWallet').value.trim()) out.textContent = message;
+    } catch (e) { if (wallet === userAddress) out.textContent = 'V1 lookup unavailable.'; }
+  })()]);
+}
+async function cvNucRefresh() {
+  const b = document.getElementById('cvNucRefresh'); if (b.disabled) return; b.disabled = true;
+  try { const tasks = { overview: [cv22AdminRefresh, loadStats], applications: [cv22LoadPending, loadPending], institutions: [cv22AdminRefresh, loadRegistered], storage: [loadNucStorage], statistics: [loadStats] }; await Promise.allSettled(tasks[cvNucSection].map(f => f())); cvNucMetrics(); } finally { b.disabled = false; }
+}
+const cvNucPreviousShowAdmin = showAdmin;
+showAdmin = function (...args) { cvNucPreviousShowAdmin(...args); cvNucTab('overview'); };
+const cvNucPreviousStats = loadStats;
+loadStats = async function (...args) { try { return await cvNucPreviousStats(...args); } finally { cvNucMetrics(); } };
+const cvNucPreviousRegistryRefresh = cv22AdminRefresh;
+cv22AdminRefresh = async function (...args) { try { return await cvNucPreviousRegistryRefresh(...args); } finally { cvNucMetrics(); } };

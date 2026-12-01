@@ -1,0 +1,1 @@
+Synthetic research samples only. Scan is simulated rasterization, not physical scanning. Institution alteration changes heading only; dataset reference stays original. Original PDFs are byte-identical. No blockchain or OCR results are implied.

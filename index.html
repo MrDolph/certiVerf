@@ -48,7 +48,7 @@
         <button onclick="continuePrevious()">↩ Continue where you left off</button>
       </div>
       <div class="landing-footer">
-        CertiVerf is a thesis prototype deployed on Polygon Amoy Testnet.<br/>
+        CertiVerf is a thesis prototype deployed on Polygon Amoy Testnet.<br />
         All certificate data is stored permanently on the blockchain.
       </div>
     </div>
@@ -88,7 +88,8 @@
     <div class="sidebar-top">
       <div class="sidebar-brand">
         <span class="sidebar-shield">🛡️</span>
-        <span style="font-family:'Playfair Display',serif;font-weight:800;color:var(--white);font-size:1rem">CertiVerf</span>
+        <span
+          style="font-family:'Playfair Display',serif;font-weight:800;color:var(--white);font-size:1rem">CertiVerf</span>
       </div>
       <button class="sidebar-close" onclick="closeSidebar()">✕</button>
     </div>
@@ -96,15 +97,19 @@
       <div class="sidebar-net" id="sidebarNet"></div>
       <div class="sidebar-wallet" id="sidebarWallet" style="display:none">
         <div class="sidebar-wallet-row">
-          <span class="wpill-dot" style="width:8px;height:8px;border-radius:50%;background:var(--g400);display:inline-block"></span>
+          <span class="wpill-dot"
+            style="width:8px;height:8px;border-radius:50%;background:var(--g400);display:inline-block"></span>
           <span style="font-size:.8rem;color:var(--white)" id="sidebarAddr"></span>
         </div>
         <div class="sidebar-role" id="sidebarRoleLabel"></div>
       </div>
       <div class="sidebar-actions">
-        <button class="sidebar-btn" id="sidebarChangeRole" onclick="showLanding();closeSidebar()" style="display:none">⬅ Change Role</button>
-        <button class="sidebar-btn sidebar-connect" id="sidebarConnect" onclick="connectWallet();closeSidebar()">Connect Wallet</button>
-        <button class="sidebar-btn sidebar-disconnect" id="sidebarDisconnect" onclick="disconnectWallet();closeSidebar()" style="display:none">Disconnect</button>
+        <button class="sidebar-btn" id="sidebarChangeRole" onclick="showLanding();closeSidebar()" style="display:none">⬅
+          Change Role</button>
+        <button class="sidebar-btn sidebar-connect" id="sidebarConnect" onclick="connectWallet();closeSidebar()">Connect
+          Wallet</button>
+        <button class="sidebar-btn sidebar-disconnect" id="sidebarDisconnect"
+          onclick="disconnectWallet();closeSidebar()" style="display:none">Disconnect</button>
       </div>
     </div>
   </div>
@@ -116,8 +121,7 @@
     <div class="tab-pane active" id="pane-verify">
       <div class="s-eye">Public Verification — No Wallet Required</div>
       <div class="s-title">Verify a Certificate</div>
-      <div class="s-sub">Enter the certificate's unique blockchain hash to instantly verify its authenticity. Data is
-        read directly from the Polygon Amoy blockchain — tamper-evident and permanent.</div>
+      <div class="s-sub">Enter a certificate identifier to check its blockchain status. Select the original digital PDF to check its exact document fingerprint. Neither check alone confirms the holder's identity.</div>
 
       <div class="steps-bar">
         <div class="step"><span class="step-num">1</span><span class="step-text">Get the hash from the graduate or scan
@@ -133,8 +137,8 @@
       <div class="card card-accent" id="verifyInput">
         <div class="card-body">
           <div class="field">
-            <label>Certificate Hash (metaHash) <span class="req">*</span></label>
-            <input type="text" id="verifyHash" style="font-family:'JetBrains Mono',monospace;font-size:.8rem"
+            <label>Certificate Identifier <span class="req">*</span></label>
+            <input type="text" id="verifyHash" oninput="clearPdfVerification()" style="font-family:'JetBrains Mono',monospace;font-size:.8rem"
               placeholder="0x0ffdf8e50a445961d32e8d85dddcb73106185a8d70345d35dda551b06f030dba" />
             <div class="hint">66-character hash starting with 0x — found on the physical certificate or QR code</div>
           </div>
@@ -144,12 +148,13 @@
               <option value="v1">V1 — Historical certificates</option>
               <option value="v2.2">V2.2 — Privacy-preserving certificates</option>
             </select>
-            <div class="hint" id="cv22VersionHint">V1: historical certificates issued by the original CertiVerf contract.</div>
+            <div class="hint" id="cv22VersionHint">V1: historical certificates issued by the original CertiVerf
+              contract.</div>
           </div>
           <div class="field" style="margin-top:16px">
             <label>Presented Certificate PDF (optional integrity check)</label>
             <input type="file" id="verifyPdf" accept=".pdf,application/pdf" onchange="clearPdfVerification()" />
-            <div class="hint">Upload the exact PDF received from the graduate. The browser calculates its SHA-256 locally; the file is not uploaded to our server.</div>
+            <div class="hint">Select the original digital PDF received from the graduate. SHA-256 is calculated locally; no file is uploaded. Scans and re-saved PDFs may differ even when visually identical.</div>
           </div>
           <div id="pdfVerifyOutcome" class="tx-st" role="status" aria-live="polite"></div>
           <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
@@ -157,16 +162,31 @@
             <button class="btn btn-ghost" onclick="clearResult()">Clear</button>
           </div>
           <div class="tx-st" id="verifySt"></div>
+          <div class="cv-verifier-contact"><div><strong>Need further confirmation?</strong><p>Optional direct contact with the issuing institution. Service charges may apply.</p></div><button type="button" class="btn btn-ghost" onclick="cvRequestOpen(false)">Request verification / Track request</button></div>
+          <details id="academicComparePanel" class="cv-academic-panel">
+            <summary>Optional academic verification <span>Active V2.2 · Institution authorisation</span></summary>
+            <div class="cv-academic-body">
+              <p>Compare academic details against the issuing institution’s authenticated records. Standard certificate status and original PDF verification remain free and require no token.</p>
+              <p class="cv-academic-note">Request a single-use token from the issuing institution. The institution may charge for this optional service. Tokens expire after 15 minutes.</p>
+              <div class="field"><label for="academicToken">Verification token</label><input id="academicToken" type="password" autocomplete="off" placeholder="Enter institution-issued token" /></div>
+              <details class="cv-ocr"><summary>Scan certificate automatically</summary><p>Select a PDF or image. CertiVerf extracts academic details locally when you click Verify academic content.</p><input id="cvOcrFile" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" /><button type="button" id="cvOcrRun" class="btn btn-ghost" onclick="cvOcrScan()">Extract only</button><button type="button" class="btn btn-ghost" onclick="cvOcrClear()">Clear scan</button><p id="cvOcrStatus" role="status" aria-live="polite"></p><button type="button" class="btn btn-ghost" onclick="const t=document.getElementById('cvOcrText');t.hidden=!t.hidden">Inspect recognised text</button><textarea id="cvOcrText" rows="6" readonly aria-label="Extracted certificate text" hidden></textarea><label id="cvOcrReviewLabel" hidden><input type="checkbox" id="cvOcrReview" /> I reviewed the extracted claims against the presented document.</label></details>
+              <details id="academicManual"><summary>Inspect or enter details manually (optional)</summary><div id="academicClaims" class="cv-academic-grid"></div></details>
+              <p class="cv-academic-note">Only extracted academic claims are transmitted. Missing information is reported as not checked; no PDF or image is uploaded.</p>
+              <button type="button" class="btn btn-green" id="academicCompareBtn" onclick="cvCompareAcademic()">Verify academic content</button>
+              <div id="academicOutcome" class="cv-academic-outcome" role="status" aria-live="polite"></div>
+            </div>
+          </details>
         </div>
       </div>
 
       <div class="card" id="certCard" style="display:none">
         <div class="cert-hero" id="certHero"></div>
+        <section id="cvEvidenceReport" style="padding:16px 20px" aria-live="polite"></section>
         <div class="card-body">
           <div class="cert-grid" id="certFields"></div>
           <div class="qr-sec" id="qrSec" style="display:none">
             <img id="qrImg" alt="QR Code" width="200" height="200" />
-            <div class="qr-lbl">Scan to verify this certificate on any device</div>
+            <div class="qr-lbl">Scan to look up this certificate record on any device</div>
           </div>
         </div>
         <div class="result-acts" id="resultActs"></div>
@@ -187,17 +207,46 @@
         <div class="s-eye">Institution Portal</div>
         <div class="s-title" id="instTitle">Welcome</div>
         <div class="s-sub" id="instSub"></div>
+        <nav id="cvInstNav" class="cv-nuc-nav cv-inst-nav" aria-label="Institution dashboard sections" hidden>
+          <button type="button" class="btn btn-ghost" data-inst-tab="overview" aria-pressed="true">Overview</button>
+          <button type="button" class="btn btn-ghost" data-inst-tab="issue">Issue certificate</button>
+          <button type="button" class="btn btn-ghost" data-inst-tab="history">Issued certificates</button>
+          <button type="button" class="btn btn-ghost" data-inst-tab="revoke">Revoke certificate</button>
+        </nav>
         <div class="steps-bar" id="instSteps"></div>
 
         <div class="card card-accent" id="instStatCard">
           <div class="card-hdr">
             <div>
-              <h2>Registration Status</h2>
+              <h2>Institution Authorisation</h2>
               <p id="instStatDesc"></p>
             </div>
             <span class="badge" id="instStatBadge"></span>
           </div>
           <div class="card-body" id="instStatBody"></div>
+        <div class="cv-auth-section" id="cv22InstitutionCard" style="display:none">
+          <div class="card-hdr">
+            <div>
+              <h2>V2.2 authorisation</h2>
+              <p>Separate NUC approval required.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <button class="btn btn-ghost btn-sm" onclick="cv22InstitutionRefresh()">Refresh status</button>
+            <div id="cv22InstitutionStatus" style="margin:12px 0"></div>
+            <div id="cv22InstitutionRequest" style="display:none">
+              <div class="fg">
+                <div class="field full"><label>Official institution name</label><input id="cv22ReqName" /></div>
+                <div class="field"><label>Acronym</label><input id="cv22ReqAcronym" /></div>
+                <div class="field"><label>Official website</label><input id="cv22ReqWebsite" /></div>
+              </div>
+              <button class="btn btn-primary" style="margin-top:12px" onclick="cv22SubmitRequest()">Request V2.2
+                Registration</button>
+            </div>
+            <div id="cv22InstitutionSt" class="tx-st" aria-live="polite"></div>
+          </div>
+        </div>
+
         </div>
 
         <div class="card" id="regCard" style="display:none">
@@ -223,38 +272,28 @@
         </div>
 
 
-        <div class="card" id="cv22InstitutionCard" style="display:none">
-          <div class="card-hdr"><div><h2>V2.2 Institution Authorisation</h2><p>V2.2 requires a separate request and NUC approval.</p></div></div>
-          <div class="card-body">
-            <button class="btn btn-ghost btn-sm" onclick="cv22InstitutionRefresh()">Check V2.2 Status</button>
-            <div id="cv22InstitutionStatus" style="margin:12px 0"></div>
-            <div id="cv22InstitutionRequest" style="display:none">
-              <div class="fg">
-                <div class="field full"><label>Official institution name</label><input id="cv22ReqName" /></div>
-                <div class="field"><label>Acronym</label><input id="cv22ReqAcronym" /></div>
-                <div class="field"><label>Official website</label><input id="cv22ReqWebsite" /></div>
-              </div>
-              <button class="btn btn-primary" style="margin-top:12px" onclick="cv22SubmitRequest()">Request V2.2 Registration</button>
-            </div>
-            <div id="cv22InstitutionSt" class="tx-st" aria-live="polite"></div>
-          </div>
-        </div>
         <div class="card" id="issueCard" style="display:none">
           <div class="card-hdr">
             <div>
-              <h2>Issue a Certificate</h2><a class="btn btn-ghost btn-sm" href="./decrypt-v22.html">Private Certificate Recovery</a>
-              <p>Review before submitting. V1 publishes graduate data; V2.2 stores commitments and encrypted PDF.</p>
-            </div>
+              <h2>Issue a Certificate</h2>
+              <p>Review details before issuing.</p>
+            </div><a class="btn btn-ghost btn-sm" href="./decrypt-v22.html">Private recovery</a>
           </div>
           <div class="card-body">
             <div class="field" style="margin-bottom:18px"><label for="issueVersion">Certificate registry version</label>
-              <select id="issueVersion" onchange="cvIssueVersionChanged()"><option value="v1">V1 — Historical certificate</option><option value="v2.2">V2.2 — Privacy-preserving certificate</option></select>
-              <div class="hint" id="issueVersionHint">V1 stores graduate details on-chain and uploads the PDF to IPFS. Only use test data.</div>
+              <select id="issueVersion" onchange="cvIssueVersionChanged()">
+                <option value="v2.2" selected>V2.2 — Private certificate</option>
+                <option value="v1">V1 — Public legacy certificate</option>
+              </select>
+              <div class="hint" id="issueVersionHint">V2.2 encrypts the PDF locally. Save the private recovery record.</div>
             </div>
             <div class="fg">
-              <div class="field"><label for="stuSurname">Surname <span class="req">*</span></label><input id="stuSurname" type="text" autocomplete="family-name" /></div>
-<div class="field"><label for="stuFirstName">First Name <span class="req">*</span></label><input id="stuFirstName" type="text" autocomplete="given-name" /></div>
-<div class="field"><label for="stuOtherNames">Other Names</label><input id="stuOtherNames" type="text" autocomplete="additional-name" /></div><input type="hidden" id="stuName" />
+              <div class="field"><label for="stuSurname">Surname <span class="req">*</span></label><input
+                  id="stuSurname" type="text" autocomplete="family-name" /></div>
+              <div class="field"><label for="stuFirstName">First Name <span class="req">*</span></label><input
+                  id="stuFirstName" type="text" autocomplete="given-name" /></div>
+              <div class="field"><label for="stuOtherNames">Other Names</label><input id="stuOtherNames" type="text"
+                  autocomplete="additional-name" /></div><input type="hidden" id="stuName" />
               <div class="field"><label>Student Matric / ID <span class="req">*</span></label><input type="text"
                   id="stuId" placeholder="e.g. CSC/2020/001" /></div>
               <div class="field full"><label>Degree Programme <span class="req">*</span></label><input type="text"
@@ -277,11 +316,11 @@
                   placeholder="e.g. graduate@unilag.edu.ng" /></div>
               <div class="field"><label>Certificate PDF</label><input type="file" id="certPdf" accept=".pdf"
                   onchange="onPdf(this)" />
-                <div class="hint">Select a PDF to calculate SHA-256 and upload automatically to Pinata (V1). Approve the wallet signature.</div>
+                <div class="hint" id="cvPdfHint">PDF fingerprint is calculated locally. Encryption and upload occur on issuance.</div>
               </div>
-              <div class="field"><label>IPFS CID (automatically generated by Pinata)</label><input type="text" id="stuIpfs" readonly
-                  placeholder="QmXoypizjW3Wkn..." />
-                <div class="hint">CID appears after Pinata upload and PDF integrity verification; then issue on blockchain.</div>
+              <div class="field"><label>IPFS CID (automatically generated by Pinata)</label><input type="text"
+                  id="stuIpfs" readonly placeholder="QmXoypizjW3Wkn..." />
+                <div class="hint" id="cvCidHint">Encrypted CID appears after verified upload.</div>
               </div>
             </div>
             <div id="docHashDiv" style="display:none">
@@ -315,12 +354,13 @@
           <div class="card-hdr">
             <div>
               <h2>Revoke a Certificate</h2>
-              <p>Permanent — the reason will be stored on-chain as an auditable record</p>
+              <p>Permanent revocation. V2.2 stores a reason commitment; V1 publishes the reason.</p>
             </div>
           </div>
           <div class="card-body">
             <div class="fg">
-              <div class="field full"><label>Certificate Hash (metaHash) <span class="req">*</span></label><input
+              <div class="field full"><label for="revokeVersion">Registry version</label><select id="revokeVersion"><option value="v2.2">V2.2</option><option value="v1">V1 (public reason)</option></select></div>
+              <div class="field full"><label>Certificate ID / hash <span class="req">*</span></label><input
                   type="text" id="revokeHash" style="font-family:'JetBrains Mono',monospace;font-size:.8rem"
                   placeholder="0x..." /></div>
               <div class="field full"><label>Reason for Revocation <span class="req">*</span></label><textarea
@@ -335,9 +375,9 @@
         <div class="card" id="histCard" style="display:none">
           <div class="card-hdr">
             <div>
-              <h2>Issued Certificate History</h2>
-              <p>All certificates issued by your institution — queried live from blockchain events</p>
-            </div><button class="btn btn-ghost btn-sm" onclick="loadHistory()">↻ Refresh</button>
+              <h2>Issued Certificates</h2>
+              <p>V1 and V2.2 certificate history</p>
+            </div><div class="cv-inst-header-actions"><button type="button" class="btn btn-ghost btn-sm" onclick="cvRequestOpen(true)">Verification requests</button><button class="btn btn-ghost btn-sm" onclick="loadHistory()">↻ Refresh</button></div>
           </div>
           <div class="card-body" style="padding:0;overflow-x:auto">
             <div id="histContent" style="padding:20px">
@@ -367,44 +407,69 @@
       </div>
       <div id="adminContent" style="display:none">
         <div class="s-eye">NUC Regulatory Authority</div>
-        <div class="s-title">Institution Registration Queue</div>
-        <div class="s-sub">Review and approve or reject institution registration requests. Only approved institutions
-          can issue blockchain certificates.</div>
-        <div class="steps-bar">
-          <div class="step"><span class="step-num">1</span><span class="step-text">Institution submits request via
-              Institution Portal</span></div>
-          <span class="step-arrow">→</span>
-          <div class="step"><span class="step-num">2</span><span class="step-text">Review institution details
-              below</span></div>
-          <span class="step-arrow">→</span>
-          <div class="step"><span class="step-num">3</span><span class="step-text">Approve or Reject — decision recorded
-              on blockchain</span></div>
+        <div class="s-title">Regulatory Dashboard</div>
+        <div class="s-sub">Institution governance, storage and certificate statistics.</div>
+        <div class="cv-nuc-nav" role="group" aria-label="Dashboard sections">
+          <button class="btn btn-ghost" data-nuc-tab="overview" onclick="cvNucTab('overview')">Overview</button>
+          <button class="btn btn-ghost" data-nuc-tab="applications" onclick="cvNucTab('applications')">Applications</button>
+          <button class="btn btn-ghost" data-nuc-tab="institutions" onclick="cvNucTab('institutions')">Institutions</button>
+          <button class="btn btn-ghost" data-nuc-tab="storage" onclick="cvNucTab('storage')">Storage</button>
+          <button class="btn btn-ghost" data-nuc-tab="statistics" onclick="cvNucTab('statistics')">Statistics</button>
+          <button class="btn btn-primary" id="cvNucRefresh" onclick="cvNucRefresh()">Refresh section</button>
         </div>
-
+        <div class="card" id="cvNucOverview"><div class="card-body"><div class="cv-nuc-metrics" id="cvNucMetrics" aria-live="polite"></div><p class="hint">V1 and V2.2 are separate registries. Storage counts are not issuance totals.</p></div></div>
+        <div id="cvNucFilter" class="cv-nuc-nav" hidden><label for="cvNucVersion">Registry</label><select id="cvNucVersion" onchange="cvNucTab(cvNucSection)"><option value="all">All versions</option><option value="v22">V2.2</option><option value="v1">V1</option></select></div>
         <!-- V2.2 governance: independent from V1 registry and statistics -->
         <div class="card" id="cv22AdminCard" style="display:none">
-          <div class="card-hdr"><div><h2>Institution Governance — V2.2</h2><p>Separate registry. V1 approval does not transfer automatically.</p></div>
-            <button class="btn btn-ghost btn-sm" onclick="cv22AdminRefresh()">↻ Refresh V2.2</button></div>
+          <div class="card-hdr">
+            <div>
+              <h2>Institution lookup</h2>
+              <p>Check both registries by wallet.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="cv22AdminRefresh()">↻ Refresh V2.2</button>
+          </div>
           <div class="card-body">
             <p id="cv22AdminAuthority" class="hint"></p>
-            <div class="field"><label>Check institution wallet (including existing V1 institutions)</label>
-              <input id="cv22AdminWallet" type="text" placeholder="0x..." style="font-family:monospace" /></div>
-            <button class="btn btn-primary btn-sm" style="margin-top:16px" onclick="cv22AdminLookup()">Check V2.2 Status</button>
-            <div id="cv22AdminLookupResult" style="margin-top:12px"></div>
-            </div></div>
+            <div class="field"><label>Wallet address</label>
+              <input id="cv22AdminWallet" type="text" placeholder="0x..." style="font-family:monospace" />
+            </div>
+            <button class="btn btn-primary btn-sm" style="margin-top:16px" onclick="cvNucLookup()">Look up both registries</button>
+            <div id="cv22AdminLookupResult" style="margin-top:12px"></div><div id="cvNucLegacyResult"></div>
+          </div>
+        </div>
         <div class="card card-accent" id="cv22PendingCard" style="display:none">
-          <div class="card-hdr"><div><h2>V2.2 Pending Applications</h2><p>Institutions awaiting approval</p></div><button class="btn btn-ghost btn-sm" onclick="cv22LoadPending()">↻ Refresh</button></div><div class="card-body">
-            <p class="hint">Pending requests from the V2.2 registry. Only its authority wallet can approve or reject.</p>
-            <div id="cv22AdminPending" style="margin-top:10px">Refresh to load pending V2.2 requests.</div>
-            <div id="cv22AdminSt" class="tx-st" aria-live="polite"></div></div></div>
-        <div class="card" id="cv22RegisteredCard" style="display:none"><div class="card-hdr"><div><h2>V2.2 Registered Institutions</h2><p>Current on-chain governance status</p></div><button class="btn btn-ghost btn-sm" onclick="cv22AdminRefresh()">↻ Refresh</button></div><div class="card-body"><p id="cv22RegisteredProgress" class="hint"></p>
+          <div class="card-hdr">
+            <div>
+              <h2>V2.2 Pending Applications</h2>
+              <p>Institutions awaiting approval</p>
+            </div><button class="btn btn-ghost btn-sm" onclick="cv22LoadPending()">↻ Refresh</button>
+          </div>
+          <div class="card-body">
+            <p class="hint">V2.2 authority approval required.</p>
+            <div id="cv22AdminPending">
+              <div class="empty"><span class="ei" aria-hidden="true">📋</span>
+                <p>Refresh to load pending applications.</p>
+              </div>
+            </div>
+            <div id="cv22AdminSt" class="tx-st" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="card" id="cv22RegisteredCard" style="display:none">
+          <div class="card-hdr">
+            <div>
+              <h2>V2.2 Registered Institutions</h2>
+              <p>Current on-chain governance status</p>
+            </div><button class="btn btn-ghost btn-sm" onclick="cv22AdminRefresh()">↻ Refresh</button>
+          </div>
+          <div class="card-body">
+            <p id="cv22RegisteredProgress" class="hint"></p>
             <div id="cv22AdminInstitutions" style="margin-top:10px">Refresh to load from V2.2 registry.</div>
           </div>
         </div>
-        <div class="card card-accent">
+        <div class="card card-accent" id="cvNucLegacyPending">
           <div class="card-hdr">
             <div>
-              <h2>Pending Applications</h2>
+              <h2>V1 Pending Applications</h2>
               <p>Institutions awaiting approval</p>
             </div><button class="btn btn-ghost btn-sm" onclick="loadPending()">↻ Refresh</button>
           </div>
@@ -417,7 +482,7 @@
             <div class="tx-st" id="adminSt"></div>
           </div>
         </div>
-        <div class="card">
+        <div class="card" id="cvNucLegacyLookup">
           <div class="card-hdr">
             <div>
               <h2>Look Up an Institution</h2>
@@ -436,7 +501,7 @@
       <div class="card" id="regInstCard" style="display:none">
         <div class="card-hdr">
           <div>
-            <h2>Registered Institutions</h2>
+            <h2>V1 Registered Institutions</h2>
             <p>All NUC-approved institutions</p>
           </div>
           <button class="btn btn-ghost btn-sm" onclick="loadRegistered()">↻ Refresh</button>
@@ -452,12 +517,15 @@
       <!-- Phase 4.4.1: NUC Storage Monitoring (within the existing admin portal) -->
       <div class="card" id="nucStorageCard" style="display:none">
         <div class="card-hdr">
-          <div><h2>Institutional Storage Monitoring</h2>
-            <p>Read-only NUC inventory overview. Access requires a signed admin-wallet challenge.</p></div>
+          <div>
+            <h2>Institutional Storage Monitoring</h2>
+            <p>Authenticated storage inventory.</p>
+          </div>
           <button class="btn btn-ghost btn-sm" onclick="loadNucStorage()">↻ Refresh</button>
         </div>
         <div class="card-body">
-          <div id="nucStorageContent" aria-live="polite">Connect the NUC administrator wallet to load storage statistics.</div>
+          <div id="nucStorageContent" aria-live="polite">Connect the NUC administrator wallet to load storage
+            statistics.</div>
         </div>
       </div>
       <!-- Certificate Statistics — inside pane-admin -->
@@ -465,13 +533,15 @@
         <div class="card-hdr">
           <div>
             <h2>Certificate Statistics</h2>
-            <p>Total certificates issued across all registered institutions</p>
+            <p>Indexed issuance and validity by registry.</p>
           </div>
           <button class="btn btn-ghost btn-sm" onclick="loadStats()">↻ Refresh</button>
         </div>
         <div class="card-body" style="padding:16px">
           <div id="statsContent">
-            <div class="empty"><span class="ei">📊</span><p>Loading statistics...</p></div>
+            <div class="empty"><span class="ei">📊</span>
+              <p>Loading statistics...</p>
+            </div>
           </div>
         </div>
       </div>
