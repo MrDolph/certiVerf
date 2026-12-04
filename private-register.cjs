@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 function openPrivateRegister({
-  filename = path.join(__dirname, 'private', 'institution-records.sqlite'),
+  filename = path.join(process.env.CERTIVERF_DATA_DIR || __dirname, 'private', 'institution-records.sqlite'),
   keyHex = process.env.CERTIVERF_RECORD_KEY } = {}) {
   if (!/^[0-9a-fA-F]{64}$/.test(keyHex || ''))
     throw Error('CERTIVERF_RECORD_KEY must be a 32-byte hexadecimal secret');

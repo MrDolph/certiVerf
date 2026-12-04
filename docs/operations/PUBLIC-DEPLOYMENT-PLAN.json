@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-04",
+  "status": "User approved commit and push; Render resource application and migration remain pending",
+  "researchScope": "Conclude technical prototype evaluation using existing measured/screenshot/user-reported evidence; stakeholder research deferred and must remain a disclosed limitation",
+  "hosting": {
+    "provider": "Render",
+    "workspace": "Confirmed user workspace",
+    "serviceName": "certiverf-v22",
+    "existingCertiverfServiceFound": false,
+    "serviceType": "Node web service, same-origin frontend plus Express API",
+    "repository": "https://github.com/MrDolph/certiVerf",
+    "branch": "feature/certiverf-v2",
+    "mainBranchChanged": false,
+    "nodeVersion": "24.12.0",
+    "build": "npm ci --omit=dev",
+    "start": "node server.cjs",
+    "proposedPlan": "starter (paid; approval pending)",
+    "proposedRegion": "frankfurt",
+    "persistentDiskGB": 1,
+    "persistentMount": "/var/data",
+    "healthCheck": "/api/health (process liveness only, not RPC/IPFS/database readiness)",
+    "autoDeployTrigger": "off",
+    "billing": "No paid resources created or approved; exact plan cost to be reviewed in Render before application"
+  },
+  "secretsRequired": [
+    "AMOY_RPC_URL (same existing provider)",
+    "PINATA_JWT",
+    "CERTIVERF_RECORD_KEY (must match existing encrypted records if migrating)",
+    "PINATA_GATEWAY_URL (existing gateway setting if used)"
+  ],
+  "data": {
+    "mountedPaths": [
+      "/var/data/private/institution-records.sqlite",
+      "/var/data/private/institutions.json",
+      "/var/data/private/inventory.jsonl",
+      "/var/data/storage/institutions/"
+    ],
+    "defaultLocalPathsPreserved": true,
+    "databaseExposure": "Private file accessed through authenticated application only, not a public database browser",
+    "migration": "Pending explicit approved secure transfer: consistent SQLite snapshot including all committed records, authoritative JSONL/map/storage and existing matching encryption key. Do not copy only the main file from a running WAL-mode database. Preserve local originals.",
+    "noInitialReissuanceNeeded": true
+  },
+  "steps": [
+    {
+      "step": 1,
+      "action": "Review and authorise commit/push of current tested deployment/evaluation changes",
+      "status": "authorised 2026-12-04"
+    },
+    {
+      "step": 2,
+      "action": "Push to feature/certiverf-v2 and create a Render Blueprint plan (autoSync false, create_new)",
+      "status": "not run"
+    },
+    {
+      "step": 3,
+      "action": "Review native resource/cost plan, secret-entry and data-migration scope; approve apply explicitly",
+      "status": "not run"
+    },
+    {
+      "step": 4,
+      "action": "Create service with persistent disk, private settings and secure data transfer; never publish keys or DB",
+      "status": "not run"
+    },
+    {
+      "step": 5,
+      "action": "Verify HTTPS app, health, current chain/config, institution auth, existing record, SQLite/inventory persistence, restart behaviour and public wallet-free lookup",
+      "status": "not run"
+    },
+    {
+      "step": 6,
+      "action": "Record public URL and leave historical V1 Pages/main unchanged unless separate instruction",
+      "status": "not run"
+    }
+  ],
+  "sources": [
+    "https://render.com/docs/disks",
+    "https://render.com/docs/blueprint-spec",
+    "https://render.com/docs/node-version",
+    "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
+  ]
+}

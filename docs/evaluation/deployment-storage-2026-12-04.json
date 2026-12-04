@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-04T15:46:52.872Z",
+  "scope": "Isolated synthetic mounted-directory persistence tests; no live DB, credentials, network or existing inventories touched",
+  "checks": [
+    {
+      "name": "Default SQLite follows mounted data directory and reopens encrypted synthetic record",
+      "status": "passed"
+    },
+    {
+      "name": "Authoritative JSONL inventory follows mounted directory",
+      "status": "passed"
+    },
+    {
+      "name": "Trusted institution map follows mounted directory",
+      "status": "passed"
+    },
+    {
+      "name": "Explicit SQLite filename still overrides data-root default",
+      "status": "passed"
+    },
+    {
+      "name": "Server provisioner writes manifests and backups beneath mounted storage root",
+      "status": "passed"
+    }
+  ],
+  "passed": 5,
+  "failed": 0
+}

@@ -36,3 +36,21 @@ JSON summaries and scripts are versioned. Original screenshots and raw results r
 ## Remaining evaluation
 
 Unknown certificate ID, academic mismatch, wrong tracking credential, V1 backward compatibility and governance/lifecycle coverage remain to be completed or reconciled with existing evidence. Prefer isolated synthetic tests for revocation/replacement, suspension/reinstatement and rotation; live mutations require explicit approval. Stronger timed expiry/replay evidence can supplement the qualified results above. No new issuance is needed to preserve this checkpoint.
+
+## Read-only regression follow-up — 4 December 2026
+
+[Seven checks passed](f5-regression-2026-12-04.json), zero failed. Unknown identifiers revert with the expected preserved ABI reason in V1, active V2.2 and previous V2.2. An existing V1 certificate remains valid with issuer/docHash matching its stored reference. Existing request access rejects random incorrect and missing tracking credentials with HTTP 403. RPC rejects the disallowed transaction-submission method with empty params (HTTP 400); no transaction payload was supplied.
+
+Working directory `C:/DevCorner/certiverf`: `node evaluation/f5-regression.cjs`. Reads the existing server RPC, existing compiled ABI artifacts, public derived inventory reference and one request ID using read-only SQLite; no academic record or stored secret decrypted/read. Results do not establish browser error rendering, V1 original-PDF matching, all legacy certificates or academic mismatch. A fresh-token browser comparison changing only graduation year from 2023 to 2022 has been requested; outcome pending.
+
+## Academic mismatch diagnostic
+User live attempt returned generic token rejection; live mismatch remains unresolved. Seven isolated tests executing actual server/frontend functions passed, including fresh-token changed-year mismatch and preserving the token during input edits. These synthetic results do not establish the live cause. See [diagnostic evidence](f5-academic-isolated-2026-12-04.json). No production patch made.
+
+## Live academic mismatch confirmed
+The user corrected the earlier report and supplied a screenshot: submitted graduation year 2022 mismatches reference 2023, the other five fields match, and overall academic outcome is mismatch. This live negative case passed; the previous investigation is closed without an application patch. Earlier observations remain historical; their token rejection cause is not inferred. See [live screenshot evidence](f5-academic-mismatch-2026-12-04.json).
+
+## V1 and governance coverage follow-up
+V1 current frontend verification/rendering functions passed four cases using live readonly RPC and local matching PDF in synthetic DOM. Actual V1 browser observation is separate and pending. Full local Hardhat suite passed 83 tests, including five new V2.2 lifecycle cases. See [coverage matrix](F5-GOVERNANCE-COVERAGE.md), [governance evidence](f5-governance-2026-12-04.json) and [V1 evidence](f5-v1-frontend-2026-12-04.json). No live governance mutation or Superseded-state result is claimed.
+
+## V1 browser follow-up
+The user supplied two screenshots of the same successful V1 record/PDF match. Actual browser positive-case compatibility is now evidenced; earlier pending notes are historical. The record differs from automated frontend-function checks. Academic consistency remains NOT CHECKED. [Safe evidence summary](f5-v1-browser-2026-12-04.json); raw screenshots contain legacy personal details and remain private/local.

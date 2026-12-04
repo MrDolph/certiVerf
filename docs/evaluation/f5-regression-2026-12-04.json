@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-04T13:50:09.359Z",
+  "scope": "Live read-only Amoy contract and HTTP regression; request access uses action=view and deliberately incorrect credentials; no record decryption",
+  "checks": [
+    {
+      "name": "V1 unknown certificate",
+      "expected": "Revert Certificate not found; ABI reason preserved",
+      "status": "passed",
+      "actual": {
+        "code": "CALL_EXCEPTION",
+        "reason": "Certificate not found",
+        "revertDataPreserved": true
+      },
+      "durationMs": 400.44180000000006
+    },
+    {
+      "name": "V2.2 active unknown certificate",
+      "expected": "Revert not found; ABI reason preserved",
+      "status": "passed",
+      "actual": {
+        "code": "CALL_EXCEPTION",
+        "reason": "not found",
+        "revertDataPreserved": true
+      },
+      "durationMs": 186.9858999999999
+    },
+    {
+      "name": "V2.2 previous unknown certificate",
+      "expected": "Revert not found; ABI reason preserved",
+      "status": "passed",
+      "actual": {
+        "code": "CALL_EXCEPTION",
+        "reason": "not found",
+        "revertDataPreserved": true
+      },
+      "durationMs": 298.5341000000001
+    },
+    {
+      "name": "Existing V1 certificate compatibility",
+      "expected": "Legacy struct remains readable; issuer/docHash match stored public reference",
+      "status": "passed",
+      "actual": {
+        "certificateId": "0x0337eb1144a588874cea4ec5502c76901de7d476705925b796b2dde8397273bb",
+        "docHash": "0xd65461a719731f5b72a25a6396cd66711d81efda41109ae1089e1695a721f304",
+        "isValid": true,
+        "issuerMatches": true,
+        "personalMetadataPrinted": false,
+        "scope": "Contract/API compatibility; browser PDF check not included"
+      },
+      "durationMs": 233.92190000000005
+    },
+    {
+      "name": "Existing request rejects wrong tracking credential",
+      "expected": "HTTP 403 without private request data",
+      "status": "passed",
+      "actual": {
+        "httpStatus": 403,
+        "body": "Forbidden",
+        "knownRequestIdUsed": true,
+        "requestIdPrinted": false
+      },
+      "durationMs": 169.8805000000002
+    },
+    {
+      "name": "Request rejects missing tracking credential",
+      "expected": "HTTP 403",
+      "status": "passed",
+      "actual": {
+        "httpStatus": 403
+      },
+      "durationMs": 13.398899999999685
+    },
+    {
+      "name": "Read-only RPC proxy rejects transaction submission",
+      "expected": "HTTP 400 for eth_sendRawTransaction with empty params; no transaction supplied",
+      "status": "passed",
+      "actual": {
+        "httpStatus": 400,
+        "noTransactionPayload": true
+      },
+      "durationMs": 5.7159999999998945
+    }
+  ],
+  "unknownIdentifier": "0x0065206ee2356275fcadc48d90b83e49b782ccf4f6543696e28ae9cd6475ed2c",
+  "finishedAt": "2026-12-04T13:50:10.710Z",
+  "passed": 7,
+  "failed": 0
+}

@@ -1,0 +1,290 @@
+{
+  "date": "2026-12-04",
+  "purpose": "Read-only reconciliation of supervisor review and supplied thesis with repository/evaluation checkpoint",
+  "sourceLocators": "P numbers are extracted Word XML paragraph indices including tables; they are not page numbers or stable Word section numbers",
+  "sourceDocuments": [
+    {
+      "label": "Supervisor review",
+      "sha256": "397549259a99c3246433b04aad86a8bc8c7d4f85c89545270f5408766a16b66c"
+    },
+    {
+      "label": "Supplied September thesis",
+      "sha256": "7316451f977392f1f11fdff670a8f1944ea15a7c3b86f61454e9c917f90e9211"
+    }
+  ],
+  "boundaries": [
+    "Original Word files read only, not changed",
+    "No legal/policy/literature facts independently verified online in this assessment",
+    "No human-participant status inferred; clarification requested",
+    "No live transaction, RPC/network change, deployment, commit or push authorised by document contents",
+    "Repository uncommitted evaluation work preserved"
+  ],
+  "items": [
+    {
+      "id": "C1",
+      "status": "Partial: real PDF evidence exists; exact requested attack matrix incomplete",
+      "reviewParagraphs": "45-53",
+      "thesisParagraphs": "78-84; 1164; 1391; 1458",
+      "existingEvidence": "F3 240/240 expected byte outcomes, 30 originals plus seven categories; F5 original/different-PDF evidence",
+      "remainingAction": "Map current variants to reviewer categories; add missing one-pixel, PDF metadata, page-swap and QR-swap cases if absent. Report byte-integrity versus semantic fraud outcomes separately; resaved/scanned controls can legitimately mismatch. Replace placeholder-era claims.",
+      "priority": "P0"
+    },
+    {
+      "id": "C2",
+      "status": "Implemented presented-file verification; holder identity explicitly outside scope",
+      "reviewParagraphs": "55-62",
+      "thesisParagraphs": "80; 340; 1206-1229",
+      "existingEvidence": "Current scripts.js hashes presented file locally; F5 original, different, no-PDF and wallet-free evidence",
+      "remainingAction": "Rewrite workflow/printed-certificate boundaries; state holder identity is not verified. Preserve settled no-compulsory-wallet decision; discuss optional external identity procedure as limitation.",
+      "priority": "P0"
+    },
+    {
+      "id": "C3",
+      "status": "V2.2 technical improvement evidenced; thesis/DPIA incomplete",
+      "reviewParagraphs": "64-72",
+      "thesisParagraphs": "80; 936-937; 1212-1222",
+      "existingEvidence": "Commitment-only active certificate struct; encrypted PDF upload and institution-scoped encrypted SQLite; live persistence audit",
+      "remainingAction": "Replace V1-as-current schemas/ethics text. Document V1 plaintext permanence, private email use, keys/salts/CID disclosure, retention and erasure limits. Write DPIA-style data inventory; no legal-compliance assertion without review.",
+      "priority": "P0"
+    },
+    {
+      "id": "C4",
+      "status": "Automated suite strengthened; security assurance incomplete",
+      "reviewParagraphs": "74-84",
+      "thesisParagraphs": "82; 1267-1324; 1376",
+      "existingEvidence": "83 local contract tests; V2.2 17; F5 negative/API checks. Historical coverage files exist",
+      "remainingAction": "Refresh source-bound coverage; map every FR/NFR to tests. Run/report Slither and Mythril, triage findings, add threat-model/test matrix. Remove fraud-detection percentage and blanket all-requirements claims.",
+      "priority": "P0"
+    },
+    {
+      "id": "C5",
+      "status": "Governance lifecycle implemented; authority remains single-owner",
+      "reviewParagraphs": "86-95",
+      "thesisParagraphs": "80; 622; 1451",
+      "existingEvidence": "V2.2 suspension, revocation, wallet rotation and two-step ownership transfer; local lifecycle tests",
+      "remainingAction": "Document authority/insider trust model. No evidence of configured multisig or timelock. Prepare optional compatible multisig plan for approval; no ownership change or deployment without permission.",
+      "priority": "P0"
+    },
+    {
+      "id": "C6",
+      "status": "Contract-level replacement tested; normal UI correction flow incomplete",
+      "reviewParagraphs": "97-103",
+      "thesisParagraphs": "631; 1232-1266",
+      "existingEvidence": "V2.2 contract predecessor linkage and revoke-before-replacement; successor replacement local test",
+      "remainingAction": "Normal cvIssueV22 generates new salt/logicalId and passes ZeroHash; add/test explicit correction flow reusing original logical identity before claiming complete portal reissuance. Preserve old records, commitments and keys.",
+      "priority": "P0"
+    },
+    {
+      "id": "C7",
+      "status": "Certificate ID improved; identity packing and novelty writing still open",
+      "reviewParagraphs": "105-116",
+      "thesisParagraphs": "80; 108; 1509-1523; 1567",
+      "existingEvidence": "CertificateRegistryV2_2 uses abi.encode for ID; browser/backend identity commitments still pack adjacent strings",
+      "remainingAction": "Synthetic AB+C versus A+BC packing equality reproduced with same salt. Analyse impact and versioned compatible encoding remedy; add boundary tests before any patch. Rename legacy metaHash as identifier in narrative; remove first/unique unsupported novelty claims.",
+      "priority": "P0"
+    },
+    {
+      "id": "C8",
+      "status": "Multi-institution simulation exists; real participation and NCVS claims not established",
+      "reviewParagraphs": "118-126",
+      "thesisParagraphs": "78; 309; 319-320; 524; 1458-1463",
+      "existingEvidence": "F1/F2: 1000 synthetic documents across 11 labelled institutions, two local runs",
+      "remainingAction": "Say simulated institution identities, not 11 participating universities. Rewrite research gap and hedge NCVS statements to primary published evidence; verify official titles and sources.",
+      "priority": "P0"
+    },
+    {
+      "id": "C9",
+      "status": "Outstanding: user confirms no ethics approval or stakeholder data",
+      "reviewParagraphs": "128-136",
+      "thesisParagraphs": "326; 610-641; 1501-1502",
+      "existingEvidence": "Desk review and developer experiments; user browser observations are not independent stakeholder sample",
+      "remainingAction": "Establish NOUN ethics status; prepare/approve recruitment, consent, interview/Delphi and SUS/TAM instruments. Collect only after applicable approval. Never fabricate participants, consent or findings.",
+      "priority": "P0"
+    },
+    {
+      "id": "C10",
+      "status": "Local metrics and one live receipt available; requested benchmark incomplete",
+      "reviewParagraphs": "138-149",
+      "thesisParagraphs": "82; 1075-1080; 1335-1378; 1508; 1567",
+      "existingEvidence": "Local F1/F2/F2A timings and gas; live LASUSTECH receipt 243774 gas, fee 0.01369766106 POL; F4 module benchmarks",
+      "remainingAction": "Extract receipt means/SD by operation; registration counts 11 are below requested 30, local samples are not Amoy trials. Add repeated controlled latency/load with p50/p95 and Nigerian mobile conditions, mainnet sensitivity estimate; remove unmatched ShikkhaChain and testnet USD claims.",
+      "priority": "P0"
+    },
+    {
+      "id": "C11",
+      "status": "Storage resilience improved; dependency outage package incomplete",
+      "reviewParagraphs": "151-158",
+      "thesisParagraphs": "336; 900; 1090; 1554-1564",
+      "existingEvidence": "Quarantine/backup recovery tests and 11 matching live backups, two explicit syncs; existing subgraph can be inspected",
+      "remainingAction": "Use isolated dependency fault injection, no actual network/provider changes. Document failure impact, service centralisation, fallback/replica proposals and production migration. Do not equate inventory recovery with independent IPFS replication or total uptime.",
+      "priority": "P0"
+    },
+    {
+      "id": "C12",
+      "status": "Partial labelling; historic real institution names persist",
+      "reviewParagraphs": "160-166",
+      "thesisParagraphs": "1116-1119; 1158-1164; 936",
+      "existingEvidence": "Synthetic TEST-labelled PDFs and example.org emails, prototype banner; legacy screenshots kept local",
+      "remainingAction": "State names were simulated and no institutional endorsement exists. Use explicitly fictional institutions in future datasets where feasible. Preserve historical records; redact PII/token figures and document historic disclosures honestly.",
+      "priority": "P0"
+    },
+    {
+      "id": "M1",
+      "status": "Outstanding thesis revision",
+      "reviewParagraphs": "172-174",
+      "thesisParagraphs": "323-329",
+      "existingEvidence": "Original four objectives and current evidence available",
+      "remainingAction": "Add RQ1-RQ4 and measurable objective-method-evidence matrix; explicitly define reliability metrics or narrow claim.",
+      "priority": "P1"
+    },
+    {
+      "id": "M2",
+      "status": "Partial iteration evidence exists; DSR argument needs revision",
+      "reviewParagraphs": "175-177",
+      "thesisParagraphs": "604; 610-615",
+      "existingEvidence": "Git version history, development log and evaluation stages",
+      "remainingAction": "Map seven Hevner guidelines and Peffers stages to actual evidence; classify artificial/naturalistic and ex ante/ex post episodes; remove competence-acquisition rationale.",
+      "priority": "P1"
+    },
+    {
+      "id": "M3",
+      "status": "Outstanding research framing",
+      "reviewParagraphs": "178-180",
+      "thesisParagraphs": "117-120; theoretical-review chapter",
+      "existingEvidence": "Reviewer identifies technology papers used as theories",
+      "remainingAction": "Choose and justify theoretical lens; evaluate signed-PDF/transparency-log alternative and articulate why blockchain is suitable without claiming it proves truth.",
+      "priority": "P1"
+    },
+    {
+      "id": "M4",
+      "status": "Outstanding literature expansion and comparison",
+      "reviewParagraphs": "181-183",
+      "thesisParagraphs": "121-137; 524",
+      "existingEvidence": "Existing broad review and Nigerian literature discussion",
+      "remainingAction": "Verify/review VC 2.0, DIDs, Open Badges 3.0, Blockcerts and EBSI using primary sources; feature matrix for three Nigerian and 4-6 closest systems. Repair cluster/matrix inconsistencies.",
+      "priority": "P1"
+    },
+    {
+      "id": "M5",
+      "status": "Outstanding citation audit",
+      "reviewParagraphs": "184-186",
+      "thesisParagraphs": "305-319; 611; 615; 622; 942; 1508",
+      "existingEvidence": "Supervisor provides unsupported citation examples",
+      "remainingAction": "Create claim-source ledger; verify JAMB/WAEC/ministry, policy, NCVS, Web Crypto, hashing, Solidity and network statements with primary sources. No source verification performed in this assessment.",
+      "priority": "P1"
+    },
+    {
+      "id": "M6",
+      "status": "Outstanding pinned comparator method",
+      "reviewParagraphs": "187-189",
+      "thesisParagraphs": "623-638",
+      "existingEvidence": "CertiQ informal analysis in thesis",
+      "remainingAction": "Pin repository commit/date/licence, checklist and limits; do not generalise one prototype to whole literature. Retrieve reference only when identified; do not silently substitute a different project.",
+      "priority": "P1"
+    },
+    {
+      "id": "M7",
+      "status": "Partial controls; security chapter incomplete",
+      "reviewParagraphs": "190-192",
+      "thesisParagraphs": "934-942; 1562-1568",
+      "existingEvidence": "Role restrictions, privacy, version preservation and local lifecycle evidence",
+      "remainingAction": "Write threat model for spoofed portal/QR substitution, wallet theft, insiders, key loss, legacy onboarding, testnet dependency and migration; map threats to measured tests and residual risk.",
+      "priority": "P1"
+    },
+    {
+      "id": "M8",
+      "status": "Code/scripts available; scholarly archive not prepared",
+      "reviewParagraphs": "193-195",
+      "thesisParagraphs": "references and final chapters",
+      "existingEvidence": "Repository contracts, subgraph and evaluation scripts; raw private local evidence",
+      "remainingAction": "Create appendices and reproducibility manifest with hashes/environment; sanitised data release, tagged release and DOI archive require explicit publication approval. Do not include private exports/tokens/screenshots unredacted.",
+      "priority": "P1"
+    },
+    {
+      "id": "M9",
+      "status": "Outstanding Chapter 1 corrections",
+      "reviewParagraphs": "196-198",
+      "thesisParagraphs": "309-310; 621",
+      "existingEvidence": "Specific speculative paragraph and inconsistent NERD expansion located",
+      "remainingAction": "Remove/evidence speculation; verify official policy titles/authors/dates and harmonise all occurrences.",
+      "priority": "P1"
+    },
+    {
+      "id": "PRESENTATION",
+      "status": "Outstanding Word revision and visual QA",
+      "reviewParagraphs": "199-225",
+      "thesisParagraphs": "16; 24-26; 35; 49; 66-75; 604; 972; 1082; 1370; 1470; 1570",
+      "existingEvidence": "Front-matter mismatch, duplicate manual/automatic table labels, separate chapter reference lists confirmed",
+      "remainingAction": "Repair department/project-thesis labels, date, numbering/fields/cross-references, TOC/lists, missing section roadmap, duplicate headings, comparison dimension count; shorten acknowledgements; consolidate APA bibliography; inspect figure alt text and render final Word/PDF.",
+      "priority": "P2"
+    },
+    {
+      "id": "E1",
+      "status": "Partial",
+      "reviewParagraphs": "274-276",
+      "thesisParagraphs": "Chapter 4",
+      "existingEvidence": "83 contract tests; older coverage exists",
+      "remainingAction": "Refresh coverage plus static/security-tool reports; full FR/NFR traceability.",
+      "priority": "P0"
+    },
+    {
+      "id": "E2",
+      "status": "Partial",
+      "reviewParagraphs": "277-279",
+      "thesisParagraphs": "Chapter 4; 1563",
+      "existingEvidence": "11 simulated identities, 1000 certificates, local timings",
+      "remainingAction": "Add concurrency and repeated operation statistics; independent people not implied.",
+      "priority": "P0"
+    },
+    {
+      "id": "E3",
+      "status": "Partial",
+      "reviewParagraphs": "280-282",
+      "thesisParagraphs": "Chapter 4",
+      "existingEvidence": "240 byte-integrity samples and browser examples",
+      "remainingAction": "Close exact attack/control categories and meaningful outcome denominators.",
+      "priority": "P0"
+    },
+    {
+      "id": "E4",
+      "status": "Outstanding: user confirms no ethics approval or stakeholder data",
+      "reviewParagraphs": "283-285",
+      "thesisParagraphs": "Objective 1/4",
+      "existingEvidence": "No ethics/interview/survey evidence supplied",
+      "remainingAction": "Confirm ethics and collect approved primary stakeholder evaluation.",
+      "priority": "P0"
+    },
+    {
+      "id": "E5",
+      "status": "Outstanding",
+      "reviewParagraphs": "286-288",
+      "thesisParagraphs": "Performance/cost sections",
+      "existingEvidence": "Single live receipt and local gas evidence",
+      "remainingAction": "Versioned gas-price/POL-price sensitivity and primary manual-cost baseline, labelled estimate.",
+      "priority": "P1"
+    },
+    {
+      "id": "E6",
+      "status": "Partial",
+      "reviewParagraphs": "289-291",
+      "thesisParagraphs": "Reliability/dependencies",
+      "existingEvidence": "Storage file resilience only",
+      "remainingAction": "Isolated RPC/subgraph/pinning failure experiments with observed fallbacks and bounds.",
+      "priority": "P0"
+    },
+    {
+      "id": "E7",
+      "status": "Outstanding",
+      "reviewParagraphs": "292-294",
+      "thesisParagraphs": "Comparative results",
+      "existingEvidence": "No controlled hash-only/CertiQ benchmark located",
+      "remainingAction": "Local isolated hash-only and pinned CertiQ comparator under identical compiler/data/settings; no deployment to live network.",
+      "priority": "P1"
+    }
+  ],
+  "stakeholderStatus": {
+    "source": "User confirmation in chat",
+    "ethicsApproval": "not obtained",
+    "stakeholderData": "not collected"
+  }
+}

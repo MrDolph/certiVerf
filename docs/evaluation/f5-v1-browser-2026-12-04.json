@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-04",
+  "test": "V1 browser backward compatibility: existing record and matching PDF",
+  "source": "Two user-supplied screenshots visually inspected in chat",
+  "status": "passed \u2014 user screenshot evidence",
+  "observed": {
+    "registry": "V1 \u2014 Historical certificates",
+    "blockchainValidity": "PASSED \u2014 Valid",
+    "documentIntegrity": "PASSED \u2014 exact PDF match",
+    "overallVerdict": "VALID RECORD \u2014 EXACT PDF MATCH",
+    "academicMetadataConsistency": "NOT CHECKED \u2014 on-chain fields displayed; presented claims not compared"
+  },
+  "recordScope": "Existing V1 record differs from the one used in automated V1 function checks",
+  "images": [
+    {
+      "file": "evaluation-results/f5-v1-browser-2026-12-04/v1-exact-match-1.png",
+      "sha256": "c7096d15ed48540190f18eaa3a681b1d10850c55a691d1ea1b84a56ff176ecbc",
+      "privateLocalEvidence": true
+    },
+    {
+      "file": "evaluation-results/f5-v1-browser-2026-12-04/v1-exact-match-2.png",
+      "sha256": "c7096d15ed48540190f18eaa3a681b1d10850c55a691d1ea1b84a56ff176ecbc",
+      "privateLocalEvidence": true
+    }
+  ],
+  "limitations": [
+    "Wallet connected; these screenshots do not establish V1-specific disconnected-wallet verification",
+    "Both screenshots show the same positive case, not two independent experiments",
+    "Personal legacy details deliberately omitted; originals private/local",
+    "No new issuance, holder identity claim or V1 academic comparison established"
+  ]
+}

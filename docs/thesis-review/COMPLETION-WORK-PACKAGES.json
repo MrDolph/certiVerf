@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-04",
+  "status": "Proposed ordered completion work; original thesis unchanged",
+  "workPackages": [
+    {
+      "order": 1,
+      "workPackage": "Freeze and reconcile thesis evidence",
+      "actions": "Use supplied Word thesis as historical source; map C1-C12/M1-M9/E1-E7 to code, experiment and chapter; preserve originals and uncommitted repository work.",
+      "acceptance": "29-item audit and source hashes available; every result classified local/live/screenshot/user report.",
+      "dependency": "None",
+      "approvalBoundary": "No original Word overwrite or publication"
+    },
+    {
+      "order": 2,
+      "workPackage": "Prepare NOUN ethics and stakeholder study pack",
+      "actions": "Draft study protocol, participant information, consent, recruitment, 8-15 expert interview or Delphi guide, at least 30-response SUS/TAM survey plan, data-management plan, sampling/analysis plan and requirement-validation matrix. Confirm institutional process with supervisor.",
+      "acceptance": "Supervisor-ready draft materials; ethics approval obtained before recruitment/collection; later report actual participation and findings.",
+      "dependency": "User confirms no approval/data yet",
+      "approvalBoundary": "No contacting participants, submitting forms, impersonating approval or fabricating responses"
+    },
+    {
+      "order": 3,
+      "workPackage": "Resolve remaining technical construction and correction-flow gaps",
+      "actions": "Analyse packed identity boundary ambiguity and schema-compatible encoding/version strategy; define explicit correction workflow preserving original logicalId, predecessor and historical records; add isolated regressions.",
+      "acceptance": "Reviewable compatible implementation proposal and tests before schema/contract changes. Existing V1 and V2.2 verification preserved.",
+      "dependency": "Audit C6/C7",
+      "approvalBoundary": "No contract redeployment/address change/live mutation; major changes require approval"
+    },
+    {
+      "order": 4,
+      "workPackage": "Complete local security assurance",
+      "actions": "Refresh source-bound coverage; run available Slither/Mythril with recorded versions and compiler; triage each finding and map FR/NFR/threats to positive/negative/boundary tests.",
+      "acceptance": "Reports preserved, findings disposition recorded, coverage tied to current source; no invented pass.",
+      "dependency": "Current tests and tools availability",
+      "approvalBoundary": "Tool installation/network access may require approval; do not change provider"
+    },
+    {
+      "order": 5,
+      "workPackage": "Close F3 tamper/control matrix",
+      "actions": "Audit 30 originals and existing variants; add missing pixel/metadata/page/QR edits and visually identical resaves with explicit ground truth.",
+      "acceptance": "Original/variant hashes and categories traceable; byte mismatches separated from forgery/semantic accuracy and false alarms.",
+      "dependency": "Existing synthetic dataset",
+      "approvalBoundary": "Synthetic files only; no live inventory corruption"
+    },
+    {
+      "order": 6,
+      "workPackage": "Controlled performance, concurrency and baselines",
+      "actions": "Aggregate existing local metrics with mean/SD/p50/p95; plan at least 30 repeated observations per claimed operation; controlled local hash-only and pinned CertiQ comparison, concurrent reads and network-condition measurements.",
+      "acceptance": "Matched settings/data and raw outputs; local timings separated from Amoy and Nigerian mobile observations; no cross-paper speedup claims.",
+      "dependency": "Pinned comparator and evaluation design",
+      "approvalBoundary": "New Amoy write trials require explicit approval; readonly requests bounded"
+    },
+    {
+      "order": 7,
+      "workPackage": "Resilience and deployment trust model",
+      "actions": "Isolated RPC/subgraph/pinning failure injection; map what works, fails and recovers; write authority/multisig/timelock and secondary pinning/self-hosting proposals and migration plan.",
+      "acceptance": "Measured failure/recovery outcomes; no claim that local inventory backup equals independent pinning or full decentralisation.",
+      "dependency": "Synthetic fixtures and threat model",
+      "approvalBoundary": "No live service shutdown, DNS/RPC change, governance transfer or provider substitution"
+    },
+    {
+      "order": 8,
+      "workPackage": "Rewrite Chapters 1 and 3 around actual design",
+      "actions": "Add measurable RQs/objectives/method mapping, real DSR iterations/guidelines, V1-to-V2.2 architecture, exact data schemas, trust model, holder-identity boundary and DPIA-style data table.",
+      "acceptance": "Statements match code and ethical status; V1 historical PII explicitly separated from current commitment design.",
+      "dependency": "Audit; primary references to verify",
+      "approvalBoundary": "Work on revision copy; preserve original thesis"
+    },
+    {
+      "order": 9,
+      "workPackage": "Repair Chapter 2 and citation evidence",
+      "actions": "Verified primary-source literature/standards matrix, Nigerian comparators, NCVS/policy wording, pinned CertiQ review checklist; remove unsupported no-prior/first claims.",
+      "acceptance": "Every important claim linked to supporting source and limitations; one reconciled citation ledger.",
+      "dependency": "Primary-source verification",
+      "approvalBoundary": "No unsupported legal or national-system assertions"
+    },
+    {
+      "order": 10,
+      "workPackage": "Rewrite Chapter 4, Chapter 5 and abstract",
+      "actions": "Present evidence-labelled technical and stakeholder results; honest contribution, cost sensitivity estimate, limitations and threat dispositions.",
+      "acceptance": "All numerical claims traceable to measured table or clearly labelled estimate; no all-requirements or 100%-fraud claim.",
+      "dependency": "Completed experiments and approved stakeholder data; pending items remain disclosed",
+      "approvalBoundary": "Do not backfill missing data"
+    },
+    {
+      "order": 11,
+      "workPackage": "Word consistency and reproducibility package",
+      "actions": "Consolidate APA references, automatic captions/cross-references/TOC, front matter/acknowledgements, figure redaction and alt text; append code/test/data/instrument/ethics material and source manifest.",
+      "acceptance": "Rendered DOCX/PDF QA; no private records or tokens; reproducibility instructions tested.",
+      "dependency": "Stable revised chapters",
+      "approvalBoundary": "Approval before Git publication, tagged release, archive/DOI submission"
+    },
+    {
+      "order": 12,
+      "workPackage": "Supervisor response and viva closure",
+      "actions": "Record finding-by-finding response with revised section/page and evidence, unresolved limitations, blockchain-versus-signed-PDF comparison and examiner questions.",
+      "acceptance": "All review items accounted for; supervisor sign-off and thesis submission scope explicit.",
+      "dependency": "Revised document and completed evidence",
+      "approvalBoundary": "No thesis submission or external messaging without instruction"
+    }
+  ]
+}

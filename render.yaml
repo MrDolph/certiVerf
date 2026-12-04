@@ -1,0 +1,32 @@
+# Proposed paid single-instance demo deployment; apply only after reviewed approval.
+services:
+  - type: web
+    name: certiverf-v22
+    runtime: node
+    repo: https://github.com/MrDolph/certiVerf
+    branch: feature/certiverf-v2
+    plan: starter
+    region: frankfurt
+    autoDeployTrigger: off
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.cjs
+    healthCheckPath: /api/health
+    disk:
+      name: certiverf-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 24.12.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: CERTIVERF_DATA_DIR
+        value: /var/data
+      - key: AMOY_RPC_URL
+        sync: false
+      - key: PINATA_JWT
+        sync: false
+      - key: CERTIVERF_RECORD_KEY
+        sync: false
+      - key: PINATA_GATEWAY_URL
+        sync: false

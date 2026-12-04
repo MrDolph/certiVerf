@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04T14:29:55.440Z",
+  "scope": "Current V1 frontend verification functions in synthetic DOM with live readonly Amoy RPC and local matching PDF bytes; not a full real-browser run; no file uploads or personal metadata printed",
+  "certificateId": "0x0337eb1144a588874cea4ec5502c76901de7d476705925b796b2dde8397273bb",
+  "checks": [
+    {
+      "name": "V1 live record plus matching local PDF yields exact PDF match",
+      "status": "passed"
+    },
+    {
+      "name": "V1 live record plus different synthetic PDF yields mismatch",
+      "status": "passed"
+    },
+    {
+      "name": "V1 live record without PDF remains valid with document not checked",
+      "status": "passed"
+    },
+    {
+      "name": "V1 unknown identifier renders specific not-found message",
+      "status": "passed"
+    }
+  ],
+  "passed": 4,
+  "failed": 0,
+  "localPdfHashMatched": true
+}

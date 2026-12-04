@@ -87,4 +87,52 @@ describe('CertiVerf V2.2 governance and privacy', function () {
   it('prevents an institution wallet from becoming the authority', async () => {
     await expect(registry.transferOwnership(school.address)).to.be.revertedWith('authority wallet in use');
   });
+  it('reinstatement restores issuance without changing existing certificate provenance', async () => {
+    const id = await issue();
+    await registry.setSuspended(1, true);
+    await registry.setSuspended(1, false);
+    expect(await registry.isActiveIssuer(school.address)).to.equal(true);
+    expect((await cert.verifyCertificate(id))[0].originalIssuer).to.equal(school.address);
+    expect((await cert.verifyCertificate(id))[1]).to.equal(true);
+    expect((await cert.verifyCertificate(await issue(school, 'after-reinstatement')))[1]).to.equal(true);
+  });
+  it('rotation removes old management rights and lets successor replace a revoked certificate', async () => {
+    const id = await issue();
+    await registry.rotateInstitutionKey(1, rotated.address);
+    await expect(cert.connect(school).revokeCertificate(id, digest('correction'))).to.be.revertedWith('not authorized manager');
+    await cert.connect(rotated).revokeCertificate(id, digest('correction'));
+    const next = await issue(rotated, 'credential-1', id);
+    const record = (await cert.verifyCertificate(next))[0];
+    expect(record.institutionId).to.equal(1n);
+    expect(record.supersedes).to.equal(id);
+    expect(record.originalIssuer).to.equal(rotated.address);
+    expect((await cert.verifyCertificate(id))[0].originalIssuer).to.equal(school.address);
+    expect((await cert.verifyCertificate(id))[2]).to.equal(1n);
+    expect((await cert.verifyCertificate(next))[1]).to.equal(true);
+  });
+  it('rotation preserves suspension until explicit reinstatement', async () => {
+    const id = await issue();
+    await registry.setSuspended(1, true);
+    await registry.rotateInstitutionKey(1, rotated.address);
+    expect(await registry.isActiveIssuer(rotated.address)).to.equal(false);
+    await expect(issue(rotated, 'suspended-successor')).to.be.revertedWith('inactive institution');
+    expect((await cert.verifyCertificate(id))[1]).to.equal(true);
+    await registry.setSuspended(1, false);
+    expect((await cert.verifyCertificate(await issue(rotated, 'reinstated-successor')))[1]).to.equal(true);
+  });
+  it('revoked institution cannot manage, rotate or reinstate', async () => {
+    const id = await issue();
+    await registry.revokeInstitution(1);
+    await expect(cert.connect(school).revokeCertificate(id, digest('reason'))).to.be.revertedWith('not authorized manager');
+    await expect(registry.rotateInstitutionKey(1, rotated.address)).to.be.revertedWith('institution revoked');
+    await expect(registry.setSuspended(1, false)).to.be.revertedWith('institution revoked');
+    await expect(issue(school, 'revoked-school')).to.be.revertedWith('inactive institution');
+    expect((await cert.verifyCertificate(id))[2]).to.equal(3n);
+  });
+  it('outsider cannot manage another institution certificate', async () => {
+    const id = await issue();
+    await expect(cert.connect(outsider).revokeCertificate(id, digest('reason'))).to.be.revertedWith('not authorized manager');
+    expect((await cert.verifyCertificate(id))[1]).to.equal(true);
+  });
+
 });

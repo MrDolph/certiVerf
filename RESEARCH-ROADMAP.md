@@ -107,3 +107,53 @@ Every claimed result traceable to evidence; unresolved failures disclosed; no fa
 
 ## Consolidated publication checkpoint — 2026-12-04
 The user authorised committing/pushing the accumulated F5 scripts, safe evidence summaries and checkpoint documentation to feature/certiverf-v2. See docs/evaluation/F5-CHECKPOINT.md for current outcomes and remaining work; earlier pending/uncommitted entries are historical. Two script syntax checks, nine JSON parse checks, available screenshot hash checks and Git exclusion of token-containing evidence passed before publication. Raw screenshots/results stay local and ignored; GitHub publication does not back them up. No application/contract changes or live transactions are part of this publication.
+
+## Read-only regression — 2026-12-04
+- [x] Unknown certificate ID contract/RPC tests in V1 and both V2.2 deployments.
+- [x] Existing V1 record read/hash/issuer compatibility (limited contract/API scope).
+- [x] Existing tracking request rejects wrong and missing credentials without disclosing request data.
+- [ ] Academic mismatch: fresh token, same certificate, change year only (2023 -> 2022), capture result.
+- [ ] V1 browser/PDF regression and lifecycle/governance evidence reconciliation remain outstanding.
+
+## Academic mismatch diagnostic — 2026-12-04
+- [x] Trace reported changed-year failure; actual server/frontend isolated diagnostics pass 7/7.
+- [ ] Resolve live mismatch rejection: clarify fresh unused token/exact binding and first-submission response.
+- [ ] Do not patch token policy speculatively or label live mismatch passed.
+
+## Academic mismatch confirmed — 2026-12-04
+- [x] Live academic mismatch demonstrated: year 2022 against reference 2023, five other fields matched.
+- [x] Close earlier mismatch investigation after user correction; no production patch.
+- [ ] Reconcile V1 browser/PDF compatibility and remaining governance/lifecycle evidence before full F5 closure.
+
+## V1 and lifecycle batch — 2026-12-04
+- [x] V1 exact/mismatching/no-PDF/unknown-ID function checks with live contract reads: 4/4.
+- [x] Add five V2.2 lifecycle/continuity regressions and capture full local suite: 83 passing.
+- [x] Reconcile local governance coverage and Superseded-status limitation.
+- [ ] Capture actual V1 browser confirmation (requested).
+- [ ] Decide thesis scope for additional live governance integration; no live mutations without approval.
+- [ ] Consolidate current batch and previous uncommitted regression evidence for publication approval.
+
+## V1 browser confirmed — 2026-12-04
+- [x] Actual V1 browser positive case captured: valid record and exact PDF match.
+- [ ] Review/consolidate current uncommitted regression, academic mismatch and lifecycle/V1 evidence for authorised publication.
+- [ ] Finalise evaluation scope and thesis results matrix; keep local lifecycle evidence distinct from Amoy/browser outcomes.
+
+## Supervisor/thesis reconciliation — 2026-12-04
+- [x] Reconcile supervisor review (12 critical, 9 major, presentation, seven evaluation packages) with original thesis/current repository.
+- [ ] Prepare ethics/stakeholder instruments; user confirms no approval/data.
+- [ ] Review compatible identity-encoding and correction-UI gaps before modifications.
+- [ ] Complete source-bound coverage/static analysis, exact tamper controls, controlled load/baselines and isolated dependency outages.
+- [ ] Revise thesis around V2.2 and evidence; verify references/policy facts and final Word apparatus.
+- [ ] Use docs/thesis-review/COMPLETION-WORK-PACKAGES.json for ordered completion and acceptance criteria. No restart or automatic live redeployment.
+
+## Bounded conclusion, organisation and hosting — 2026-12-04
+- [x] Respect user decision to defer stakeholder research and retain honest technical-prototype scope.
+- [x] Organise 12 historical backup directories in private checksummed archive without deletion.
+- [x] Prepare Render same-origin Node frontend/API with persistent SQLite/storage and retain existing local defaults.
+- [x] Test persistent path support (5), resilience (11), DB regression (15); preserve evidence.
+- [ ] Authorise commit/push and generate native Render plan; review paid service/disk before applying.
+- [ ] Secure consistent data/key migration and public smoke/persistence tests.
+- [ ] Conclude thesis with actual technical evidence and explicit deferred stakeholder/security/evaluation limits; no claim all supervisor findings closed.
+
+## Publication approval — 2026-12-04
+User explicitly approved committing/pushing the tested accumulated changes to feature/certiverf-v2. This approval covers source/tests/safe evidence/hosting preparation, not paid Render resource application, migration of private data or changes to main. Earlier uncommitted/pending-publication notes are historical after this commit. Syntax and JSON/hash checks passed; private files and archived raw evidence verified ignored. Public deployment remains pending.

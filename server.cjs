@@ -28,6 +28,8 @@ const nonces = new Map();
 const MAX = 10 * 1024 * 1024;
 const uploader = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX, files: 1, fields: 4 } });
 app.use((req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
+// Liveness only: no private records, credentials or upstream details.
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.get('/api/pinata/challenge', (req, res) => {
   // Prune expired challenges; in production use Redis and per-IP rate limiting.
   const now = Date.now(); for (const [k, v] of nonces) if (v < now) nonces.delete(k);
@@ -408,7 +410,8 @@ app.post('/api/v22/register/records', express.json({ limit: '16kb' }), async (re
 });
 
 // Stage 5D: derived administrative manifests; JSONL remains authoritative.
-const storageRoot = path.join(__dirname, 'storage', 'institutions');
+const dataRoot = path.resolve(process.env.CERTIVERF_DATA_DIR || __dirname);
+const storageRoot = path.join(dataRoot, 'storage', 'institutions');
 const storageRegistry = new ethers.Contract(config.active.institutionRegistry, [
   'function nextInstitutionId() view returns (uint256)',
   'function getInstitution(uint256) view returns ((string name,string acronym,string website,address currentWallet,uint8 status))'
@@ -423,7 +426,7 @@ function storageReadRows() {
   return fs.existsSync(inventoryFile) ? fs.readFileSync(inventoryFile, 'utf8').split(/\r?\n/).filter(x => x.trim()).map(JSON.parse) : [];
 }
 function provisionStorage(institutions, rows) {
-  storageDirectory(path.join(__dirname, 'storage')); storageDirectory(storageRoot);
+  storageDirectory(path.dirname(storageRoot)); storageDirectory(storageRoot);
   const registry = config.active.institutionRegistry.toLowerCase();
 
   for (const i of institutions) {
@@ -467,7 +470,7 @@ async function verifiedLegacyMapping(wallet) {
   const r = await registry.getInstitution(wallet);
   const code = String(r.acronym).toUpperCase(), name = String(r.name).trim();
   if (!/^[A-Z0-9_-]{2,24}$/.test(code) || !name) return null;
-  const file = path.resolve(process.env.CERTIVERF_INSTITUTIONS_FILE || path.join(process.cwd(), 'private', 'institutions.json'));
+  const file = path.resolve(process.env.CERTIVERF_INSTITUTIONS_FILE || path.join(process.env.CERTIVERF_DATA_DIR || process.cwd(), 'private', 'institutions.json'));
   const rows = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
   if (!Array.isArray(rows)) throw Error('Invalid legacy mapping');
   const same = rows.filter(x => String(x.wallet).toLowerCase() === wallet.toLowerCase());

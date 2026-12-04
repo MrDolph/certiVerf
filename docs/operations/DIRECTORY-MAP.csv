@@ -1,0 +1,8 @@
+﻿location,purpose,handling
+Repository root,"Active runtime/source, Git configuration and checkpoints",Keep runtime paths stable; avoid wholesale move
+docs/,"Safe evaluation summaries, supervisor audit, operational plans",Review before publication
+evaluation/,Reproducible experiment/diagnostic scripts,Source controlled; actual raw results separate
+evaluation-results/,Raw experiments and screenshots (including sensitive evidence),Preserve and keep ignored
+private/,"Encrypted SQLite records, authoritative inventory and mapping",Preserve private; never publish
+storage/,"Institution manifests, matching backups and quarantines",Keep active paths
+.local-archive/backups-20261204/,"12 historical backup directories, 49 files and relocation manifest",Checksummed; private/local; no deletion

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-04",
+  "action": "Archive loose backups without deleting evidence",
+  "archivedDirectories": 12,
+  "filesVerified": 49,
+  "manifest": ".local-archive/backups-20261204/manifest.json",
+  "preservedInPlace": [
+    "private/ (SQLite including WAL/SHM, mapping and authoritative inventory)",
+    "storage/ (live manifests/backups/quarantine)",
+    "evaluation-results/ (raw experiments/screenshots)",
+    "node_modules/",
+    "artifacts/",
+    "cache/",
+    "source files and uncommitted work"
+  ],
+  "reversal": "Use original/relative paths in private manifest to restore selected directories only after confirming no destination collision",
+  "publicGit": "Archive excluded by .gitignore"
+}

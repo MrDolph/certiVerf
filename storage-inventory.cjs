@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { ethers } = require('ethers');
-const privateDir = path.resolve(process.cwd(), 'private');
+const privateDir = path.resolve(process.env.CERTIVERF_DATA_DIR || process.cwd(), 'private');
 const institutionsFile = path.resolve(process.env.CERTIVERF_INSTITUTIONS_FILE || path.join(privateDir, 'institutions.json'));
 const inventoryFile = path.resolve(process.env.CERTIVERF_INVENTORY_FILE || path.join(privateDir, 'inventory.jsonl'));
 function safeFileName(value) { return path.basename(String(value || 'certificate.pdf')).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120); }

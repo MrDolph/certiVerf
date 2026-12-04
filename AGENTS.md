@@ -58,3 +58,27 @@ User confirms corrected fresh-unused-token expiry procedure works. Record expiry
 
 ## Consolidated publication checkpoint — 2026-12-04
 The user authorised committing/pushing the accumulated F5 scripts, safe evidence summaries and checkpoint documentation to feature/certiverf-v2. See docs/evaluation/F5-CHECKPOINT.md for current outcomes and remaining work; earlier pending/uncommitted entries are historical. Two script syntax checks, nine JSON parse checks, available screenshot hash checks and Git exclusion of token-containing evidence passed before publication. Raw screenshots/results stay local and ignored; GitHub publication does not back them up. No application/contract changes or live transactions are part of this publication.
+
+## Read-only regression — 2026-12-04
+Seven live read-only F5 regression checks passed (unknown V1/active+previous V2.2, existing V1 record, wrong/missing request credential, RPC method allowlist). See docs/evaluation/f5-regression-2026-12-04.json. Academic mismatch browser result pending. No new publication or live mutation approval inferred.
+
+## Academic mismatch diagnostic — 2026-12-04
+User live changed-year comparison returned generic token rejection, not mismatch; keep live academic-mismatch test unresolved. Seven isolated diagnostics of actual server/frontend functions passed: fresh edited-year submission mismatches, edit does not clear token, first submission consumes it. No application defect reproduced; no patch made. Await whether token was unused before edit; never request its value.
+
+## Academic mismatch confirmed — 2026-12-04
+User corrected earlier changed-year failure report. New screenshot confirms 2022 vs reference 2023 yields graduation-year mismatch, other five fields matched, overall mismatch. Live academic-mismatch case passed; close earlier investigation without application patch. Keep earlier observations as historical evidence, not an open defect.
+
+## V1 and lifecycle batch — 2026-12-04
+Next batch completed: local Hardhat suite 83 passing (17 V2.2; five new lifecycle cases). V1 current verification functions pass 4/4 with live read-only RPC and matching local PDF in synthetic DOM, including actual showResult. Real browser result requested; pending. No live governance changes. Distinct Superseded verdict not claimed because revoked predecessor takes precedence. See docs/evaluation/F5-GOVERNANCE-COVERAGE.md.
+
+## V1 browser confirmed — 2026-12-04
+V1 actual browser confirmation now supplied: valid record and exact PDF match. Screenshots contain legacy personal details; keep raw images ignored/local and publish only metadata-free evidence summary docs/evaluation/f5-v1-browser-2026-12-04.json. Both screenshots are the same positive case; do not count as separate experiments.
+
+## Supervisor/thesis reconciliation — 2026-12-04
+Supervisor review and supplied historical thesis assessed read-only. Full 29-item audit docs/thesis-review/SUPERVISOR-REVISION-AUDIT.json and CSV; ordered completion packages beside it. User confirms no ethics approval or stakeholder data. No participant recruitment until applicable approval. Review recommendations are evidence of desired revisions, not authorisation for redeployment/RPC replacement/compulsory holder wallets. Current thesis remains V1-era and unmodified.
+
+## Bounded conclusion, organisation and hosting — 2026-12-04
+User deferred stakeholder/ethics work and chose to conclude bounded technical prototype with current evidence, not claim all supervisor requirements resolved. Public V2.2 hosting requested; Render account/workspace confirmed. Twelve backup directories archived with 49 hashes verified; relocation manifest .local-archive/backups-20261204/manifest.json. Active private/storage/results unchanged. Prepared render.yaml, health route and optional CERTIVERF_DATA_DIR persistence support; local defaults preserved. No paid resources, migration, deployment, commit or push authorised/applied yet; next approval is reviewed publication and Render plan.
+
+## Publication approval — 2026-12-04
+User explicitly approved committing/pushing the tested accumulated changes to feature/certiverf-v2. This approval covers source/tests/safe evidence/hosting preparation, not paid Render resource application, migration of private data or changes to main. Earlier uncommitted/pending-publication notes are historical after this commit. Syntax and JSON/hash checks passed; private files and archived raw evidence verified ignored. Public deployment remains pending.

@@ -202,3 +202,6 @@ Test Certificates/
 # Preserved local storage incident evidence (may contain private records)
 /.inventory-recovery-*/
 /.storage-resilience-backup-*/
+
+# Preserved local backup archive and relocation manifest
+/.local-archive/

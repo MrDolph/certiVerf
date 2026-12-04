@@ -98,3 +98,27 @@ Fresh unused token expiry: PASSED — user reported. User confirms corrected pro
 
 ## Consolidated publication checkpoint — 2026-12-04
 The user authorised committing/pushing the accumulated F5 scripts, safe evidence summaries and checkpoint documentation to feature/certiverf-v2. See docs/evaluation/F5-CHECKPOINT.md for current outcomes and remaining work; earlier pending/uncommitted entries are historical. Two script syntax checks, nine JSON parse checks, available screenshot hash checks and Git exclusion of token-containing evidence passed before publication. Raw screenshots/results stay local and ignored; GitHub publication does not back them up. No application/contract changes or live transactions are part of this publication.
+
+## Read-only regression — 2026-12-04
+F5 contract/API negative regression: 7 passed, 0 failed. V1/active V2.2/previous V2.2 unknown IDs reverted with expected preserved reasons; one existing V1 record valid with docHash/issuer match; wrong/missing tracking credentials denied (403); transaction method denied by read-only RPC allowlist (400, no payload). Academic mismatch browser result and V1 PDF/browser compatibility remain pending. Evidence docs/evaluation/f5-regression-2026-12-04.json.
+
+## Academic mismatch diagnostic — 2026-12-04
+Live academic mismatch remains UNRESOLVED: user observed generic comparison/token rejection after year change. Do not mark mismatch passed. Isolated actual server/frontend diagnostics: 7 passed, 0 failed; fresh edited-year token returns mismatch and consumed token replay rejects; field input preserves token. Includes match, expiry, wrong binding and consumed-on-dependency-failure coverage. Synthetic results do not establish the live failure cause. Evidence docs/evaluation/f5-academic-isolated-2026-12-04.json.
+
+## Academic mismatch confirmed — 2026-12-04
+Live academic mismatch: PASSED — user screenshot evidence. Year changed 2023 -> 2022, only graduation year mismatched; name, matriculation number, programme, degree classification and institution matched; overall academic content mismatch. User explicitly corrects earlier failure report. Earlier unresolved entry is superseded; no application defect or patch. Evidence docs/evaluation/f5-academic-mismatch-2026-12-04.json.
+
+## V1 and lifecycle batch — 2026-12-04
+Local governance/lifecycle suite: 83 passed, zero failed, 11s; 17 V2.2 tests including five additions. Existing artifacts, explicit local hardhat network; no Amoy writes. V1 current frontend functions plus actual result renderer: four checks passed using live read-only contract record and locally matched PDF in synthetic DOM. Not a real browser run. Actual browser observation pending. Coverage and limits docs/evaluation/F5-GOVERNANCE-COVERAGE.md. No distinct Superseded verdict claimed; replacement linkage and predecessor Revoked verified.
+
+## V1 browser confirmed — 2026-12-04
+V1 live browser matching-PDF case: PASSED — user screenshot evidence. V1 historical registry selected, blockchain Valid, exact PDF match, overall VALID RECORD — EXACT PDF MATCH. Academic consistency correctly NOT CHECKED. Two screenshots show same positive case; count once. Legacy personal details omitted from public summary. Evidence docs/evaluation/f5-v1-browser-2026-12-04.json. This supersedes earlier pending-browser notes.
+
+## Supervisor/thesis reconciliation — 2026-12-04
+Supervisor E1-E7 package is not fully satisfied by completed F5. E1 partial (83 tests plus historical Nov 30 coverage; no inspected Slither/Mythril report); E2 partial (1000 PDFs/11 simulated identities/local metrics; concurrency/repeated live observations absent); E3 partial (240 samples but exact requested edits/controls need reconciliation); E4 absent (user confirms no ethics/data); E5 cost sensitivity absent; E6 file recovery not full dependency outages; E7 controlled baseline absent. Details docs/thesis-review/SUPERVISOR-REVISION-AUDIT.json. No new experimental pass claimed by assessment. Synthetic packing equality is encoding ambiguity, not a cryptographic collision or live exploit.
+
+## Bounded conclusion, organisation and hosting — 2026-12-04
+Hosting preparation: five isolated mounted-data persistence tests passed (SQLite reopen, JSONL/map paths, explicit filename override, server manifests/backups); 11 storage resilience tests and 15 temporary DB checks passed again. Local live data untouched; public hosting not yet tested. Initial Render list-workspaces auth requested retry twice; subsequent call succeeded. Render YAML parsed and branch/mount/secret placeholders/autoDeploy off checked locally, not yet validated by Render. User defers stakeholder evaluation; do not mark E4/supervisor package complete.
+
+## Publication approval — 2026-12-04
+User explicitly approved committing/pushing the tested accumulated changes to feature/certiverf-v2. This approval covers source/tests/safe evidence/hosting preparation, not paid Render resource application, migration of private data or changes to main. Earlier uncommitted/pending-publication notes are historical after this commit. Syntax and JSON/hash checks passed; private files and archived raw evidence verified ignored. Public deployment remains pending.

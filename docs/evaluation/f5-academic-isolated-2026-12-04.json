@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-04T13:55:33.300Z",
+  "scope": "Actual server route and frontend functions evaluated with isolated synthetic dependencies; no live HTTP, RPC, database, wallet or token",
+  "checks": [
+    {
+      "name": "Fresh token plus changed graduation year returns mismatch",
+      "status": "passed"
+    },
+    {
+      "name": "Consumed mismatch token cannot be reused",
+      "status": "passed"
+    },
+    {
+      "name": "Fresh token with matching claims returns match",
+      "status": "passed"
+    },
+    {
+      "name": "Expired unused token is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "Wrong certificate binding rejects without consuming valid token",
+      "status": "passed"
+    },
+    {
+      "name": "Dependency failure consumes token and returns explicit backend failure",
+      "status": "passed"
+    },
+    {
+      "name": "Actual frontend preserves edited year and fresh token through submission",
+      "status": "passed"
+    }
+  ],
+  "passed": 7,
+  "failed": 0,
+  "liveUserObservation": "Changed year attempt returned Comparison unavailable or token invalid/used; token unusable afterwards",
+  "liveStatus": "Mismatch experiment unresolved; no application patch made"
+}

@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-04",
+  "scope": "Isolated local Hardhat network, existing compiled artifacts (--no-compile); synthetic local deployments only, no Amoy writes",
+  "command": "node node_modules/hardhat/internal/cli/cli.js test --no-compile --network hardhat",
+  "exitCode": 0,
+  "passed": 83,
+  "failed": 0,
+  "reportedDuration": "11s",
+  "v22Tests": 17,
+  "newV22Tests": 5,
+  "newCases": [
+    "Reinstatement restores issuance and preserves existing provenance",
+    "Rotated successor can revoke and replace; old wallet loses management",
+    "Rotation preserves suspension until reinstatement",
+    "Revoked institution cannot manage, rotate or reinstate",
+    "Outsider cannot revoke another institution certificate"
+  ],
+  "rawTranscript": "evaluation-results/f5-governance-2026-12-04.txt",
+  "rawTranscriptSha256": "e467b5ba9b4dd9157cc6cceda56256bbfb67224590247ffcc4f206840c223926",
+  "sourceSha256": "24c69b41c4dea26b7dac539efb2fbd9c73966c01f9d9a1ee6a2ce3f30d9eb42f",
+  "limitations": [
+    "Local execution, not live governance/UI integration",
+    "Uses existing compiled artifacts; no new compilation performed",
+    "Superseded status not demonstrated: current replacement requires predecessor revoked and verification reports Revoked before checking Superseded",
+    "Initial --reporter json command failed HH305 before test execution; corrected command passed"
+  ]
+}

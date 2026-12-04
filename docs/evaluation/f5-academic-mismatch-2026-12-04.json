@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-04",
+  "test": "Live academic comparison with changed graduation year",
+  "source": "User screenshot visually inspected in chat and explicit correction of earlier report",
+  "certificateId": "0x1ddbf75fad4c8d3badc5408e30d95a55cd265ee51c6dedb7f04389610be21819",
+  "fixture": "LASUSTECH-TEST-2026-0001",
+  "referenceYear": "2023",
+  "submittedYear": "2022",
+  "expected": "Overall academic mismatch; graduation year mismatch; remaining five fields matched",
+  "actual": {
+    "outcome": "mismatch",
+    "fields": {
+      "studentName": "matched",
+      "studentId": "matched",
+      "programme": "matched",
+      "degreeClass": "matched",
+      "completionYear": "mismatch",
+      "institution": "matched"
+    }
+  },
+  "status": "passed \u2014 user screenshot evidence",
+  "resolution": "Earlier report corrected by user; no application defect established, no production patch needed",
+  "limitations": [
+    "Academic claims were edited; this is not an edited-PDF integrity test",
+    "Screenshot does not prove holder identity or document integrity",
+    "Earlier token rejection cause remains unattributed rather than assumed"
+  ],
+  "screenshot": "evaluation-results/f5-academic-mismatch-2026-12-04/graduation-year-mismatch.png",
+  "screenshotSha256": "c50582180a85127074695b86d91def92c15dbfc01eaaa81839745a2029e734c0"
+}
