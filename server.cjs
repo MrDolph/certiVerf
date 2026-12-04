@@ -1,6 +1,8 @@
 'use strict';
 // Node >=20. Server serves existing Certiverf static frontend and protected Pinata upload.
-require('dotenv').config();
+const dotenvResult = require('dotenv').config();
+// Use the .env RPC URL even when a stale shell override exists.
+if (dotenvResult.parsed?.AMOY_RPC_URL) process.env.AMOY_RPC_URL = dotenvResult.parsed.AMOY_RPC_URL;
 const express = require('express');
 const multer = require('multer');
 const { ethers } = require('ethers');
@@ -20,11 +22,7 @@ if (!JWT || !RPC || !ethers.isAddress(REG || '')) {
   process.exit(1);
 }
 const provider = new ethers.JsonRpcProvider(RPC, config.chainId, { batchMaxCount: 1 });
-const eventProvider = new ethers.JsonRpcProvider(
-  "https://polygon-amoy-bor-rpc.publicnode.com",
-  config.chainId,
-  { batchMaxCount: 1 }
-);
+const eventProvider = provider;
 const registry = new ethers.Contract(REG, ['function isRegistered(address) view returns (bool)', 'function getInstitution(address) view returns (string name,string acronym,string website,uint256 registrationTime)'], provider);
 const nonces = new Map();
 const MAX = 10 * 1024 * 1024;
@@ -298,9 +296,7 @@ app.post('/api/rpc', express.json({ limit: '32kb' }), async (req, res) => {
     res.json({ jsonrpc: '2.0', id: q.id, result });
   } catch (e) {
     console.error("[RPC ERROR]", {
-      provider: q.method === "eth_getLogs"
-        ? "polygon-amoy-bor-rpc.publicnode.com"
-        : new URL(RPC).hostname,
+      provider: new URL(RPC).hostname,
       method: q.method,
       code: e.code,
       message: e.shortMessage,
