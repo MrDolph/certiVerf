@@ -417,16 +417,7 @@ function storageDirectory(p) {
   fs.mkdirSync(p, { recursive: true, mode: 0o700 });
   if (!fs.lstatSync(p).isDirectory() || fs.lstatSync(p).isSymbolicLink()) throw Error('Unsafe storage directory');
 }
-function storageJson(p, data, initialOnly = false) {
-  if (fs.existsSync(p)) {
-    if (!fs.lstatSync(p).isFile() || fs.lstatSync(p).isSymbolicLink()) throw Error('Unsafe manifest');
-    if (initialOnly) return;
-    if (fs.readFileSync(p, 'utf8') === data) return;
-  }
-  const tmp = p + '.' + crypto.randomUUID() + '.tmp';
-  try { fs.writeFileSync(tmp, data, { flag: 'wx', mode: 0o600 }); fs.renameSync(tmp, p); }
-  finally { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); }
-}
+const { writeJson: storageJson, writeJsonLines, readInventory, writeInventory } = require('./storage-resilience.cjs');
 function storageReadRows() {
   const { inventoryFile } = require('./storage-inventory.cjs');
   return fs.existsSync(inventoryFile) ? fs.readFileSync(inventoryFile, 'utf8').split(/\r?\n/).filter(x => x.trim()).map(JSON.parse) : [];
@@ -436,34 +427,38 @@ function provisionStorage(institutions, rows) {
   const registry = config.active.institutionRegistry.toLowerCase();
 
   for (const i of institutions) {
-    const id = String(i.id), code = i.acronym.toUpperCase();
-    const safe = /^[A-Z0-9_-]{2,24}$/.test(code) && !/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/.test(code);
-    let folder = safe ? code : `V22-${registry.slice(2)}-${id}`;
-    // Never claim a legacy folder as the same legal identity merely by acronym.
-    let dir = path.join(storageRoot, folder), marker = path.join(dir, 'institution-identity.json');
-    if (fs.existsSync(marker)) {
-      const old = JSON.parse(fs.readFileSync(marker, 'utf8'));
-      if (old.registry !== registry || old.id !== id) { folder = `V22-${registry.slice(2)}-${id}`; dir = path.join(storageRoot, folder); marker = path.join(dir, 'institution-identity.json'); }
-    }
-    storageDirectory(dir); storageDirectory(path.join(dir, 'audit-reports'));
-    if (fs.existsSync(marker)) { const old = JSON.parse(fs.readFileSync(marker, 'utf8')); if (old.registry !== registry || old.id !== id) throw Error('Institution folder collision'); }
-    storageJson(marker, JSON.stringify({ registry, id, acronym: i.acronym, name: i.name }, null, 2) + '\n', true);
-    const legacy = rows.filter(r => r.version !== '2.2' && r.institutionCode === folder);
-    // Preserve the legacy export schema and existing legacy records; encrypted records have their own field.
-    const encrypted = rows.filter(r => r.version === '2.2' && r.institutionRegistry === registry && String(r.institutionId) === id && r.certificateRegistry === config.active.certificateRegistry.toLowerCase());
-    const unique = [...new Map(encrypted.map(r => [r.cid, r])).values()].map(r => ({ cid: r.cid, ciphertextHash: r.ciphertextHash, size: r.size, status: r.status, certificateId: r.certificateId || null }));
-    const legacyRefs = discovery.v1.filter(c => c.issuer === i.wallet.toLowerCase() && c.institutionCode === code).map(c => { const match = legacy.find(r => r.metaHash === c.certificateId && r.docHash === c.docHash && String(r.wallet || '').toLowerCase() === c.issuer && r.status === 'onchain_verified' && normaliseStorageCid(r.cid) && (!c.cid || c.cid === r.cid)); return { ...c, cid: c.cid || match?.cid || '', storageStatus: match ? 'verified' : c.cid ? 'unverified' : 'missing_reference' }; });
-    const savedRefs = (privateRegister?.references() || []).filter(r => r.institutionRegistry === registry && r.institutionId === id && r.certificateRegistry === config.active.certificateRegistry.toLowerCase());
-    const activeRefs = discovery.v22.filter(c => c.institutionId === id).map(c => ({ ...c, storageStatus: encrypted.some(r => r.certificateId === c.certificateId && r.status === 'onchain_verified' && normaliseStorageCid(r.cid) && Number.isSafeInteger(r.size) && r.size > 0) ? 'verified' : savedRefs.some(r => r.certificateId === c.certificateId) ? 'unverified' : 'missing_reference' }));
-    const coverage = refs => discovery.state !== 'indexed_verified' ? 'unknown' : !refs.length ? 'no_indexed_issuance' : refs.every(r => r.storageStatus === 'verified') ? 'complete_as_indexed' : refs.some(r => r.storageStatus === 'verified') ? 'partial' : 'unreconciled';
-    const target = path.join(dir, 'inventory.json');
-    let previous = {}; if (fs.existsSync(target)) { const raw = fs.readFileSync(target, 'utf8'); previous = JSON.parse(raw); if (!previous.v22) storageJson(path.join(dir, 'inventory.pre-v22.json'), raw, true); }
-    const records = legacy.map(({ recordId, institutionCode, cid, docHash, size, status, metaHash, uploadedAt, reconciledAt }) => ({ recordId, institutionCode, cid, docHash, size, status, metaHash, uploadedAt, reconciledAt }));
-    // Do not erase legacy records absent from the authoritative log; flag them separately.
-    const prior = Array.isArray(previous.records) ? previous.records : [];
-    const unmatched = prior.filter(r => !records.some(x => x.recordId === r.recordId));
-    storageJson(target, JSON.stringify({ schema: 'certiverf-storage-export-v1', institutionCode: folder, records, certificateReferences: legacyRefs, historicalCoverage: coverage(legacyRefs), discoveryState: discovery.state, indexedBlock: discovery.indexedBlock, legacyUnmatched: [...(previous.legacyUnmatched || []), ...unmatched].filter((r, j, a) => a.findIndex(x => x.recordId === r.recordId) === j), v22: { institutionRegistry: registry, institutionId: id, records: unique, certificateReferences: activeRefs, historicalCoverage: coverage(activeRefs) } }, null, 2) + '\n');
-    storageJson(path.join(dir, 'audit-reports', 'audit-manifest.json'), JSON.stringify({ institutionCode: folder, generatedAt: null, results: [] }, null, 2) + '\n', true);
+    try {
+      const id = String(i.id), code = i.acronym.toUpperCase();
+      const safe = /^[A-Z0-9_-]{2,24}$/.test(code) && !/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/.test(code);
+      let folder = safe ? code : `V22-${registry.slice(2)}-${id}`;
+      // Never claim a legacy folder as the same legal identity merely by acronym.
+      let dir = path.join(storageRoot, folder), marker = path.join(dir, 'institution-identity.json');
+      if (fs.existsSync(marker)) {
+        const old = JSON.parse(fs.readFileSync(marker, 'utf8'));
+        if (old.registry !== registry || old.id !== id) { folder = `V22-${registry.slice(2)}-${id}`; dir = path.join(storageRoot, folder); marker = path.join(dir, 'institution-identity.json'); }
+      }
+      storageDirectory(dir); storageDirectory(path.join(dir, 'audit-reports'));
+      if (fs.existsSync(marker)) { const old = JSON.parse(fs.readFileSync(marker, 'utf8')); if (old.registry !== registry || old.id !== id) throw Error('Institution folder collision'); }
+      storageJson(marker, JSON.stringify({ registry, id, acronym: i.acronym, name: i.name }, null, 2) + '\n', true);
+      const legacy = rows.filter(r => r.version !== '2.2' && r.institutionCode === folder);
+      // Preserve the legacy export schema and existing legacy records; encrypted records have their own field.
+      const encrypted = rows.filter(r => r.version === '2.2' && r.institutionRegistry === registry && String(r.institutionId) === id && r.certificateRegistry === config.active.certificateRegistry.toLowerCase());
+      const unique = [...new Map(encrypted.map(r => [r.cid, r])).values()].map(r => ({ cid: r.cid, ciphertextHash: r.ciphertextHash, size: r.size, status: r.status, certificateId: r.certificateId || null }));
+      const legacyRefs = discovery.v1.filter(c => c.issuer === i.wallet.toLowerCase() && c.institutionCode === code).map(c => { const match = legacy.find(r => r.metaHash === c.certificateId && r.docHash === c.docHash && String(r.wallet || '').toLowerCase() === c.issuer && r.status === 'onchain_verified' && normaliseStorageCid(r.cid) && (!c.cid || c.cid === r.cid)); return { ...c, cid: c.cid || match?.cid || '', storageStatus: match ? 'verified' : c.cid ? 'unverified' : 'missing_reference' }; });
+      const savedRefs = (privateRegister?.references() || []).filter(r => r.institutionRegistry === registry && r.institutionId === id && r.certificateRegistry === config.active.certificateRegistry.toLowerCase());
+      const activeRefs = discovery.v22.filter(c => c.institutionId === id).map(c => ({ ...c, storageStatus: encrypted.some(r => r.certificateId === c.certificateId && r.status === 'onchain_verified' && normaliseStorageCid(r.cid) && Number.isSafeInteger(r.size) && r.size > 0) ? 'verified' : savedRefs.some(r => r.certificateId === c.certificateId) ? 'unverified' : 'missing_reference' }));
+      const coverage = refs => discovery.state !== 'indexed_verified' ? 'unknown' : !refs.length ? 'no_indexed_issuance' : refs.every(r => r.storageStatus === 'verified') ? 'complete_as_indexed' : refs.some(r => r.storageStatus === 'verified') ? 'partial' : 'unreconciled';
+      const target = path.join(dir, 'inventory.json');
+      const identity = { code: folder, registry, id };
+      const previous = readInventory(target, identity, message => console.warn('Storage inventory #' + id + ': ' + message));
+      if (previous.records && !previous.v22) storageJson(path.join(dir, 'inventory.pre-v22.json'), JSON.stringify(previous, null, 2) + '\n', true);
+      const records = legacy.map(({ recordId, institutionCode, cid, docHash, size, status, metaHash, uploadedAt, reconciledAt }) => ({ recordId, institutionCode, cid, docHash, size, status, metaHash, uploadedAt, reconciledAt }));
+      // Do not erase legacy records absent from the authoritative log; flag them separately.
+      const prior = Array.isArray(previous.records) ? previous.records : [];
+      const unmatched = prior.filter(r => !records.some(x => x.recordId === r.recordId));
+      writeInventory(target, { schema: 'certiverf-storage-export-v1', institutionCode: folder, records, certificateReferences: legacyRefs, historicalCoverage: coverage(legacyRefs), discoveryState: discovery.state, indexedBlock: discovery.indexedBlock, legacyUnmatched: [...(previous.legacyUnmatched || []), ...unmatched].filter((r, j, a) => a.findIndex(x => x.recordId === r.recordId) === j), v22: { institutionRegistry: registry, institutionId: id, records: unique, certificateReferences: activeRefs, historicalCoverage: coverage(activeRefs) } }, identity);
+      storageJson(path.join(dir, 'audit-reports', 'audit-manifest.json'), JSON.stringify({ institutionCode: folder, generatedAt: null, results: [] }, null, 2) + '\n', true);
+    } catch { console.warn('Storage provisioning failed for institution #' + String(i.id) + '; other institutions will continue.'); }
   }
 }
 // Stage 7A: only add mappings independently verified against V1.
@@ -555,7 +550,7 @@ async function reconcileDocuments() {
       const existing = current.find(r => r.cid === j.cid && matchesScope(r) && (!(r.certificateId || r.metaHash) || (r.certificateId || r.metaHash) === j.certificateId));
       const data = j.version === 1 ? { version: 1, institutionCode: j.institutionCode, wallet: j.issuer, cid: j.cid, docHash: j.docHash, metaHash: j.certificateId } : { version: '2.2', institutionRegistry: j.institutionRegistry, institutionId: j.institutionId, certificateRegistry: j.certificateRegistry, certificateId: j.certificateId, cid: j.cid, ciphertextHash: j.ciphertextHash.toLowerCase() };
       const update = { ...data, size, status: 'onchain_verified', reconciledAt: new Date().toISOString() };
-      if (existing) { const { inventoryFile } = require('./storage-inventory.cjs'); storageJson(inventoryFile, current.map(r => JSON.stringify(r === existing ? { ...r, ...update } : r)).join('\n') + '\n'); } else appendInventory(update);
+      if (existing) { const { inventoryFile } = require('./storage-inventory.cjs'); writeJsonLines(inventoryFile, current.map(r => JSON.stringify(r === existing ? { ...r, ...update } : r)).join('\n') + '\n'); } else appendInventory(update);
       recoveryAttempts.delete(key);
     } catch (e) { recoveryAttempts.set(key, Date.now() + 300000); console.warn('Storage recovery pending:', key, e.message); }
   }

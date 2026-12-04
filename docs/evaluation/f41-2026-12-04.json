@@ -1,0 +1,58 @@
+{
+  "scope": "Isolated synthetic filesystem and server provisionStorage tests; no RPC, live storage, SQLite or IPFS mutations",
+  "passed": 11,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Validated write and backup, including unchanged refresh",
+      "status": "passed"
+    },
+    {
+      "name": "null-filled quarantine and valid-backup recovery",
+      "status": "passed"
+    },
+    {
+      "name": "malformed quarantine and valid-backup recovery",
+      "status": "passed"
+    },
+    {
+      "name": "Invalid backup preserved; reconstruction without backup",
+      "status": "passed"
+    },
+    {
+      "name": "Cross-institution backup rejected",
+      "status": "passed"
+    },
+    {
+      "name": "Invalid new writes leave prior inventory and backup intact",
+      "status": "passed"
+    },
+    {
+      "name": "Legacy pre-V2.2 inventory accepted",
+      "status": "passed"
+    },
+    {
+      "name": "Unsafe destination rejected without modifying directory",
+      "status": "passed"
+    },
+    {
+      "name": "JSONL reconciliation writes multiple rows and rejects malformed lines",
+      "status": "passed"
+    },
+    {
+      "name": "Server reconstructs inventory and preserves historical unmatched records on repeated sync",
+      "status": "passed"
+    },
+    {
+      "name": "Server isolates malformed identity marker and continues next institution",
+      "status": "passed"
+    }
+  ],
+  "date": "2026-12-04",
+  "node": "v24.12.0",
+  "sourceSha256": {
+    "storage-resilience.cjs": "ff435ebcddff8387d70961346c0019d5c88cdd9319f7b030e1d5845f754b5e0f",
+    "server.cjs": "71c84cb1d0ba9fc52e5786df96c966c93e1d196c57d810cf0e233561c5a674b7",
+    "evaluation\\f41-storage.cjs": "dc1833f6bfc83bad966a2cb4592a56fda586179ac6191ed6103cd0450e724881"
+  }
+}

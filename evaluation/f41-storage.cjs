@@ -1,0 +1,31 @@
+'use strict';
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const assert = require('node:assert/strict'), vm = require('node:vm');
+const { writeJson, writeJsonLines, readInventory, writeInventory } = require('../storage-resilience.cjs');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'certiverf-f41-'));
+const identity = {code:'TEST',registry:'0xsynthetic',id:'1'};
+const fixture = () => ({schema:'certiverf-storage-export-v1',institutionCode:'TEST',records:[{recordId:'historic',cid:'synthetic'}],legacyUnmatched:[],v22:{institutionRegistry:identity.registry,institutionId:'1',records:[],certificateReferences:[]}});
+const results=[];
+function test(name, fn) {try{fn();results.push({name,status:'passed'});console.log('PASS '+name);}catch(e){results.push({name,status:'failed',error:e.message});console.error('FAIL '+name+': '+e.message);}}
+function target(name){const p=path.join(root,name);fs.mkdirSync(p);return path.join(p,'inventory.json');}
+test('Validated write and backup, including unchanged refresh',()=>{const p=target('write');writeInventory(p,fixture(),identity);assert.deepEqual(readInventory(p,identity),fixture());fs.unlinkSync(p+'.last-good.json');writeInventory(p,fixture(),identity);assert.deepEqual(JSON.parse(fs.readFileSync(p+'.last-good.json')),fixture());});
+for(const [name,bad] of [['null-filled',Buffer.alloc(477)],['malformed','{bad']]) test(name+' quarantine and valid-backup recovery',()=>{const p=target(name);writeInventory(p,fixture(),identity);fs.writeFileSync(p,bad);assert.deepEqual(readInventory(p,identity),fixture());const q=fs.readdirSync(path.dirname(p)).find(x=>x.includes('.corrupt-'));assert.ok(q);assert.deepEqual(fs.readFileSync(path.join(path.dirname(p),q)),Buffer.from(bad));});
+test('Invalid backup preserved; reconstruction without backup',()=>{const p=target('invalid-backup');fs.writeFileSync(p,'bad');fs.writeFileSync(p+'.last-good.json','bad backup');assert.deepEqual(readInventory(p,identity),{});assert.equal(fs.readdirSync(path.dirname(p)).filter(x=>x.includes('.corrupt-')).length,2);writeInventory(p,fixture(),identity);assert.deepEqual(readInventory(p,identity),fixture());});
+test('Cross-institution backup rejected',()=>{const p=target('identity');const j=fixture();j.v22.institutionId='2';fs.writeFileSync(p+'.last-good.json',JSON.stringify(j));assert.deepEqual(readInventory(p,identity),{});});
+test('Invalid new writes leave prior inventory and backup intact',()=>{const p=target('validation');writeInventory(p,fixture(),identity);const before=fs.readFileSync(p);assert.throws(()=>writeInventory(p,{...fixture(),records:{}},identity));assert.throws(()=>writeJson(p,'bad'));assert.deepEqual(fs.readFileSync(p),before);assert.deepEqual(fs.readFileSync(p+'.last-good.json'),before);});
+test('Legacy pre-V2.2 inventory accepted',()=>{const p=target('legacy');const j=fixture();delete j.v22;writeInventory(p,j,identity);assert.deepEqual(readInventory(p,identity),j);});
+test('Unsafe destination rejected without modifying directory',()=>{const p=target('unsafe');fs.mkdirSync(p);assert.throws(()=>writeInventory(p,fixture(),identity));assert.ok(fs.statSync(p).isDirectory());});
+test('JSONL reconciliation writes multiple rows and rejects malformed lines',()=>{const p=target('jsonl');const text='{"recordId":"one"}\n{"recordId":"two"}\n';writeJsonLines(p,text);assert.equal(fs.readFileSync(p,'utf8'),text);assert.throws(()=>writeJsonLines(p,'{"recordId":"one"}\nbad\n'));assert.equal(fs.readFileSync(p,'utf8'),text);});
+const source=fs.readFileSync(path.join(__dirname,'../server.cjs'),'utf8');
+const provisionSource=source.slice(source.indexOf('function provisionStorage('),source.indexOf('// Stage 7A:'));
+const serverRoot=path.join(root,'server');fs.mkdirSync(serverRoot);
+const storageRoot=path.join(serverRoot,'storage','institutions');
+const warnings=[];
+const context={fs,path,__dirname:serverRoot,storageRoot,config:{active:{institutionRegistry:identity.registry,certificateRegistry:'0xcert'}},discovery:{v1:[],v22:[],state:'indexed_verified',indexedBlock:123},privateRegister:null,readInventory,writeInventory,storageJson:writeJson,console:{warn:m=>warnings.push(m)},storageDirectory:p=>fs.mkdirSync(p,{recursive:true}),normaliseStorageCid:()=>true};
+vm.createContext(context);vm.runInContext(provisionSource,context);
+const inst={id:1,acronym:'TEST',name:'Synthetic',wallet:'0xwallet'};
+test('Server reconstructs inventory and preserves historical unmatched records on repeated sync',()=>{context.provisionStorage([inst],[]);const p=path.join(storageRoot,'TEST','inventory.json');let j=JSON.parse(fs.readFileSync(p));j.records=[{recordId:'historical-only',cid:'synthetic'}];writeInventory(p,j,identity);fs.writeFileSync(p,Buffer.alloc(477));context.provisionStorage([inst],[]);context.provisionStorage([inst],[]);j=JSON.parse(fs.readFileSync(p));assert.equal(j.legacyUnmatched.length,1);assert.equal(j.legacyUnmatched[0].recordId,'historical-only');assert.ok(fs.existsSync(p+'.last-good.json'));});
+test('Server isolates malformed identity marker and continues next institution',()=>{const p=path.join(storageRoot,'BROKEN');fs.mkdirSync(p);fs.writeFileSync(path.join(p,'institution-identity.json'),'bad');context.provisionStorage([{...inst,id:2,acronym:'BROKEN'},{...inst,id:3,acronym:'GOOD'}],[]);assert.equal(JSON.parse(fs.readFileSync(path.join(storageRoot,'GOOD','inventory.json'))).v22.institutionId,'3');assert.equal(fs.readFileSync(path.join(p,'institution-identity.json'),'utf8'),'bad');assert.ok(warnings.some(w=>w.includes('institution #2')));});
+const report={scope:'Isolated synthetic filesystem and server provisionStorage tests; no RPC, live storage, SQLite or IPFS mutations',passed:results.filter(x=>x.status==='passed').length,failed:results.filter(x=>x.status==='failed').length,results,fixtureDirectory:root};
+const out=path.join(__dirname,'../evaluation-results','f41-storage-'+new Date().toISOString().replaceAll(':','-'));fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({passed:report.passed,failed:report.failed,evidence:out}));
+process.exitCode=report.failed?1:0;

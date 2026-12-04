@@ -198,3 +198,7 @@ Test Certificates/
 *.db-wal
 *.db-shm
 
+
+# Preserved local storage incident evidence (may contain private records)
+/.inventory-recovery-*/
+/.storage-resilience-backup-*/
