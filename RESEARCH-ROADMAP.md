@@ -52,3 +52,58 @@ Every claimed result traceable to evidence; unresolved failures disclosed; no fa
 ## Frontend publication follow-up — 2026-12-04
 - [x] Review and validate existing frontend changes for user-authorised branch publication.
 - [ ] Live browser regression still required for unified directory, Graph applications and LASUSTECH recognition before claiming F5 success.
+
+## Live preflight progress — 2026-12-04
+- [x] Running app serves current frontend; no restart necessary.
+- [x] Validate all 11 inventories/backups and two explicit sync completions.
+- [x] Independently confirm LASUSTECH #9 Active and V2.2-only on current Amoy configuration.
+- [x] User confirms LASUSTECH appears in institution portal.
+- [ ] Confirm enabled V2.2/disabled V1 issuance and hidden registration form.
+- [ ] Scheduled timer-cycle observation remains separate from successful explicit sync tests.
+- [ ] Inspect existing synthetic issuance evidence; prepare new synthetic end-to-end issuance case and obtain approval before blockchain writes.
+
+## Issuance progress — 2026-12-04
+- [x] User completed one synthetic LASUSTECH V2.2 issuance; do not repeat.
+- [x] Independently confirm certificate hash/status, receipt/event/gas, encrypted SQLite persistence and inventory backup linkage.
+- [ ] Capture public browser verdicts with original PDF, altered synthetic PDF, no PDF and unknown certificate ID.
+- [ ] Confirm private recovery without exposing AES keys/PRIVATE.json.
+- [ ] Complete employer request/response/token single-use evidence and governance/V1 regression.
+
+## Browser evidence — 2026-12-04
+- [x] Capture user browser evidence of original-PDF match and six-field academic comparison match.
+- [ ] Capture altered-PDF and no-PDF outcomes.
+- [ ] Verify standard lookup with wallet disconnected.
+- [ ] Verify single-use token replay rejection and expiry; screenshot alone does not establish lifecycle.
+
+## Verification variants — 2026-12-04
+- [x] Different-PDF browser negative test: valid blockchain record, fingerprint mismatch.
+- [x] Identifier-only browser test: valid record, document not checked.
+- [ ] Edited-original test remains distinct if required by evaluation matrix.
+- [ ] Disconnected-wallet lookup, unknown identifier, academic mismatch, token lifecycle and employer/governance/V1 tests remain outstanding.
+
+## Wallet-free verification — 2026-12-04
+- [x] User confirms public verification works with wallet disconnected (user-reported evidence).
+- [ ] Next: employer–institution request/response and single-use academic token consumption/replay/expiry evidence.
+
+## Request and tracking evidence — 2026-12-04
+- [x] Screenshot evidence: disconnected public lookup, requester/institution pending request, approved request, token issued, disconnected six-field academic match.
+- [ ] Reuse consumed token and capture rejection.
+- [ ] Separately test expiry enforcement and wrong tracking credential rejection.
+- [ ] Message exchange/payment results remain unclaimed.
+
+## Token retry evidence — 2026-12-04
+- [x] User-sequence browser evidence: retry following successful token comparison is rejected; academic evidence resets to NOT CHECKED.
+- [ ] Strict replay attribution remains qualified by generic error and hidden submitted token.
+- [ ] Test expiry separately with a fresh unused token after its actual expiry, preserving issuance/attempt timestamps.
+
+## Reported expiry attempt — 2026-12-04
+- [x] Preserve reported expiry-attempt rejection screenshot.
+- [ ] Establish expiry attribution with fresh unused token bound to shown certificate and issuance/attempt times; changed certificate identifier is a confounder.
+
+## Token expiry confirmation — 2026-12-04
+- [x] Document corrected token-expiry test as user-reported pass.
+- [ ] Exact timing/backend expiry evidence remains an optional strengthening of this result, not an independently measured claim.
+- [ ] Consolidate completed F5 evidence and remaining governance, V1 compatibility and negative-case requirements before claiming full evaluation completion.
+
+## Consolidated publication checkpoint — 2026-12-04
+The user authorised committing/pushing the accumulated F5 scripts, safe evidence summaries and checkpoint documentation to feature/certiverf-v2. See docs/evaluation/F5-CHECKPOINT.md for current outcomes and remaining work; earlier pending/uncommitted entries are historical. Two script syntax checks, nine JSON parse checks, available screenshot hash checks and Git exclusion of token-containing evidence passed before publication. Raw screenshots/results stay local and ignored; GitHub publication does not back them up. No application/contract changes or live transactions are part of this publication.

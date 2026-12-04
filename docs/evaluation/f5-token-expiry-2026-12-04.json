@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-04",
+  "test": "Fresh unused academic verification token expiry",
+  "source": "User confirmation in chat after instructions to obtain token for exact certificate, leave unused at least 16 minutes, then attempt once",
+  "userStatement": "it works! Please we want to document it?",
+  "status": "passed \u2014 user reported",
+  "expected": "Expired token rejected; academic comparison not authorised",
+  "actual": "User confirms instructed expiry test works; no new screenshot or backend response supplied",
+  "limitations": [
+    "Exact issuance/attempt timestamps not supplied; elapsed time not independently measured",
+    "Earlier screenshot has generic rejection and changed certificate identifier; retained as separate qualified evidence",
+    "Not an independently automated expiry test"
+  ],
+  "secrets": "No token value captured"
+}

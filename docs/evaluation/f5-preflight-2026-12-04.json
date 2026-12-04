@@ -1,0 +1,417 @@
+{
+  "startedAt": "2026-12-04T12:54:24.788Z",
+  "scope": "Live localhost HTTP, existing RPC proxy read-only Amoy calls and inventory validation; no signing, uploads, database reads or blockchain transactions",
+  "checks": [
+    {
+      "name": "Served frontend matches repository",
+      "status": "passed",
+      "durationMs": 106.73979999999995,
+      "actual": {
+        "index.html": true,
+        "scripts.js": true,
+        "nuc-v22.js": true
+      }
+    },
+    {
+      "name": "All existing inventories and backups validate",
+      "status": "passed",
+      "durationMs": 65.19079999999997,
+      "actual": [
+        {
+          "folder": "AFUT",
+          "institutionId": "1",
+          "inventorySha256": "0dd40546fee74b783075004ac8c9e3d7485f144991ce8c4126290634a34fe4ae",
+          "backupSha256": "0dd40546fee74b783075004ac8c9e3d7485f144991ce8c4126290634a34fe4ae",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 0
+        },
+        {
+          "folder": "AUI",
+          "institutionId": "5",
+          "inventorySha256": "d72597ae091e86fc278cb741b05cb890196321533d5a88b085899a98b46aafbb",
+          "backupSha256": "d72597ae091e86fc278cb741b05cb890196321533d5a88b085899a98b46aafbb",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 1
+        },
+        {
+          "folder": "LASU",
+          "institutionId": "8",
+          "inventorySha256": "d6e25e012da389941a2e2185abf7c3a35a8f0150d772ef18e8c693a572e483c3",
+          "backupSha256": "d6e25e012da389941a2e2185abf7c3a35a8f0150d772ef18e8c693a572e483c3",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 0
+        },
+        {
+          "folder": "LASUSTECH",
+          "institutionId": "9",
+          "inventorySha256": "65687b7bba6ec5fad6474143f9822234ea509d34d7a6b1f28f4e84462e84b28d",
+          "backupSha256": "65687b7bba6ec5fad6474143f9822234ea509d34d7a6b1f28f4e84462e84b28d",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 0
+        },
+        {
+          "folder": "LAUTECH",
+          "institutionId": "7",
+          "inventorySha256": "9c8439976da1c930910b4530c2e26f04150df2a664c29484f910f64a8c6f997d",
+          "backupSha256": "9c8439976da1c930910b4530c2e26f04150df2a664c29484f910f64a8c6f997d",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 0
+        },
+        {
+          "folder": "NOUN",
+          "institutionId": "4",
+          "inventorySha256": "f436a245cca180ccd1d81d84882a02b3f959f869ab54ba9a9e246b5d1175f564",
+          "backupSha256": "f436a245cca180ccd1d81d84882a02b3f959f869ab54ba9a9e246b5d1175f564",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 0
+        },
+        {
+          "folder": "OAU",
+          "institutionId": "3",
+          "inventorySha256": "d277fa948d561e1a36f72e26d10f463ded599852d21cf160fbba3358ec4801dd",
+          "backupSha256": "d277fa948d561e1a36f72e26d10f463ded599852d21cf160fbba3358ec4801dd",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 1
+        },
+        {
+          "folder": "OOU",
+          "institutionId": "10",
+          "inventorySha256": "98381dafaeec4c73a981f1aeaac749e947a19b59854b1383f955edd9d06df1ac",
+          "backupSha256": "98381dafaeec4c73a981f1aeaac749e947a19b59854b1383f955edd9d06df1ac",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 0
+        },
+        {
+          "folder": "UNILAG",
+          "institutionId": "2",
+          "inventorySha256": "e05afb0fcabec0432d4c407dca77a026660d57e89fabf03edfab47427d3bfe96",
+          "backupSha256": "e05afb0fcabec0432d4c407dca77a026660d57e89fabf03edfab47427d3bfe96",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 0
+        },
+        {
+          "folder": "V22-8be1d3106d14dea2079683dc42e16e2f0d5cbb8a-6",
+          "institutionId": "6",
+          "inventorySha256": "9120ba884bfe1aa24dd25358c27a3e5ffe1b1c0544133809221bae0779b7dd90",
+          "backupSha256": "9120ba884bfe1aa24dd25358c27a3e5ffe1b1c0544133809221bae0779b7dd90",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 0
+        },
+        {
+          "folder": "YABATECH",
+          "institutionId": "11",
+          "inventorySha256": "241a9b046a9d00143730bf3831c6beb12366e757655fdbce24abcc526132f1bc",
+          "backupSha256": "241a9b046a9d00143730bf3831c6beb12366e757655fdbce24abcc526132f1bc",
+          "backupMatches": true,
+          "discoveryState": "indexed_verified",
+          "indexedBlock": 54565985,
+          "quarantineFiles": 0
+        }
+      ]
+    },
+    {
+      "name": "Chain and configured contract bytecode",
+      "status": "passed",
+      "durationMs": 5015.075,
+      "actual": {
+        "chainId": 80002,
+        "block": 54566055,
+        "bytecodeSha256": {
+          "v1Institutions": "4d4d149461ad55e86c65dc39b0082495286cb2045044e3b9e104c17e903a02c6",
+          "v1Certificates": "12d558354d08ede365560a7424b754f75c8f83652cda4f4e6419cbcbcf088452",
+          "v22Institutions": "70e0cf2317c5c4b20e34b264071e642ea42376ef0e8526859169dabfb1a52ed2",
+          "v22Certificates": "22461a98abf1999625b3af5a28ae297c9376f56c17fc8af63fb2a92e041078d8"
+        }
+      }
+    },
+    {
+      "name": "LASUSTECH V2.2-only active institution #9",
+      "status": "passed",
+      "durationMs": 1780.9539999999997,
+      "actual": {
+        "acronym": "LASUSTECH",
+        "institutionId": "9",
+        "status": "Active",
+        "activeIssuer": true,
+        "legacyRegistered": false
+      }
+    },
+    {
+      "name": "Normal storage sync first run",
+      "status": "passed",
+      "durationMs": 6092.058100000001,
+      "actual": {
+        "institutions": 11,
+        "completedAt": "2026-12-04T12:54:37.784Z",
+        "inventories": [
+          {
+            "folder": "AFUT",
+            "institutionId": "1",
+            "inventorySha256": "9f0b2879d6a34ecbb7356e77741dc9593f8303401d019c0f566260d36476cf68",
+            "backupSha256": "9f0b2879d6a34ecbb7356e77741dc9593f8303401d019c0f566260d36476cf68",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "AUI",
+            "institutionId": "5",
+            "inventorySha256": "86fce244d006c439061eda2d8a1a2bb906f0222af5a09e14efe4fa3a4575799f",
+            "backupSha256": "86fce244d006c439061eda2d8a1a2bb906f0222af5a09e14efe4fa3a4575799f",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 1
+          },
+          {
+            "folder": "LASU",
+            "institutionId": "8",
+            "inventorySha256": "d7c218d91cae56cfefb4727423f244773413efecc4c045ff75bd2ad3dc6fc676",
+            "backupSha256": "d7c218d91cae56cfefb4727423f244773413efecc4c045ff75bd2ad3dc6fc676",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "LASUSTECH",
+            "institutionId": "9",
+            "inventorySha256": "c6a1f10e2790ae1c88b8fab9d804e709b0756956985d7052ad4773b6643a9bdc",
+            "backupSha256": "c6a1f10e2790ae1c88b8fab9d804e709b0756956985d7052ad4773b6643a9bdc",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "LAUTECH",
+            "institutionId": "7",
+            "inventorySha256": "19d2a9eb0730c68f30744e07e242c89b86c0ad70c078fafefc2c396cb524c1a7",
+            "backupSha256": "19d2a9eb0730c68f30744e07e242c89b86c0ad70c078fafefc2c396cb524c1a7",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "NOUN",
+            "institutionId": "4",
+            "inventorySha256": "20534bca84e98a67dcfb1d97a88c1a2c068ecfdbac818301901fb51136a046d3",
+            "backupSha256": "20534bca84e98a67dcfb1d97a88c1a2c068ecfdbac818301901fb51136a046d3",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "OAU",
+            "institutionId": "3",
+            "inventorySha256": "86d506d4c5238afe52b7f588261a0901874d7c37d5e181a52f45f210aa3008d6",
+            "backupSha256": "86d506d4c5238afe52b7f588261a0901874d7c37d5e181a52f45f210aa3008d6",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 1
+          },
+          {
+            "folder": "OOU",
+            "institutionId": "10",
+            "inventorySha256": "092737ad9411972f3d6474236eaed188b202dcb92336fd899ac55605ba45250d",
+            "backupSha256": "092737ad9411972f3d6474236eaed188b202dcb92336fd899ac55605ba45250d",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "UNILAG",
+            "institutionId": "2",
+            "inventorySha256": "f8311554f4ec28c6200181c10791d6c3e2b5cf89e958f31a9fb6c9e750095991",
+            "backupSha256": "f8311554f4ec28c6200181c10791d6c3e2b5cf89e958f31a9fb6c9e750095991",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "V22-8be1d3106d14dea2079683dc42e16e2f0d5cbb8a-6",
+            "institutionId": "6",
+            "inventorySha256": "a1aa35bc3d05d5e8340af05d5b2a141c409f8db393f3a58735cb65803c30aa6f",
+            "backupSha256": "a1aa35bc3d05d5e8340af05d5b2a141c409f8db393f3a58735cb65803c30aa6f",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "YABATECH",
+            "institutionId": "11",
+            "inventorySha256": "8783cf9203865d6a3f8785e61048c4bc9f564b162355e636d17c8f1719fcb6ee",
+            "backupSha256": "8783cf9203865d6a3f8785e61048c4bc9f564b162355e636d17c8f1719fcb6ee",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566051,
+            "quarantineFiles": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Normal storage sync second run",
+      "status": "passed",
+      "durationMs": 19742.777299999998,
+      "actual": {
+        "institutions": 11,
+        "completedAt": "2026-12-04T12:55:03.050Z",
+        "inventories": [
+          {
+            "folder": "AFUT",
+            "institutionId": "1",
+            "inventorySha256": "82be4e57a93d8dc3279bb0d914291ccd302aa2c86a775e9c441c5d4d87704033",
+            "backupSha256": "82be4e57a93d8dc3279bb0d914291ccd302aa2c86a775e9c441c5d4d87704033",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "AUI",
+            "institutionId": "5",
+            "inventorySha256": "280c49184acaee5ae87d41d8ae3b4e5ea2fa2363008586e54e08409487433e45",
+            "backupSha256": "280c49184acaee5ae87d41d8ae3b4e5ea2fa2363008586e54e08409487433e45",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 1
+          },
+          {
+            "folder": "LASU",
+            "institutionId": "8",
+            "inventorySha256": "e2eeceeea1b5adb9110832c8e9028ca4ac5a534bbe417ee6ab5ff6c73df8029e",
+            "backupSha256": "e2eeceeea1b5adb9110832c8e9028ca4ac5a534bbe417ee6ab5ff6c73df8029e",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "LASUSTECH",
+            "institutionId": "9",
+            "inventorySha256": "0d34b6e4c215d96dd87092e00ca54188c71ff7e46629f1911fb8c9569c945921",
+            "backupSha256": "0d34b6e4c215d96dd87092e00ca54188c71ff7e46629f1911fb8c9569c945921",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "LAUTECH",
+            "institutionId": "7",
+            "inventorySha256": "9600889407e9fb16cd336933fc06b408acb5206ad2667f892aecb8edb3e698f0",
+            "backupSha256": "9600889407e9fb16cd336933fc06b408acb5206ad2667f892aecb8edb3e698f0",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "NOUN",
+            "institutionId": "4",
+            "inventorySha256": "8024dba6046fc6672e69b1587039020abb198ef230e9b3cf26de2273e125c56f",
+            "backupSha256": "8024dba6046fc6672e69b1587039020abb198ef230e9b3cf26de2273e125c56f",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "OAU",
+            "institutionId": "3",
+            "inventorySha256": "a81ec76b72d96d33f7b127cc0651af25fca162fd3c045f5d4a395c66dcb33f11",
+            "backupSha256": "a81ec76b72d96d33f7b127cc0651af25fca162fd3c045f5d4a395c66dcb33f11",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 1
+          },
+          {
+            "folder": "OOU",
+            "institutionId": "10",
+            "inventorySha256": "0e0793615009bf44c66ff2911b64ae1cf338d4faa205921047acab5b4f464484",
+            "backupSha256": "0e0793615009bf44c66ff2911b64ae1cf338d4faa205921047acab5b4f464484",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "UNILAG",
+            "institutionId": "2",
+            "inventorySha256": "6a2b5a51ea1f34649a224cc3ce7f83902e9be4edfc635c0354bb5011cae3f33d",
+            "backupSha256": "6a2b5a51ea1f34649a224cc3ce7f83902e9be4edfc635c0354bb5011cae3f33d",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "V22-8be1d3106d14dea2079683dc42e16e2f0d5cbb8a-6",
+            "institutionId": "6",
+            "inventorySha256": "552319a91c2f0b0cd849f636d8e8a35268505ffb977aad8666b72dd5ee69423c",
+            "backupSha256": "552319a91c2f0b0cd849f636d8e8a35268505ffb977aad8666b72dd5ee69423c",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 0
+          },
+          {
+            "folder": "YABATECH",
+            "institutionId": "11",
+            "inventorySha256": "215ffb80705928341acfecda174acb1b91ebad574b50e600868128c527ae8dbd",
+            "backupSha256": "215ffb80705928341acfecda174acb1b91ebad574b50e600868128c527ae8dbd",
+            "backupMatches": true,
+            "discoveryState": "indexed_verified",
+            "indexedBlock": 54566084,
+            "quarantineFiles": 0
+          }
+        ]
+      }
+    }
+  ],
+  "syncRequested": true,
+  "browserWalletTest": {
+    "source": "User-pasted live UI text in chat",
+    "observation": "Approved by NUC \u2014 no additional registration required; Active; Lagos State University of Science and Technology (LASUSTECH); V2.2 institution #9 \u2014 Active. Legacy V1: not registered.",
+    "status": "recognition and authorisation text confirmed; enabled version options not independently observed"
+  },
+  "finishedAt": "2026-12-04T12:55:03.107Z",
+  "passed": 6,
+  "failed": 0,
+  "nextProposedCase": {
+    "studentId": "LASUSTECH-TEST-2026-0001",
+    "scope": "One synthetic V2.2 encrypted upload and Amoy issuance through existing UI, followed by private register and verification checks",
+    "transactionApproval": "pending",
+    "fixtureHashVerified": true
+  }
+}

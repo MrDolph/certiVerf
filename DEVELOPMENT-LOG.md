@@ -49,3 +49,47 @@ Original null-byte corruption cause unknown. Automated resilience and historical
 - Changes: unified V1/V2.2 recognition, registry-specific issuance/revocation controls, Graph application discovery with current contract checks, combined institution directory and verification error messages.
 - Validation from C:/DevCorner/certiverf: `node --check scripts.js`, `node --check nuc-v22.js`, `git diff --check` passed. Inline Node VM checks passed eight synthetic issuer scenarios, suspended revocation, wallet mismatch, required markup and script order. These checks were observed in session output; no persistent test harness was added.
 - No live browser/Amoy workflow run; no contract deployment, credentials, inventory or network changes. Frontend files are included in this publication commit.
+
+### 2026-12-04 — F5 live preflight and operational storage checks
+- Added evaluation/f5-preflight.cjs, using only current localhost server and read-only RPC methods; optional --sync requests normal derived inventory maintenance. No restart, alternate provider, wallet signing or transaction.
+- Working directory C:/DevCorner/certiverf: `node --check evaluation/f5-preflight.cjs`; `node evaluation/f5-preflight.cjs --sync`: six passed, zero failed.
+- Current frontend served; chain 80002 and configured contract bytecode confirmed. LASUSTECH #9 Active/current issuer, no V1 registration.
+- All 11 inventories/backups valid and equal before/after two successful explicit syncs; indexed blocks advanced 54565985 -> 54566051 -> 54566084. Quarantine files preserved; no private records printed or SQLite inspected.
+- User independently reports LASUSTECH appeared in browser. Remaining UI details requested separately; no synthetic or browser-only result represented as live issuance.
+- Evidence: docs/evaluation/f5-preflight-2026-12-04.json; raw evaluation-results/f5-preflight-2026-12-04T12-54-24-786Z/summary.json.
+- Limitation: no scheduled callback observation, no fully exercised wallet UI or issuance. Next: complete UI observation and prepare synthetic issuance with explicit transaction approval. New phase changes remain uncommitted.
+
+User follow-up confirmed exact live authorisation text: LASUSTECH #9 Active, Legacy V1 not registered, no additional registration required. Recognition regression is supported by user-observed UI plus independent chain reads; dropdown options are not independently observed. Next proposed synthetic case LASUSTECH-TEST-2026-0001 uses existing manifest/PDF with verified SHA-256; one encrypted upload/Amoy issuance requires approval before execution.
+
+### 2026-12-04 — Independently audit user-completed LASUSTECH issuance
+- User reports synthetic issuance succeeded; no agent transaction submitted and no duplicate issuance. Added evaluation/f5-issued.cjs for existing-evidence reads through current RPC proxy.
+- C:/DevCorner/certiverf: `node --check evaluation/f5-issued.cjs`; `node evaluation/f5-issued.cjs`. Four checks passed: chain/PDF match, inventory/backup, encrypted scoped SQLite persistence (readOnly=true, no decryption), indexed receipt/event.
+- Initial Graph request blocked by sandbox EACCES; initial result preserved at evaluation-results/f5-issued-2026-12-04T13-06-51-238Z/summary.json. Retried with permitted network access against unchanged endpoint; four passed at evaluation-results/f5-issued-2026-12-04T13-07-30-559Z/summary.json.
+- Confirmed block 54566449, gas 243774, fee 0.01369766106 POL; issuance latency not measured. Public evidence copied to docs/evaluation/f5-issued-2026-12-04.json.
+- No credentials/PRIVATE.json accessed, SQLite opened read-only, no key/academic payload decrypted. Live gateway retrieval and wallet UI variants remain distinct unverified checks.
+- Next: original/altered/no-PDF public verification, then employer correspondence. Phase changes remain uncommitted.
+
+## Browser evidence — 2026-12-04
+User supplied full browser screenshot for the issued LASUSTECH certificate: blockchain validity passed, exact PDF match passed, OCR recognised six fields and academic metadata consistency passed for all six. Preserved original screenshot and SHA-256 under evaluation-results/f5-browser-2026-12-04; public evidence index docs/evaluation/f5-browser-2026-12-04.json. No code or blockchain changes. Connected-wallet screenshot does not establish wallet-free operation, token lifecycle or negative cases.
+
+## Verification variants — 2026-12-04
+Preserved two user screenshots with SHA-256 hashes; observed correct different-PDF rejection and identifier-only verdict. No application code, blockchain or database changed. Different file 0002 was used, so evidence is not labelled edited-original tampering. Updated docs/evaluation/f5-verification-variants-2026-12-04.json and checkpoint documents. Changes remain uncommitted; no push performed.
+
+## Wallet-free verification — 2026-12-04
+User confirms public verification works after disconnecting the wallet. Record as passed based on user report, without claiming an independently observed browser run or screenshot. Evidence: docs/evaluation/f5-wallet-free-2026-12-04.json. Next: employer–institution correspondence and single-use token tests. No application changes, transactions, commits or pushes performed.
+
+## Request and tracking evidence — 2026-12-04
+Archived nine user screenshots with SHA-256 hashes in ignored evaluation-results/f5-correspondence-2026-12-04; safe evidence index docs/evaluation/f5-correspondence-2026-12-04.json. Recorded pending-to-approved request states, institution inbox, token collection screen and disconnected-wallet academic match. No token or requester name transcribed. Raw step-08 includes a credential and must remain private. No token consumption/replay performed by agent, application changes, live transaction, commit or push. Replay/expiry remain pending.
+
+## Token retry evidence — 2026-12-04
+User screenshot following consumed-token retry instruction shows Comparison unavailable or token invalid/used; academic consistency is NOT CHECKED, with blockchain record still Valid and wallet disconnected. Record as rejected retry consistent with single-use enforcement, qualified because generic message/hidden token do not independently prove same-token replay or backend cause. Token expiry is not demonstrated. Evidence docs/evaluation/f5-token-retry-2026-12-04.json; original retained in ignored evaluation-results/f5-token-retry-2026-12-04. No code, database, transaction or publication action.
+
+## Reported expiry attempt — 2026-12-04
+User reports expiry test completed; screenshot shows generic comparison/token rejection. Expiry remains qualified/unconfirmed: certificate identifier differs from earlier test, token binding/unused state and issuance/attempt timestamps are not evidenced. Preserve screenshot and ask only for certificate-binding confirmation and times, never token contents. Evidence docs/evaluation/f5-expiry-attempt-2026-12-04.json. No application change, transaction, commit or push.
+
+## Token expiry confirmation — 2026-12-04
+User confirms corrected fresh-token expiry test works and explicitly requests documentation. Saved docs/evaluation/f5-token-expiry-2026-12-04.json and raw local summary; status passed — user reported. Kept exact timestamps/elapsed time unmeasured and earlier ambiguous screenshot qualified. Updated all five checkpoint documents; no application code, token value, blockchain transaction, commit or push.
+
+## Consolidated publication checkpoint — 2026-12-04
+The user authorised committing/pushing the accumulated F5 scripts, safe evidence summaries and checkpoint documentation to feature/certiverf-v2. See docs/evaluation/F5-CHECKPOINT.md for current outcomes and remaining work; earlier pending/uncommitted entries are historical. Two script syntax checks, nine JSON parse checks, available screenshot hash checks and Git exclusion of token-containing evidence passed before publication. Raw screenshots/results stay local and ignored; GitHub publication does not back them up. No application/contract changes or live transactions are part of this publication.
+Validation from C:/DevCorner/certiverf: `node --check evaluation/f5-preflight.cjs`, `node --check evaluation/f5-issued.cjs`, JSON/hash checks and `git diff --check`. Existing measured live experiments were not repeated for this documentation publication.

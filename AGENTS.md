@@ -26,3 +26,35 @@ After approved work, update DEVELOPMENT-LOG.md with dated changes and evidence, 
 - `storage-resilience.cjs` is now required by `server.cjs`; isolated tests: `node evaluation/f41-storage.cjs`.
 - Keep pre-existing uncommitted frontend work intact. Recovery/backup directories are private local evidence and must remain excluded from Git.
 - Live restart, backup installation and sustained sync remain operational checks; do not describe isolated tests as live F5 completion.
+
+## Live preflight checkpoint — 2026-12-04
+- Frontend changes were committed/pushed as 46c0889; the earlier instruction to preserve uncommitted frontend work is historical. Inspect Git before assuming a clean tree.
+- F5 preflight: `node evaluation/f5-preflight.cjs --sync` uses localhost:8085 and its existing read-only RPC proxy; --sync requests normal derived-inventory synchronisation, never blockchain writes.
+- All 11 inventories/backups validated and matched across two explicit syncs. LASUSTECH #9 Active and V2.2-only confirmed on chain; user confirmed browser recognition. Issuance controls/full F5 still require evidence. No new transaction or publication approval inferred.
+
+## Issuance checkpoint — 2026-12-04
+User completed the proposed LASUSTECH synthetic issuance. Do not repeat it. Read-only audit evaluation/f5-issued.cjs confirmed valid certificate, synthetic PDF hash, inventory/backup, scoped encrypted SQLite row/reference and successful receipt/event (4/4). No new transaction authorisation is implied. Next: original/altered/no-PDF public verification, then employer correspondence.
+
+## Browser evidence — 2026-12-04
+User-supplied browser screenshot now supports original-PDF exact match and all six academic fields matched for LASUSTECH-TEST-2026-0001. Evidence docs/evaluation/f5-browser-2026-12-04.json. Wallet is connected in this screenshot; do not infer wallet-free verification or complete token lifecycle from it.
+
+## Verification variants — 2026-12-04
+Original-PDF, different-PDF and identifier-only verification now have user screenshot evidence. Different-PDF screenshot uses 0002 against certificate for 0001; do not call it an edited-original test. Full F5, disconnected-wallet, academic mismatch and token lifecycle remain outstanding.
+
+## Wallet-free verification — 2026-12-04
+User confirms public verification works after disconnecting the wallet. Record as passed based on user report, without claiming an independently observed browser run or screenshot. Evidence: docs/evaluation/f5-wallet-free-2026-12-04.json. Next: employer–institution correspondence and single-use token tests. No application changes, transactions, commits or pushes performed.
+
+## Request and tracking evidence — 2026-12-04
+Nine screenshots now support request pending/approved states, institution inbox, token-issued screen and disconnected-wallet six-field academic match. Raw images include a token: retain only in ignored local evidence, never publish them without redaction. Replay rejection and expiry enforcement remain untested.
+
+## Token retry evidence — 2026-12-04
+User screenshot following consumed-token retry instruction shows Comparison unavailable or token invalid/used; academic consistency is NOT CHECKED, with blockchain record still Valid and wallet disconnected. Record as rejected retry consistent with single-use enforcement, qualified because generic message/hidden token do not independently prove same-token replay or backend cause. Token expiry is not demonstrated. Evidence docs/evaluation/f5-token-retry-2026-12-04.json; original retained in ignored evaluation-results/f5-token-retry-2026-12-04. No code, database, transaction or publication action.
+
+## Reported expiry attempt — 2026-12-04
+User reports expiry test completed; screenshot shows generic comparison/token rejection. Expiry remains qualified/unconfirmed: certificate identifier differs from earlier test, token binding/unused state and issuance/attempt timestamps are not evidenced. Preserve screenshot and ask only for certificate-binding confirmation and times, never token contents. Evidence docs/evaluation/f5-expiry-attempt-2026-12-04.json. No application change, transaction, commit or push.
+
+## Token expiry confirmation — 2026-12-04
+User confirms corrected fresh-unused-token expiry procedure works. Record expiry as passed — user reported, not independently timed. No exact issuance/attempt times or new expiry-specific screenshot supplied. Do not request or publish token values.
+
+## Consolidated publication checkpoint — 2026-12-04
+The user authorised committing/pushing the accumulated F5 scripts, safe evidence summaries and checkpoint documentation to feature/certiverf-v2. See docs/evaluation/F5-CHECKPOINT.md for current outcomes and remaining work; earlier pending/uncommitted entries are historical. Two script syntax checks, nine JSON parse checks, available screenshot hash checks and Git exclusion of token-containing evidence passed before publication. Raw screenshots/results stay local and ignored; GitHub publication does not back them up. No application/contract changes or live transactions are part of this publication.

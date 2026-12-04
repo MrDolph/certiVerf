@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-04",
+  "source": "User-supplied browser screenshot; inspected visually in chat",
+  "certificateId": "0x1ddbf75fad4c8d3badc5408e30d95a55cd265ee51c6dedb7f04389610be21819",
+  "institutionId": "9",
+  "registryVersion": "V2.2 active",
+  "observed": {
+    "blockchainValidity": "PASSED \u2014 Valid",
+    "documentIntegrity": "PASSED \u2014 exact PDF match",
+    "ocrExtraction": "Recognised 6 of 6 academic fields",
+    "academicMetadataConsistency": "PASSED \u2014 all six academic fields matched",
+    "overallVerdict": "VALID RECORD \u2014 EXACT PDF MATCH",
+    "revoked": "No"
+  },
+  "limitations": [
+    "Wallet is connected in screenshot; wallet-free operation not established by this image",
+    "Token issuance, consumption, replay and expiry not independently evidenced",
+    "Holder identity not established",
+    "Altered-PDF and no-PDF outcomes not shown"
+  ],
+  "screenshot": "evaluation-results/f5-browser-2026-12-04/lasustech-original-pdf-academic-match.png",
+  "screenshotSha256": "ba1a3f9fece97be87c451e37b6f8dc460127c015b974f7b7425b404fd0a53429"
+}

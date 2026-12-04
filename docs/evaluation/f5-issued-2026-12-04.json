@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-04T13:07:30.558Z",
+  "scope": "Read-only evidence audit of existing LASUSTECH issuance; no keys, decrypted records, signing or new issuance",
+  "userReport": "User reports completed issuance and everything works perfectly",
+  "checks": [
+    {
+      "name": "Valid V2.2 certificate matches synthetic PDF",
+      "status": "passed",
+      "actual": {
+        "institutionId": "9",
+        "currentlyValid": true,
+        "status": 0,
+        "issuedAt": "1796389263",
+        "docHash": "0x7acc56a7802a556022c45567e50d609c3a7d808e6db77a6dac3e6d1de72af4f1",
+        "syntheticFixture": "LASUSTECH-TEST-2026-0001"
+      }
+    },
+    {
+      "name": "Inventory linkage and validated backup",
+      "status": "passed",
+      "actual": {
+        "status": "onchain_verified",
+        "size": 4050,
+        "referenceVerified": true,
+        "backupMatches": true,
+        "indexedBlock": 54566825
+      }
+    },
+    {
+      "name": "Encrypted SQLite record and reference persist",
+      "status": "passed",
+      "actual": {
+        "scopedEncryptedRows": {
+          "certificate_records": 1,
+          "storage_references": 1
+        },
+        "decryptionPerformed": false
+      }
+    },
+    {
+      "name": "Indexed transaction receipt and issuance event",
+      "status": "passed",
+      "actual": {
+        "transactionHash": "0x0114f68f01da42c25b878e515d66ece2093f26e7f63b73c0a608ee4db984cee8",
+        "blockNumber": 54566449,
+        "status": 1,
+        "gasUsed": "243774",
+        "gasPriceWei": "56190000000",
+        "feeWei": "13697661060000000",
+        "issuanceLatency": "not instrumented"
+      }
+    }
+  ],
+  "certificateId": "0x1ddbf75fad4c8d3badc5408e30d95a55cd265ee51c6dedb7f04389610be21819",
+  "passed": 4,
+  "notConfirmed": 0
+}

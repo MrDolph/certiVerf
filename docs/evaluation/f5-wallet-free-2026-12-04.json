@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-04",
+  "test": "Public certificate verification with wallet disconnected",
+  "source": "User report in chat",
+  "observation": "User confirms verification works after disconnecting the wallet",
+  "status": "passed \u2014 user reported",
+  "limitations": [
+    "No disconnected-wallet screenshot or independent browser observation captured",
+    "Does not establish unknown-identifier handling, token lifecycle or employer correspondence"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-04",
+  "source": "Nine user-supplied screenshots visually inspected in chat",
+  "certificateId": "0x1ddbf75fad4c8d3badc5408e30d95a55cd265ee51c6dedb7f04389610be21819",
+  "images": [
+    {
+      "step": 1,
+      "file": "evaluation-results/f5-correspondence-2026-12-04/step-01.png",
+      "sha256": "7d77b4f09c8a2f95fa62a0f02fa94e892757e4a7beeeb59c7d764a4635e52e13",
+      "observation": "Connected-wallet identifier-only valid result",
+      "privateLocalEvidence": true
+    },
+    {
+      "step": 2,
+      "file": "evaluation-results/f5-correspondence-2026-12-04/step-02.png",
+      "sha256": "db9382b6bf26eebc4347156f8486e16ef7406a59f4ae94594a726fbaa167e9f5",
+      "observation": "Disconnected-wallet identifier-only valid result",
+      "privateLocalEvidence": true
+    },
+    {
+      "step": 3,
+      "file": "evaluation-results/f5-correspondence-2026-12-04/step-03.png",
+      "sha256": "68cfd44343aaee561a94f2acd8ec13fe6d18c8835e4f303e57b01ed82e228f91",
+      "observation": "Requester view shows pending institutional request",
+      "privateLocalEvidence": true
+    },
+    {
+      "step": 4,
+      "file": "evaluation-results/f5-correspondence-2026-12-04/step-04.png",
+      "sha256": "2036ef3f97d12a9c1e1902fd6397856a0015dffc53548b03e18a0fff2e12be66",
+      "observation": "Institution inbox shows one pending request",
+      "privateLocalEvidence": true
+    },
+    {
+      "step": 5,
+      "file": "evaluation-results/f5-correspondence-2026-12-04/step-05.png",
+      "sha256": "fb0ceab6f520e7b8bbd6bdc103e2ff1452097551d00d03cbad58ba2b12a1b9f7",
+      "observation": "Institution private register displays synthetic issued certificate",
+      "privateLocalEvidence": true
+    },
+    {
+      "step": 6,
+      "file": "evaluation-results/f5-correspondence-2026-12-04/step-06.png",
+      "sha256": "35bacd260e07c5c57e7fee01b4d68d033bda406666d42d18a8bfbd2cbcd07410",
+      "observation": "Disconnected requester tracking form with reference and credential inputs",
+      "privateLocalEvidence": true
+    },
+    {
+      "step": 7,
+      "file": "evaluation-results/f5-correspondence-2026-12-04/step-07.png",
+      "sha256": "5dcfa1e5ddea480c92dd8f02720f1e53662f0e84b88179277f1d38a847c81b35",
+      "observation": "Requester view shows approved status and Collect token button",
+      "privateLocalEvidence": true
+    },
+    {
+      "step": 8,
+      "file": "evaluation-results/f5-correspondence-2026-12-04/step-08.png",
+      "sha256": "49a5c588f659e8499bf58835b7863876f2f47c7697270ef4c398da9d2d806b58",
+      "observation": "Requester view shows token issued with single-use/15-minute label; credential omitted from summary",
+      "privateLocalEvidence": true
+    },
+    {
+      "step": 9,
+      "file": "evaluation-results/f5-correspondence-2026-12-04/step-09.png",
+      "sha256": "fcbccbf5d8f4d445354ab34b7e783180168ed27bf7a664800514a9dc1e80d9a6",
+      "observation": "Disconnected requester academic comparison matches all six fields; document integrity remains not checked",
+      "privateLocalEvidence": true
+    }
+  ],
+  "supported": [
+    "Wallet-disconnected public verification",
+    "Pending request visible to requester and institution",
+    "Request status progressed to approved",
+    "Token issued/collection screen",
+    "Wallet-disconnected academic comparison: all six fields matched"
+  ],
+  "notEstablished": [
+    "Actual token replay rejection",
+    "Actual token expiry enforcement",
+    "Message exchange content or delivery",
+    "Payment processing",
+    "Wrong tracking credential rejection",
+    "Institution approval action itself not pictured; resulting approved state is visible"
+  ],
+  "privacy": "Original images retained only in ignored evaluation-results; token, requester name and request reference omitted from this summary. Never publish raw token screenshot."
+}

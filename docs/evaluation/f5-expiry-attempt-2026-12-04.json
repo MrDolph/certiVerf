@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-04",
+  "source": "User says Done already in response to fresh-unused-token expiry test instruction; screenshot visually inspected",
+  "observation": "Comparison unavailable or token invalid/used.",
+  "status": "Rejection observed; expiry attribution not independently established",
+  "confounders": [
+    "Certificate identifier differs from earlier LASUSTECH certificate",
+    "Issuance and attempt timestamps not supplied",
+    "Submitted token and its certificate binding not visible",
+    "Generic error does not distinguish expiry, reuse, binding mismatch or unavailable comparison"
+  ],
+  "screenshot": "evaluation-results/f5-expiry-attempt-2026-12-04/reported-expiry-attempt.png",
+  "screenshotSha256": "b3919e37a5e47983208faaf51567d38776680ea24277538b83ad6702128230c5",
+  "nextEvidenceNeeded": "Confirm fresh unused token was issued for the certificate shown and provide issuance/attempt times; no token value needed"
+}

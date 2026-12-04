@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-04",
+  "certificateId": "0x1ddbf75fad4c8d3badc5408e30d95a55cd265ee51c6dedb7f04389610be21819",
+  "cases": [
+    {
+      "case": "different-pdf",
+      "source": "User-supplied browser screenshot, visually inspected in chat",
+      "expected": "VALID RECORD \u2014 PDF FINGERPRINT MISMATCH",
+      "observed": "VALID RECORD \u2014 PDF FINGERPRINT MISMATCH",
+      "testOutcome": "passed",
+      "blockchainValidity": "PASSED \u2014 Valid",
+      "documentIntegrity": "FAILED \u2014 byte fingerprint mismatch; not proof of forgery",
+      "academicMetadataConsistency": "NOT CHECKED \u2014 authorised commitment validation required",
+      "screenshot": "evaluation-results/f5-browser-2026-12-04/lasustech-different-pdf.png",
+      "sha256": "002bbc402aa18938acbbd861a81db87d9864522a912bacd9a59339ed10707acc"
+    },
+    {
+      "case": "identifier-only",
+      "source": "User-supplied browser screenshot, visually inspected in chat",
+      "expected": "VALID RECORD \u2014 DOCUMENT NOT CHECKED",
+      "observed": "VALID RECORD \u2014 DOCUMENT NOT CHECKED",
+      "testOutcome": "passed",
+      "blockchainValidity": "PASSED \u2014 Valid",
+      "documentIntegrity": "NOT CHECKED \u2014 no PDF comparison completed",
+      "academicMetadataConsistency": "NOT CHECKED \u2014 authorised commitment validation required",
+      "screenshot": "evaluation-results/f5-browser-2026-12-04/lasustech-identifier-only.png",
+      "sha256": "7d77b4f09c8a2f95fa62a0f02fa94e892757e4a7beeeb59c7d764a4635e52e13"
+    }
+  ],
+  "limitations": [
+    "Different-PDF case selected LASUSTECH-TEST-2026-0002.pdf against certificate for 0001; not evidence of editing the original PDF",
+    "Academic scan section still shows 0001 in mismatch screenshot; no academic mismatch comparison demonstrated",
+    "Wallet remains connected in both screenshots; disconnected-wallet behaviour not established",
+    "These two cases plus earlier original-PDF case do not establish completion of all F5 workflows"
+  ]
+}

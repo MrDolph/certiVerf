@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-04",
+  "test": "Academic token retry after prior successful comparison",
+  "source": "User screenshot submitted in response to instruction to reuse consumed token",
+  "observedMessage": "Comparison unavailable or token invalid/used.",
+  "academicEvidence": "NOT CHECKED \u2014 authorised commitment validation required",
+  "blockchainValidity": "PASSED \u2014 Valid",
+  "wallet": "Disconnected in screenshot",
+  "assessment": "Browser retry rejected; consistent with single-use token enforcement in reported sequence",
+  "limitations": [
+    "Generic message also covers invalid token or comparison unavailability",
+    "Screenshot does not reveal submitted token or prove same-token identity",
+    "No backend reason/HTTP response captured",
+    "Does not independently establish token expiry"
+  ],
+  "screenshot": "evaluation-results/f5-token-retry-2026-12-04/token-retry-rejected.png",
+  "screenshotSha256": "e0fb1004a596dfbc87648ee7ae6a5be8d03e290171ccaa08748eb022aa24f1f9"
+}
