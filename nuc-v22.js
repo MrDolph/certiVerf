@@ -28,27 +28,61 @@ function cv22GovWrite() { return new ethers.Contract(CV22_REGISTRY, CV22_GOV_ABI
 function cv22Node(tag, txt) { const n = document.createElement(tag); if (txt !== undefined) n.textContent = String(txt); return n; }
 function cv22Message(id, message, error = false) { const el = document.getElementById(id); el.textContent = message; el.className = 'tx-st show ' + (error ? 'tx-error' : 'tx-success'); }
 function cv22Fee() { return { gasLimit: 500000, maxPriorityFeePerGas: ethers.parseUnits('65', 'gwei'), maxFeePerGas: ethers.parseUnits('70', 'gwei') }; }
-async function cv22InstitutionRefresh() {
-  const el = document.getElementById('cv22InstitutionStatus'), form = document.getElementById('cv22InstitutionRequest');
+let cvUnifiedAuth = null, cvUnifiedEpoch = 0;
+function cvUnifiedAllowed(action, version) {
+  const a = cvUnifiedAuth;
+  if (!a || a.wallet !== userAddress || a.admin || !a.known) return false;
+  if (version === 'v1') return a.legacy && !a.restricted;
+  return action === 'issue' ? a.active : a.current && [1,2].includes(a.status);
+}
+function cvUnifiedRender(a) {
+  const el = id => document.getElementById(id);
+  const show = (id, yes) => { el(id).style.display = yes ? 'block' : 'none'; };
+  show('instGate',false); show('instContent',true); show('regCard',false);
+  show('cv22InstitutionCard',true); show('instSteps',false);
+  show('cv22InstitutionRequest',a.known && !a.admin && !a.id && !a.pending);
+  const issue = ['v2.2','v1'].filter(v=>cvUnifiedAllowed('issue',v));
+  const revoke = ['v2.2','v1'].filter(v=>cvUnifiedAllowed('revoke',v));
+  for (const [id, versions] of [['issueVersion',issue],['revokeVersion',revoke]]) {
+    const select=el(id), old=select.value;
+    for(const opt of select.options) opt.disabled=!versions.includes(opt.value);
+    if(versions.length && !versions.includes(old)) select.value=versions[0];
+    if(id==='issueVersion' && select.value!==old) cvIssueVersionChanged();
+  }
+  show('issueCard',issue.length>0); show('revokeCard',revoke.length>0);
+  show('histCard',!a.admin && a.known && (a.legacy || a.current));
+  const label = a.admin ? 'NUC Admin' : !a.known ? 'Status unavailable' : a.id ? (a.current ? CV22_GOV_STATUS[a.status] || 'Unknown' : 'Historical wallet') : a.legacy ? 'Registered — Legacy' : a.pending || a.legacyPending ? 'Pending approval' : 'Not registered';
+  const identity = a.inst || a.legacyData || a.pending;
+  const name = identity && (identity.name ?? identity[0]);
+  const acr = identity && (identity.acronym ?? identity[1]);
+  el('walletRole').textContent = a.admin ? label : (a.active || (a.legacy && !a.restricted && a.known)) ? (acr || label) : label;
+  el('instTitle').textContent = a.admin ? 'Institution Portal' : name || (label==='Not registered'?'Register Your Institution':label);
+  el('instSub').textContent = a.admin ? 'Connect an institution wallet to issue certificates.' : 'Unified institution registration and certificate management';
+  el('instStatBadge').className = 'badge '+(a.active || (a.legacy && !a.restricted && a.known) ? 'b-green' : 'b-gray');
+  el('instStatBadge').textContent = label;
+  el('instStatDesc').textContent = a.active ? 'Approved by NUC — no additional registration required' : label;
+  el('instStatBody').textContent = name ? name+' ('+acr+')' : label;
+  el('cv22InstitutionStatus').textContent = !a.known ? 'Registry status could not be confirmed. Refresh before continuing.' : a.admin ? 'Authority wallets cannot register as institutions.' : (a.id ? 'V2.2 institution #'+a.id+' — '+label+'. ' : a.pending ? 'V2.2 request awaiting NUC approval. ' : a.legacy ? 'Legacy institution recognised. Apply below to upgrade to V2.2. ' : 'Submit one V2.2 registration request below. ') + 'Legacy V1: '+(a.legacy?'registered':a.legacyPending?'pending':'not registered')+'.';
+  if(a.legacyData && !a.id && !a.pending) for(const [i,id] of ['cv22ReqName','cv22ReqAcronym','cv22ReqWebsite'].entries()) if(!el(id).value) el(id).value=a.legacyData[i];
+}
+async function cv22InstitutionRefresh(route=false) {
   if (!userAddress || !provider) return;
-  el.textContent = 'Checking V2.2 registry...'; form.style.display = 'none';
-  try {
-    const reg = cv22GovRead(), owner = await reg.owner();
-    if (owner.toLowerCase() === userAddress.toLowerCase()) { el.textContent = 'NUC authority wallet cannot register as an institution.'; return; }
-    const id = await reg.institutionIdOf(userAddress);
-    if (id > 0n) {
-      const inst = await reg.getInstitution(id); const active = await reg.isActiveIssuer(userAddress);
-      if (inst.currentWallet.toLowerCase() === userAddress.toLowerCase()) { document.getElementById('histCard').style.display = 'block'; if (active) { document.getElementById('issueCard').style.display = 'block'; document.getElementById('revokeCard').style.display = 'block'; } }
-      el.textContent = 'Institution #' + id + ' — ' + CV22_GOV_STATUS[Number(inst.status)] + '; ' + (active ? 'Authorised to issue V2.2 certificates.' : 'Not authorised to issue V2.2 certificates with this wallet.'); return;
-    }
-    const req = await reg.requests(userAddress);
-    if (req.exists) { el.textContent = 'V2.2 registration request pending NUC approval: ' + req.name + ' (' + req.acronym + ').'; return; }
-    el.textContent = 'Not registered in V2.2. Submit a separate request below.';
-    form.style.display = 'block';
-    if (instData) { document.getElementById('cv22ReqName').value = instData[0]; document.getElementById('cv22ReqAcronym').value = instData[1]; document.getElementById('cv22ReqWebsite').value = instData[2]; }
-  } catch (e) { el.textContent = 'V2.2 status unavailable: ' + (e.shortMessage || e.message); }
+  const wallet=userAddress, epoch=++cvUnifiedEpoch;
+  const a={wallet,known:false,admin:false,legacy:false,legacyPending:false,id:0n,status:0,current:false,active:false,restricted:true};
+  cvUnifiedAuth=a; cvUnifiedRender(a);
+  const legacy=new ethers.Contract(REGISTRY_ADDR,REG_ABI,cv22Reader()), reg=cv22GovRead();
+  const results=await Promise.allSettled([
+    (async()=>{const owner=await legacy.owner(); a.admin ||= owner.toLowerCase()===wallet.toLowerCase(); a.legacy=await legacy.isRegistered(wallet); if(a.legacy) a.legacyData=await legacy.getInstitution(wallet); else {try{await legacy.getPendingInstitution(wallet);a.legacyPending=true;}catch{}}})(),
+    (async()=>{const owner=await reg.owner(); a.admin ||= owner.toLowerCase()===wallet.toLowerCase(); a.id=await reg.institutionIdOf(wallet); if(a.id>0n){a.inst=await reg.getInstitution(a.id);a.status=Number(a.inst.status);a.current=a.inst.currentWallet.toLowerCase()===wallet.toLowerCase();a.active=a.current && a.status===1 && await reg.isActiveIssuer(wallet);}else{const req=await reg.requests(wallet);if(req.exists)a.pending=req;}})()
+  ]);
+  if(epoch!==cvUnifiedEpoch || wallet!==userAddress)return;
+  a.known=results.every(r=>r.status==='fulfilled'); a.restricted=!!a.id && (!a.current || a.status!==1);
+  isOwner=a.admin; isReg=a.legacy; instData=a.legacyData||null; cvUnifiedAuth=a;
+  if(route){if(a.admin && a.known)showAdmin();else{for(const id of ['adminContent','cv22AdminCard','cv22PendingCard','cv22RegisteredCard','regInstCard','statsCard','nucStorageCard'])document.getElementById(id).style.display='none';document.getElementById('adminGate').style.display='none';document.getElementById('adminDenied').style.display='block';}}
+  cvUnifiedRender(a);
 }
 async function cv22SubmitRequest() {
+  if (!cvUnifiedAuth?.known || cvUnifiedAuth.wallet !== userAddress || cvUnifiedAuth.admin || cvUnifiedAuth.id || cvUnifiedAuth.pending) return cv22Message('cv22InstitutionSt','Registration is not available for this wallet.',true);
   const name = document.getElementById('cv22ReqName').value.trim(), acr = document.getElementById('cv22ReqAcronym').value.trim(), web = document.getElementById('cv22ReqWebsite').value.trim();
   if (!name || !acr) return cv22Message('cv22InstitutionSt', 'Name and acronym are required.', true);
   if (!signer) return cv22Message('cv22InstitutionSt', 'Connect institution wallet.', true);
@@ -154,57 +188,108 @@ function cv22RenderInstitutions() {
       } else action.textContent = '—'; row.appendChild(action); return row;
     }, cv22InstitutionsState.complete ? 'No institutions registered in V2.2 yet.' : 'Registered institution synchronisation incomplete.');
 }
+// Alchemy free tier: ten inclusive blocks per request, 500 per cycle.
+let cv22ScanTimer;
+const cv22Sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+function cv22ScanVisible() {
+  return !!provider && !!userAddress && cvNucSection === 'applications' && document.getElementById('cvNucVersion')?.value !== 'v1' && !document.getElementById('cv22PendingCard')?.classList.contains('cv-nuc-hidden');
+}
+function cv22ScheduleScan(delay) {
+  clearTimeout(cv22ScanTimer);
+  if (cv22ScanVisible()) cv22ScanTimer = setTimeout(() => { if (cv22ScanVisible()) cv22LoadPending(); }, delay);
+}
 async function cv22ScanLogs(reg, onProgress) {
   const state = cv22LoadCache(), reader = cv22Reader(), latest = await reader.getBlockNumber();
   const iface = new ethers.Interface(CV22_GOV_ABI), topic = iface.getEvent('RegistrationRequested').topicHash;
-  let from = Math.max(CV22_SCAN_START, state.block - 11), size = 1000;
-  const deadline = Date.now() + 45000;
-  await onProgress(state, latest);
-  while (from <= latest && Date.now() < deadline) {
-    const to = Math.min(latest, from + size - 1);
+  const wallet = userAddress;
+  const running = () => cv22ScanVisible() && userAddress === wallet;
+  let from = Math.max(CV22_SCAN_START, state.block + 1), size = 10, retries = 0;
+  // Rewind only when caught up, not at each historical batch boundary.
+  if (from > latest) from = Math.max(CV22_SCAN_START, latest - 11);
+  const end = Math.min(latest, from + 499);
+  await onProgress(state, latest, true);
+  while (from <= end && running()) {
+    const to = Math.min(end, from + size - 1);
     let logs;
-    try { logs = await reader.getLogs({ address: CV22_REGISTRY, topics: [topic], fromBlock: from, toBlock: to }); }
-    catch (e) {
-      const msg = [e.message, e.shortMessage, e.info?.error?.message].join(' ');
-      if (size > 1 && /range|block span|too many results|response size|limit.*block/i.test(msg) && !/429|rate limit/i.test(msg)) { size = Math.max(1, Math.floor(size / 2)); continue; }
-      throw new Error('Event scan stopped at block ' + from + ': ' + (e.shortMessage || e.message));
+    try { logs = await reader.getLogs({address:CV22_REGISTRY,topics:[topic],fromBlock:from,toBlock:to}); }
+    catch(e) {
+      const msg = [e.message,e.shortMessage,e.info?.error?.message,e.error?.message].join(' ');
+      if (/block range|block span|too many results|response size/i.test(msg) && size > 1) { size=Math.max(1,Math.floor(size/2)); continue; }
+      if (/429|rate limit|too many requests|compute units|timeout|timed out|RPC request failed/i.test(msg) && retries < 3) {
+        const delay=5000*2**retries++;
+        const status=document.getElementById('cv22QueueProgress');
+        if(status)status.textContent='RPC busy — retrying in '+delay/1000+' seconds; checkpoint '+state.block;
+        await cv22Sleep(delay);continue;
+      }
+      throw Error('Event scan stopped at block '+from+': '+(e.shortMessage||e.message));
     }
-    const oldCount = state.wallets.size;
-    for (const log of logs) { const parsed = iface.parseLog(log); if (parsed) state.wallets.add(parsed.args.wallet.toLowerCase()); }
-    state.block = to; cv22SaveCache(state); from = to + 1;
-    await onProgress(state, latest, state.wallets.size !== oldCount);
+    retries=0;
+    const oldCount=state.wallets.size;
+    for(const log of logs){const parsed=iface.parseLog(log);if(parsed)state.wallets.add(parsed.args.wallet.toLowerCase());}
+    state.block=Math.max(state.block,to);cv22SaveCache(state);from=to+1;
+    await onProgress(state,latest,state.wallets.size!==oldCount || logs.length>0);
+    await cv22Sleep(1000);
   }
-  return { complete: from > latest, checkpoint: state.block, latest };
+  return {complete:from>latest,checkpoint:state.block,latest};
+}
+// Graph discovery; contract state remains authoritative.
+async function cv22GraphApplicants() {
+  const query = async q => {
+    const response = await fetch(GRAPH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q}),signal:AbortSignal.timeout(20000)});
+    const json=await response.json();
+    if(!response.ok||json.errors?.length||!json.data)throw Error('Subgraph query unavailable');
+    return json.data;
+  };
+  const meta=(await query('{ _meta { block { number } hasIndexingErrors } }'))._meta;
+  const block=Number(meta?.block?.number);
+  if(meta?.hasIndexingErrors!==false||!Number.isSafeInteger(block)||block<CV22_SCAN_START)throw Error('Subgraph indexing incomplete');
+  const wallets=new Set();let cursor='';
+  for(;;){
+    const filter=cursor?', where: {id_gt: "'+cursor+'"}':'';
+    const data=await query('{ v22RegistrationRequesteds(first: 500, orderBy: id, orderDirection: asc, block: {number: '+block+'}'+filter+') { id wallet } }');
+    const rows=data.v22RegistrationRequesteds;
+    if(!Array.isArray(rows))throw Error('Invalid subgraph response');
+    for(const row of rows){if(!ethers.isAddress(row.wallet))throw Error('Invalid indexed wallet');wallets.add(row.wallet.toLowerCase());}
+    if(rows.length<500)break;
+    const next=rows[rows.length-1].id;
+    if(typeof next!=='string'||!/^0x[0-9a-f]+$/i.test(next)||next===cursor)throw Error('Invalid pagination cursor');
+    cursor=next;
+  }
+  return {wallets,block};
 }
 async function cv22LoadPending() {
-  const out = document.getElementById('cv22AdminPending');
-  if (!out || !provider || cv22QueueState.loading) return;
-  cv22QueueState.loading = true; cv22QueueState.complete = false;
-  let status = document.getElementById('cv22QueueProgress');
-  if (!status) { status = cv22Node('p'); status.id = 'cv22QueueProgress'; status.style.cssText = 'font-size:12px;color:#63728a;margin:8px 0'; out.parentNode.insertBefore(status, out); }
-  status.textContent = 'Synchronising V2.2 requests…'; cv22RenderPending();
-  try {
-    const reg = cv22GovRead(), owner = await reg.owner();
-    cv22QueueState.authorized = !!userAddress && owner.toLowerCase() === userAddress.toLowerCase();
-    let first = true, lookupFailed = false;
-    const result = await cv22ScanLogs(reg, async (state, latest, changed) => {
-      status.textContent = `Scanned block ${state.block.toLocaleString()} / ${latest.toLocaleString()} · ${state.wallets.size} applicant wallets discovered`;
-      if (!first && !changed) return;
-      first = false;
-      const rows = new Map((cv22QueueState.rows || []).map(r => [r.wallet.toLowerCase(), r]));
-      const wallets = [...state.wallets];
-      for (let i = 0; i < wallets.length; i += 4) {
-        await Promise.all(wallets.slice(i, i + 4).map(async wallet => {
-          try { const req = await reg.requests(wallet); if (req.exists) rows.set(wallet, { wallet, name: req.name, acronym: req.acronym, website: req.website }); else rows.delete(wallet); }
-          catch { lookupFailed = true; }
-        }));
-      }
-      cv22QueueState.rows = [...rows.values()].sort((a, b) => a.name.localeCompare(b.name)); cv22RenderPending();
-    });
-    cv22QueueState.complete = result.complete && !lookupFailed; cv22RenderPending();
-    status.textContent = cv22QueueState.complete ? `Up to date · ${cv22QueueState.rows.length} pending application(s)` : `Partial results · scanned through ${result.checkpoint.toLocaleString()} of ${result.latest.toLocaleString()}. Click Refresh V2.2 to resume.`;
-  } catch (e) { status.textContent = 'Synchronisation incomplete: ' + (e.shortMessage || e.message) + ' · Refresh to resume; previous results retained.'; }
-  finally { cv22QueueState.loading = false; }
+  const out=document.getElementById('cv22AdminPending');
+  if(!out||!cv22ScanVisible()||cv22QueueState.loading)return;
+  clearTimeout(cv22ScanTimer);cv22QueueState.loading=true;cv22QueueState.complete=false;cv22QueueState.authorized=false;
+  const wallet=userAddress, running=()=>cv22ScanVisible()&&userAddress===wallet;
+  let status=document.getElementById('cv22QueueProgress');
+  if(!status){status=cv22Node('p');status.id='cv22QueueProgress';status.style.cssText='font-size:12px;color:#63728a;margin:8px 0';out.parentNode.insertBefore(status,out);}
+  status.textContent='Discovering applications via The Graph…';cv22RenderPending();
+  try{
+    const indexed=await cv22GraphApplicants();if(!running())return;
+    const reg=cv22GovRead(), owner=await reg.owner();if(!running())return;
+    cv22QueueState.authorized=owner.toLowerCase()===wallet.toLowerCase();
+    const candidates=new Set([...indexed.wallets,...(cv22QueueState.rows||[]).map(r=>r.wallet.toLowerCase())]);
+    let checked=0,failed=0;
+    for(const addr of candidates){
+      if(!running())return;
+      try{
+        const req=await reg.requests(addr);if(!running())return;
+        const rows=(cv22QueueState.rows||[]).filter(r=>r.wallet.toLowerCase()!==addr);
+        if(req.exists)rows.push({wallet:addr,name:req.name,acronym:req.acronym,website:req.website});
+        cv22QueueState.rows=rows.sort((a,b)=>a.name.localeCompare(b.name));
+      }catch(e){failed++;console.warn('[CertiVerf] Applicant status read failed',addr,e.shortMessage||e.message);}
+      checked++;status.textContent='Checking applicant wallets '+checked+' / '+candidates.size+' · indexed block '+indexed.block.toLocaleString();cv22RenderPending();
+      await cv22Sleep(150);
+    }
+    if(!running())return;
+    const latest=await cv22Reader().getBlockNumber();if(!running())return;
+    const lag=Math.max(0,latest-indexed.block);
+    cv22QueueState.complete=!failed&&lag===0;cv22RenderPending();
+    status.textContent=(failed?'Partial results · '+failed+' status checks failed. ': '')+(cv22QueueState.rows||[]).length+' pending application(s) · indexed through '+indexed.block.toLocaleString()+' · '+lag+' blocks behind chain head. '+(lag?'Recent requests may not yet be indexed. ':'')+'Automatic refresh in 60 seconds.';
+    if(!cv22QueueState.complete&&!(cv22QueueState.rows||[]).length)out.textContent='No pending applications confirmed among indexed wallets; synchronisation is not fully current.';
+  }catch(e){if(running()){status.textContent='Application discovery unavailable; previous results retained. Automatic retry in 60 seconds.';console.warn('[CertiVerf] Graph application discovery',e);}}
+  finally{cv22QueueState.loading=false;cv22ScheduleScan(60000);}
 }
 async function cv22AdminRefresh() {
   if (cv22RefreshPromise) return cv22RefreshPromise;
@@ -292,9 +377,9 @@ async function cv22AdminRevoke(id) {
 }
 /* Preserve V1 role detection and V1 dashboard; add V2.2 panels only. */
 const cv22OriginalShowAdmin = showAdmin;
-showAdmin = function (...args) { cv22OriginalShowAdmin(...args); for (const id of ['cv22AdminCard', 'cv22PendingCard', 'cv22RegisteredCard']) document.getElementById(id).style.display = 'block'; cv22AdminRefresh(); cv22LoadPending(); };
+showAdmin = function (...args) { cv22OriginalShowAdmin(...args); for (const id of ['cv22AdminCard', 'cv22PendingCard', 'cv22RegisteredCard']) document.getElementById(id).style.display = 'block'; cv22AdminRefresh(); };
 const cv22OriginalShowInstitution = showInstitution;
-showInstitution = function (...args) { cv22OriginalShowInstitution(...args); document.getElementById('cv22InstitutionCard').style.display = 'block'; cv22InstitutionRefresh(); };
+showInstitution = function () { return cv22InstitutionRefresh(true); };
 
 /* Stage 6B: presentation only; existing registry actions remain independent. */
 let cvNucSection = 'overview';
@@ -302,18 +387,30 @@ const cvNucGroups = { overview: ['cvNucOverview', 'cv22AdminCard'], applications
 function cvNucTab(section) {
   if (!cvNucGroups[section]) return;
   cvNucSection = section;
-  const version = document.getElementById('cvNucVersion').value;
+  const selector = document.getElementById('cvNucVersion');
+  let combined = selector.querySelector('option[value="combined"]');
+  if (!combined) { combined = document.createElement('option'); combined.value = 'combined'; combined.textContent = 'V1 & V2.2'; selector.appendChild(combined); }
+  if (section !== 'institutions' && selector.value === 'combined') selector.value = 'all';
+  combined.hidden = section !== 'institutions';
+  combined.disabled = section !== 'institutions';
+  const version = selector.value;
   document.getElementById('cvNucFilter').hidden = !['applications', 'institutions'].includes(section);
   for (const id of new Set(Object.values(cvNucGroups).flat())) {
     const node = document.getElementById(id);
     let visible = cvNucGroups[section].includes(id);
     if (['cv22PendingCard', 'cv22RegisteredCard'].includes(id) && version === 'v1') visible = false;
-    if (['cvNucLegacyPending', 'regInstCard'].includes(id) && version === 'v22') visible = false;
+    if (id === 'cvNucLegacyPending' && version === 'v22') visible = false;
+    if (section === 'institutions') {
+      if (id === 'cv22RegisteredCard' && version === 'combined') visible = false;
+      if (id === 'regInstCard' && version === 'v22') visible = false;
+    }
     node.classList.toggle('cv-nuc-hidden', !visible);
   }
   document.getElementById('cvNucLegacyLookup').classList.add('cv-nuc-hidden');
   for (const b of document.querySelectorAll('[data-nuc-tab]')) b.setAttribute('aria-pressed', String(b.dataset.nucTab === section));
   cvNucMetrics();
+  if (section === 'institutions' && version !== 'v22') loadRegistered();
+  if (cv22ScanVisible()) cv22ScheduleScan(0); else clearTimeout(cv22ScanTimer);
 }
 function cvNucMetrics() {
   const out = document.getElementById('cvNucMetrics'); if (!out) return;

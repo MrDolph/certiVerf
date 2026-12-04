@@ -48,3 +48,7 @@ Every claimed result traceable to evidence; unresolved failures disclosed; no fa
 - [ ] Reconcile existing UNILAG encrypted inventory evidence before new synthetic issuance.
 - [ ] Complete approved live F5 issuance, academic/employer, governance and V1 regressions with traceable evidence.
 - [ ] Consolidate research metrics; distinguish candidate OCR and current application, local timing and Amoy timing.
+
+## Frontend publication follow-up — 2026-12-04
+- [x] Review and validate existing frontend changes for user-authorised branch publication.
+- [ ] Live browser regression still required for unified directory, Graph applications and LASUSTECH recognition before claiming F5 success.

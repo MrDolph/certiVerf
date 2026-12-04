@@ -52,3 +52,6 @@ Preserve raw evidence; report missing data explicitly. Never invent measurements
 - Syntax: server.cjs, storage-resilience.cjs, scripts.js, nuc-v22.js, cv22-workspace.js and private-register.cjs passed.
 - Existing raw summaries: F1/F2 two 1,000/1,000 runs; F2A two 1,000/1,000 local seeds; F3 240/240 expected byte outcomes. OCR baseline 72/1,200 correct; candidate 1,182/1,200 correct (98.5%), four incorrect, 14 missing. Candidate-to-current-app equivalence not established.
 - Live storage backup creation, sustained sync and LASUSTECH browser regression: **not run**. No new F5 pass claimed.
+
+## Frontend publication checks — 2026-12-04
+Existing unified frontend changes reviewed for publication. JavaScript syntax, diff whitespace, eight synthetic issuer authorization scenarios, suspended V2.2 revocation, wallet mismatch, required markup and script order passed. This is static/synthetic evidence only; LASUSTECH live recognition and F5 end-to-end remain pending.

@@ -43,3 +43,9 @@ Original null-byte corruption cause unknown. Automated resilience and historical
 - Limitations: no live restart or sustained sync test; no directory-fsync/power-loss guarantee; historical-only records require a valid surviving copy; JSONL remains authoritative and is not silently repaired.
 - Next: controlled existing-server restart and backup/sync verification, then LASUSTECH recognition F5 test. GitHub publication outcome is reported in the session final response.
 - Diff review found the shared writer also handles JSONL reconciliation; added a separate validated JSONL writer and a multi-row regression check. Final F4.1 rerun: 11/11, evidence evaluation-results/f41-storage-2026-12-04T12-33-46.045Z/summary.json.
+
+### 2026-12-04 — Publish existing unified frontend changes
+- User explicitly requested committing and pushing index.html, scripts.js and nuc-v22.js to feature/certiverf-v2. Reviewed existing diffs without changing their implementation.
+- Changes: unified V1/V2.2 recognition, registry-specific issuance/revocation controls, Graph application discovery with current contract checks, combined institution directory and verification error messages.
+- Validation from C:/DevCorner/certiverf: `node --check scripts.js`, `node --check nuc-v22.js`, `git diff --check` passed. Inline Node VM checks passed eight synthetic issuer scenarios, suspended revocation, wallet mismatch, required markup and script order. These checks were observed in session output; no persistent test harness was added.
+- No live browser/Amoy workflow run; no contract deployment, credentials, inventory or network changes. Frontend files are included in this publication commit.

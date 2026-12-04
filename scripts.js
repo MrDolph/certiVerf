@@ -282,6 +282,7 @@ function disconnectWallet() {
     document.getElementById("nucStorageCard").style.display = "none";
     isReg = false;
     instData = null;
+    cvUnifiedAuth = null; ++cvUnifiedEpoch;
     document.getElementById("walletPill").classList.remove("show");
     document.getElementById("connectBtn").textContent = "Connect Wallet";
     document.getElementById("connectBtn").disabled = false;
@@ -301,41 +302,7 @@ function disconnectWallet() {
 async function detectRole() {
     cvLockPrivate();
     ++cvHistoryRun; ++cvStatsRun; window._histData = []; window._statsData = null; document.getElementById("histContent").textContent = "Click Refresh to load your certificate history";
-    try {
-        const reg = new ethers.Contract(REGISTRY_ADDR, REG_ABI, new ethers.JsonRpcProvider(RPC_URL, AMOY_ID, { batchMaxCount: 1 }));
-        const owner = await reg.owner();
-        isOwner = owner.toLowerCase() === userAddress.toLowerCase();
-        isReg = await reg.isRegistered(userAddress);
-        if (isReg) instData = await reg.getInstitution(userAddress);
-        const rEl = document.getElementById("walletRole");
-        if (isOwner) {
-            rEl.textContent = "NUC Admin";
-            showAdmin();
-            document.getElementById("instGate").style.display = "none";
-            document.getElementById("instContent").style.display = "block";
-            document.getElementById("instTitle").textContent = "Institution Portal";
-            document.getElementById("instSub").textContent = "This wallet is the NUC Admin. Switch to an institution wallet to register or issue certificates.";
-            document.getElementById("instSteps").style.display = "none";
-            document.getElementById("instStatBadge").className = "badge b-gray";
-            document.getElementById("instStatBadge").textContent = "Admin Wallet";
-            document.getElementById("instStatDesc").textContent = "NUC Admin wallets do not issue certificates";
-            document.getElementById("instStatBody").innerHTML = "<p style='font-size:.875rem;color:var(--n500)'>To issue certificates, connect a registered institution wallet. This wallet is configured as the NUC regulatory admin.</p>";
-            document.getElementById("regCard").style.display = "none";
-            document.getElementById("issueCard").style.display = "none";
-            document.getElementById("revokeCard").style.display = "none";
-            document.getElementById("histCard").style.display = "none";
-        } else if (isReg) {
-            rEl.textContent = instData[1];
-            showInstitution();
-        } else {
-            let pend = false;
-            try { await reg.getPendingInstitution(userAddress); pend = true; } catch { }
-            rEl.textContent = pend ? "Pending" : "Unregistered";
-            showInstitution(pend);
-        }
-    } catch (e) {
-        console.error("Role detection:", e);
-    }
+    await cv22InstitutionRefresh(true);
 }
 
 function showAdmin() {
@@ -350,75 +317,41 @@ function showAdmin() {
     loadStats();
 }
 
+let cvDirectoryRun=0;
 async function loadRegistered() {
-    const el = document.getElementById("registeredList");
-    el.innerHTML = `<div class="empty"><span class="ei spin">⟳</span><p>Loading from The Graph...</p></div>`;
-    try {
-        const query = `{
-            registrationApproveds(orderBy: timestamp, orderDirection: asc) {
-                wallet
-                name
-                timestamp
-            }
-        }`;
-        const res = await fetch(GRAPH_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query })
-        });
-        const jsonReg = await res.json();
-        if (jsonReg.errors) throw new Error(jsonReg.errors[0].message);
-        const events = (jsonReg.data ? jsonReg.data.registrationApproveds : [])
-            .filter(e => !HIDDEN_WALLETS.includes(e.wallet.toLowerCase()));
-        if (!events || !events.length) {
-            el.innerHTML = `<div class="empty"><span class="ei">🏛️</span><p>No registered institutions yet.</p></div>`;
-            return;
-        }
-        const reg = new ethers.Contract(REGISTRY_ADDR, REG_ABI, provider);
-        let rows = "";
-        const fullData = [];
-        for (const ev of events) {
-            try {
-                const d = await reg.getInstitution(ev.wallet);
-                fullData.push({ name: d[0], acronym: d[1], website: d[2], wallet: ev.wallet, timestamp: ev.timestamp });
-                rows += `<tr>
-                    <td><strong>${d[0]}</strong></td>
-                    <td>${d[1]}</td>
-                    <td><a href="${d[2]}" target="_blank" rel="noopener" style="color:var(--g600);font-size:.82rem">${d[2]}</a></td>
-                    <td style="font-family:monospace;font-size:.68rem;color:var(--n400)">${ev.wallet.slice(0, 10)}...${ev.wallet.slice(-6)}</td>
-                    <td><span class="badge b-green" style="font-size:.65rem">✓ Active</span></td>
-                </tr>`;
-            } catch { continue; }
-        }
-        if (!rows) {
-            el.innerHTML = `<div class="empty"><span class="ei">🏛️</span><p>No active institutions found.</p></div>`;
-            return;
-        }
-        // Store for CSV
-        window._regData = fullData;
-        el.innerHTML = `
-            <div style="display:flex;justify-content:flex-end;padding:12px 16px 0">
-                <button class="btn btn-ghost btn-sm" onclick="exportRegCSV()">⬇ Export CSV</button>
-            </div>
-            <div style="overflow-x:auto">
-            <table class="hist-tbl">
-                <thead><tr><th>Institution</th><th>Acronym</th><th>Website</th><th>Wallet</th><th>Status</th></tr></thead>
-                <tbody>${rows}</tbody>
-            </table></div>`;
-    } catch (e) {
-        el.innerHTML = `<div class="empty"><span class="ei">⚠️</span><p>${e.message}</p></div>`;
-    }
+ const el=document.getElementById('registeredList'), run=++cvDirectoryRun;
+ if(!el)return;
+ const version=document.getElementById('cvNucVersion')?.value||'all';
+ const heading=document.querySelector('#regInstCard .card-hdr h2');
+ const subtitle=document.querySelector('#regInstCard .card-hdr p');
+ if(heading)heading.textContent=version==='v1'?'Registered Institutions (V1)':version==='v22'?'Registered Institutions (V2.2)':'Registered Institutions (V1 & V2.2)';
+ if(subtitle)subtitle.textContent=version==='v1'?'V1 institutional directory':version==='v22'?'V2.2 institutional directory':'Unified directory of NUC-approved institutions';
+ window._regData=[];
+ const warnings=[], legacy=[], active=[];
+ el.textContent='Loading registered institutions…';
+ const tasks=[];
+ if(version!=='v22') tasks.push((async()=>{
+  const events=await cvGraphPage('registrationApproveds','wallet');
+  const reg=new ethers.Contract(REGISTRY_ADDR,REG_ABI,cv22Reader());
+  const wallets=[...new Set(events.map(e=>e.wallet.toLowerCase()))].filter(w=>!HIDDEN_WALLETS.includes(w));
+  for(let i=0;i<wallets.length;i+=3) await Promise.all(wallets.slice(i,i+3).map(async wallet=>{try{if(!await reg.isRegistered(wallet))return;const d=await reg.getInstitution(wallet);legacy.push({name:d[0],acronym:d[1],website:d[2],wallet,status:'Active',version:'V1'});}catch{warnings.push('V1 institution read incomplete: '+wallet);}}));
+ })().catch(()=>warnings.push('V1 directory discovery unavailable.')));
+ if(version!=='v1') tasks.push((async()=>{
+  const reg=cv22GovRead(), count=Number(await reg.nextInstitutionId());
+  if(!Number.isSafeInteger(count)||count<1||count>10001)throw Error('Invalid counter');
+  for(let i=1;i<count;i+=3) await Promise.all(Array.from({length:Math.min(3,count-i)},(_,j)=>i+j).map(async id=>{try{const d=await reg.getInstitution(id);active.push({name:d.name,acronym:d.acronym,website:d.website,wallet:d.currentWallet,status:CV22_GOV_STATUS[Number(d.status)]||'Unknown',version:'V2.2',id});}catch{warnings.push('V2.2 institution read incomplete: '+id);}}));
+ })().catch(()=>warnings.push('V2.2 directory unavailable.')));
+ await Promise.all(tasks);if(run!==cvDirectoryRun)return;
+ const norm=x=>String(x||'').trim().toLowerCase();
+ const rows=active.map(r=>({...r}));
+ for(const r of legacy){const matches=rows.filter(a=>a.version==='V2.2'&&norm(a.name)===norm(r.name)&&norm(a.acronym)===norm(r.acronym)&&norm(a.wallet)===norm(r.wallet));if(matches.length===1){matches[0].version='V1 & V2.2';if(!matches[0].website)matches[0].website=r.website;}else rows.push(r);}
+ rows.sort((a,b)=>a.name.localeCompare(b.name));window._regData=rows;
+ el.replaceChildren();for(const w of warnings)el.append(cvHistoryNode('p',w));
+ if(!rows.length){el.append(cvHistoryNode('p',warnings.length?'Directory incomplete. Refresh to retry.':'No registered institutions found.'));return;}
+ const tools=cvHistoryNode('div');tools.style.cssText='display:flex;justify-content:flex-end;padding:12px 16px 0';const btn=cvHistoryNode('button','⬇ Export CSV');btn.className='btn btn-ghost btn-sm';btn.onclick=exportRegCSV;tools.append(btn);el.append(tools);
+ cvHistoryTable(el,['Institution','Acronym','Website','Wallet','Status'],rows.map(r=>{const name=cvHistoryNode('strong',r.name);name.title=r.version;let website=r.website||'—';try{const u=new URL(r.website);if(['https:','http:'].includes(u.protocol)){website=cvHistoryNode('a',r.website);website.href=u.href;website.target='_blank';website.rel='noopener noreferrer';}}catch{}const wallet=cvHistoryNode('span',r.wallet.slice(0,10)+'…'+r.wallet.slice(-6));wallet.title=r.wallet;const status=cvHistoryNode('span',r.status);status.className='badge '+(r.status==='Active'?'b-green':'b-amber');status.title=r.version;return [name,r.acronym,website,wallet,status];}));
 }
-
-function exportRegCSV() {
-    const data = window._regData || [];
-    if (!data.length) return;
-    downloadCSV(
-        "certiverf_registered_institutions.csv",
-        ["Institution", "Acronym", "Website", "Wallet", "Registered"],
-        data.map(ev => [ev.name || "", ev.acronym || "", ev.website || "", ev.wallet, fmtDate(ev.timestamp)])
-    );
-}
+function exportRegCSV(){const rows=window._regData||[];if(rows.length)downloadCSV('certiverf_registered_institutions_'+(document.getElementById('cvNucVersion')?.value||'all')+'.csv',['Institution','Acronym','Website','Wallet','Status'],rows.map(r=>[r.name,r.acronym,r.website,r.wallet,r.status].map(cvCsvSafe)));}
 
 function showInstitution(isPend = false) {
     for (const id of ["cv22AdminCard", "cv22PendingCard", "cv22RegisteredCard", "adminContent", "regInstCard", "statsCard", "nucStorageCard"]) { const el = document.getElementById(id); if (el) el.style.display = "none"; }
@@ -726,6 +659,7 @@ async function cvIssueV22() {
 }
 
 async function doIssue(options = {}) {
+    if (!cvUnifiedAllowed("issue", document.getElementById("issueVersion").value)) return setSt("issueSt", "error", "Not authorised for this registry.");
     const student = cvStudentNames();
     if (!student.surname || !student.firstName) { setSt('issueSt', 'error', 'Enter surname and first name.'); return; }
     if (document.getElementById('issueVersion')?.value === 'v2.2') return cvIssueV22();
@@ -974,6 +908,7 @@ async function doRevoke() {
     if (!h || !r) { setSt("revokeSt", "error", "Both fields are required."); return; }
     if (!/^0x[0-9a-fA-F]{64}$/.test(h)) { setSt('revokeSt','error','Enter a valid certificate ID.'); return; }
     const version=document.getElementById('revokeVersion').value;
+    if (!cvUnifiedAllowed('revoke', version)) return setSt('revokeSt','error','Not authorised for this registry.');
     if (!signer || !userAddress) { setSt('revokeSt','error','Connect your institution wallet.'); return; }
     const dialogWallet=userAddress, dialogSigner=signer;
     if (!await cvDialog(version==='v1'?'This permanently revokes the certificate and publishes the reason.':'This permanently revokes the certificate. Keep the private reason receipt securely.', {title:'Revoke certificate?',action:'Continue to MetaMask',destructive:true})) return;
@@ -1346,7 +1281,7 @@ async function runVerifyInternal() {
         const btn = document.getElementById("verifyBtn"); btn.disabled = true;
         setSt("verifySt", "pending", "Checking V2.2 on Polygon Amoy...");
         try { await cv22Verify(hash); clrSt("verifySt"); }
-        catch (e) { setSt("verifySt", "error", e.shortMessage || e.message || "V2.2 verification failed."); }
+        catch (e) { console.warn("V2.2 verification:", e); setSt("verifySt", "error", e.message === "Certificate not found in either configured V2.2 registry. For V1 records select V1." ? e.message : "Verification could not be completed. Please try again."); }
         finally { btn.disabled = false; }
         return;
     }
@@ -1364,8 +1299,8 @@ async function runVerifyInternal() {
         showResult(c, hash);
         await verifyPresentedPdf(c);
     } catch (e) {
-        let msg = e.message || "Unknown error";
-        if (msg.includes("Certificate not found")) msg = "No certificate found for this hash. Please check and try again.";
+        console.warn("V1 verification:", e);
+        const msg = e.reason === "Certificate not found" || e.revert?.args?.[0] === "Certificate not found" || /reverted.*Certificate not found/i.test(e.shortMessage || "") ? "No certificate found for this hash. Please check and try again." : "Verification could not be completed. Please try again.";
         setSt("verifySt", "error", msg);
     } finally { btn.disabled = false; }
 }
