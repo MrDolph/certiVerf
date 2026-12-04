@@ -117,3 +117,15 @@ User deferred stakeholder study, requested local organisation and public V2.2 de
 
 ## Publication approval — 2026-12-04
 User explicitly approved committing/pushing the tested accumulated changes to feature/certiverf-v2. This approval covers source/tests/safe evidence/hosting preparation, not paid Render resource application, migration of private data or changes to main. Earlier uncommitted/pending-publication notes are historical after this commit. Syntax and JSON/hash checks passed; private files and archived raw evidence verified ignored. Public deployment remains pending.
+
+## Render native plan — 2026-12-04
+Used native create_blueprint for pushed fb70779/feature branch with autoSync=false and create_new. Record exs-dc9e57mq1p3s73dafmv0 created; planningOutcome failed with need_payment_info at services[0]. No resource apply/deploy, secret access, paid service or data migration. Saved resume ID and blocker; next user action is adding billing privately in Render, then plan_blueprint for same record. No new commit/push.
+
+## Requested Render project — 2026-12-04
+User selected existing Render project mrdofCodexBE (prj-d1249pk9c44c73fu6rqg), confirmed in existing workspace; environment ID evm-d1249pk9c44c73fu6rr0. Replanning existing Blueprint exs-dc9e57mq1p3s73dafmv0 again failed need_payment_info; no sync/service/disk/deployment. Project selection does not bypass billing. Target placement not yet implemented by top-level-services Blueprint; verify existing-project/environment association before apply and preserve unrelated services. User needs to add payment privately in Render; do not create ephemeral substitute that silently loses SQLite data.
+
+## Free hosting correction — 2026-12-04
+User explicitly chose Render $0 web service. Prepared local render.yaml plan free, removed paid disk and uses /tmp/certiverf-demo. Existing local SQLite/inventory remain authoritative and untouched. Clarification pending on disposable hosted-data acceptance; do not deploy free service as durable full-database hosting or silently migrate local data. No paid resources requested. Previous billing blocker came from starter+disk proposal, not proof free hosting needs payment. Local free config not yet pushed/applied.
+
+## Free demo authorised — 2026-12-04
+User accepted free disposable hosted-data demonstration and instructed deployment. Use free compute, no paid disk, feature branch, no local database migration or new blockchain transaction. Publish corrected configuration; private environment settings must be supplied securely in Render, never exposed in chat/Git. Target project mrdofCodexBE retained; no unrelated resources changed.

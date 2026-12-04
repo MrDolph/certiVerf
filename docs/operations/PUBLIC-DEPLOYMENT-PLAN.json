@@ -1,6 +1,6 @@
 {
   "date": "2026-12-04",
-  "status": "User approved commit and push; Render resource application and migration remain pending",
+  "status": "User authorised free disposable demo deployment; publishing free configuration",
   "researchScope": "Conclude technical prototype evaluation using existing measured/screenshot/user-reported evidence; stakeholder research deferred and must remain a disclosed limitation",
   "hosting": {
     "provider": "Render",
@@ -14,13 +14,29 @@
     "nodeVersion": "24.12.0",
     "build": "npm ci --omit=dev",
     "start": "node server.cjs",
-    "proposedPlan": "starter (paid; approval pending)",
+    "proposedPlan": "free",
     "proposedRegion": "frankfurt",
-    "persistentDiskGB": 1,
-    "persistentMount": "/var/data",
+    "persistentDiskGB": 0,
+    "persistentMount": null,
     "healthCheck": "/api/health (process liveness only, not RPC/IPFS/database readiness)",
     "autoDeployTrigger": "off",
-    "billing": "No paid resources created or approved; exact plan cost to be reviewed in Render before application"
+    "billing": "No paid service or disk requested; previous need_payment_info was from paid configuration",
+    "blueprintId": "exs-dc9e57mq1p3s73dafmv0",
+    "blueprintAutoSync": false,
+    "planningOutcome": "failed",
+    "planningError": "need_payment_info",
+    "sourceCommit": "fb70779",
+    "targetProject": {
+      "id": "prj-d1249pk9c44c73fu6rqg",
+      "name": "mrdofCodexBE",
+      "environmentIds": [
+        "evm-d1249pk9c44c73fu6rr0"
+      ],
+      "url": "https://dashboard.render.com/project/prj-d1249pk9c44c73fu6rqg",
+      "source": "User selected project; confirmed by native list_projects"
+    },
+    "projectPlacement": "Not yet applied. Blueprint currently has top-level services and does not itself encode target existing project/environment; verify placement capability before approval rather than assuming placement.",
+    "configurationSource": "Local render.yaml now free/no disk; remote remains previous paid definition until authorised publication"
   },
   "secretsRequired": [
     "AMOY_RPC_URL (same existing provider)",
@@ -29,27 +45,25 @@
     "PINATA_GATEWAY_URL (existing gateway setting if used)"
   ],
   "data": {
-    "mountedPaths": [
-      "/var/data/private/institution-records.sqlite",
-      "/var/data/private/institutions.json",
-      "/var/data/private/inventory.jsonl",
-      "/var/data/storage/institutions/"
-    ],
+    "mountedPaths": [],
     "defaultLocalPathsPreserved": true,
     "databaseExposure": "Private file accessed through authenticated application only, not a public database browser",
-    "migration": "Pending explicit approved secure transfer: consistent SQLite snapshot including all committed records, authoritative JSONL/map/storage and existing matching encryption key. Do not copy only the main file from a running WAL-mode database. Preserve local originals.",
-    "noInitialReissuanceNeeded": true
+    "migration": "No existing local database transfer. Free hosted demo uses disposable SQLite; records/requests may disappear on idle sleep, restart or redeploy. Local authoritative records remain untouched.",
+    "noInitialReissuanceNeeded": true,
+    "demoDataRoot": "/tmp/certiverf-demo",
+    "persistence": "ephemeral; not a durable hosted database",
+    "disposableHostedDataAccepted": true
   },
   "steps": [
     {
       "step": 1,
       "action": "Review and authorise commit/push of current tested deployment/evaluation changes",
-      "status": "authorised 2026-12-04"
+      "status": "completed: committed and pushed fb70779"
     },
     {
       "step": 2,
       "action": "Push to feature/certiverf-v2 and create a Render Blueprint plan (autoSync false, create_new)",
-      "status": "not run"
+      "status": "Blueprint created; planning blocked by missing Render payment information"
     },
     {
       "step": 3,
@@ -77,5 +91,7 @@
     "https://render.com/docs/blueprint-spec",
     "https://render.com/docs/node-version",
     "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
-  ]
+  ],
+  "resume": "After user adds billing information, call plan_blueprint for existing exs-dc9e57mq1p3s73dafmv0. Do not create another Blueprint or approve failed plan.",
+  "secretsHandling": "User sets existing RPC/Pinata private settings in Render Dashboard, never chat or Git; demo record encryption key entered privately. No deployer wallet private key required."
 }
