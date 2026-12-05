@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "status": "Split hosting and private migration live; Render API-only change prepared locally, not deployed",
+  "status": "Live: GitHub Pages frontend, API-only free Render backend and migrated Neon storage",
   "researchScope": "Conclude technical prototype evaluation using existing measured/screenshot/user-reported evidence; stakeholder research deferred and must remain a disclosed limitation",
   "hosting": {
     "provider": "Render",
@@ -25,7 +25,7 @@
     "blueprintAutoSync": false,
     "planningOutcome": "planned",
     "planningError": null,
-    "sourceCommit": "56d96059ac06719364e71cf67edff5719965de0c",
+    "sourceCommit": "68b68d2ea6e302e78e6022a12e82cb419f1fca70",
     "targetProject": {
       "id": "prj-d1249pk9c44c73fu6rqg",
       "name": "mrdofCodexBE",
@@ -36,7 +36,7 @@
       "source": "User selected project; confirmed by native list_projects"
     },
     "projectPlacement": "User opted to leave current service placement unchanged",
-    "configurationSource": "56d9605 deployed; PostgreSQL and exact Pages origin activated on existing service",
+    "configurationSource": "68b68d2 deployed; Neon, exact Pages-origin CORS and API-only serving active",
     "plannedSyncId": "exe-dc9ea3bm8hqs7394gul0",
     "planDashboardUrl": "https://dashboard.render.com/blueprint/exs-dc9e57mq1p3s73dafmv0/sync/exe-dc9ea3bm8hqs7394gul0",
     "plannedServiceName": "certiverf-v22-6pm0",
@@ -53,7 +53,7 @@
     "latestDeployId": "dep-dc9eea8n74is73duc2p0",
     "latestDeployStatus": "update_failed",
     "latestFailure": "Build succeeds; startup guard reports missing PINATA_JWT or AMOY_RPC_URL (configured legacy registry address valid locally). No secret values inspected.",
-    "activeDeployment": "dep-dc9ubsjm8hqs739n96e0"
+    "activeDeployment": "dep-dc9v2fu8bjmc738drhig"
   },
   "secretsRequired": [
     "AMOY_RPC_URL (same existing provider)",
@@ -122,7 +122,7 @@
     "productionBranchId": "br-frosty-water-bgkbtpjo",
     "integrationBranchId": "br-small-tooth-bgo2ndwk",
     "liveEvidence": "docs/evaluation/neon-live-2026-12-05.json",
-    "productionApplicationTables": 0
+    "initialProductionApplicationTables": 0
   },
   "staticFrontend": {
     "status": "Live, 18 automated public checks passed; user confirms wallet and both roles",
@@ -154,15 +154,17 @@
     "sourceOfTruth": "Neon for hosted operations; local SQLite is an independent preserved snapshot",
     "evidence": "docs/evaluation/neon-migration-2026-12-05.json",
     "commitPushPending": false,
-    "publication": "User approved source/evidence publication on feature/certiverf-v2"
+    "publication": "Published as de7261e on feature/certiverf-v2"
   },
   "apiOnlyPreparation": {
-    "status": "Prepared; publication/deployment pending approval",
+    "status": "Live; 26/26 actual HTTP checks passed",
     "setting": "CERTIVERF_SERVE_FRONTEND=false",
     "localDefaultFrontend": true,
     "localChecksPassed": 25,
-    "liveChecksPassed": null,
+    "liveChecksPassed": 26,
     "evidence": "docs/evaluation/api-only-2026-12-05.json",
-    "guide": "docs/operations/API-ONLY.md"
+    "guide": "docs/operations/API-ONLY.md",
+    "liveEvidence": "docs/evaluation/api-only-live-2026-12-05.json",
+    "renderDeploy": "dep-dc9v2fu8bjmc738drhig"
   }
 }

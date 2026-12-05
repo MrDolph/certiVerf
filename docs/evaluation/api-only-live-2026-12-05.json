@@ -1,0 +1,215 @@
+{
+  "date": "2026-12-05T11:13:26.436Z",
+  "passed": 26,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "Render frontend denied: /scripts.js",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /index.html",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /styles.css",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /deployment-config.js",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /certiverf-v2_2-config.js",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /nuc-v22.js",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /frontend-transport.js",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /ocr-assets/tesseract.min.js",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /phase3/verify-presented-pdf.html",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /decrypt-v22.html",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /ocr-assets/pdf.worker.mjs",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /ocr-assets/standard_fonts/FoxitSerif.pfb",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /ocr-assets/eng.traineddata.gz",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Render frontend denied: /ocr-assets/tesseract-core-lstm.wasm",
+      "status": "passed",
+      "actual": {
+        "http": 404
+      }
+    },
+    {
+      "name": "Private path denied: /.env",
+      "status": "passed",
+      "actual": {
+        "http": 403
+      }
+    },
+    {
+      "name": "Private path denied: /private/institutions.json",
+      "status": "passed",
+      "actual": {
+        "http": 403
+      }
+    },
+    {
+      "name": "Private path denied: /storage-inventory.cjs",
+      "status": "passed",
+      "actual": {
+        "http": 403
+      }
+    },
+    {
+      "name": "API health and exact Pages origin",
+      "status": "passed",
+      "actual": {
+        "http": 200
+      }
+    },
+    {
+      "name": "Bearer JSON preflight remains available",
+      "status": "passed",
+      "actual": {
+        "http": 204
+      }
+    },
+    {
+      "name": "Unapproved API origin remains blocked",
+      "status": "passed",
+      "actual": {
+        "http": 403
+      }
+    },
+    {
+      "name": "Existing read-only Amoy RPC proxy works",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "chainId": 80002
+      }
+    },
+    {
+      "name": "Private register remains protected without reading record contents",
+      "status": "passed",
+      "actual": {
+        "http": 401,
+        "privateBodyRead": false
+      }
+    },
+    {
+      "name": "Pages frontend asset available: index.html",
+      "status": "passed",
+      "actual": {
+        "http": 200
+      }
+    },
+    {
+      "name": "Pages frontend asset available: ocr-assets/pdf.worker.mjs",
+      "status": "passed",
+      "actual": {
+        "http": 200
+      }
+    },
+    {
+      "name": "Pages frontend asset available: ocr-assets/tesseract-core-lstm.wasm",
+      "status": "passed",
+      "actual": {
+        "http": 200
+      }
+    }
+  ],
+  "scope": "Live API-only Render routing, private-path denial, exact-origin CORS, read-only Amoy RPC and Pages asset availability; no private payloads or wallet transactions",
+  "limitations": [
+    "Not a fresh browser wallet/OCR run",
+    "Database preservation checked separately by non-sensitive aggregate counts"
+  ],
+  "rawEvidence": "evaluation-results/api-only-live-1796469206439/summary.json",
+  "runtimeCommit": "68b68d2ea6e302e78e6022a12e82cb419f1fca70",
+  "renderDeploy": "dep-dc9v2fu8bjmc738drhig",
+  "renderSetting": {
+    "CERTIVERF_SERVE_FRONTEND": "false"
+  },
+  "databaseVerification": {
+    "aggregateCountsUnchanged": true,
+    "counts": {
+      "record": 4,
+      "reference": 4,
+      "request": 6,
+      "inventory": 8,
+      "mapping": 4,
+      "config": 1,
+      "migration": 1
+    },
+    "qualification": "Aggregate counts, not a row-by-row integrity re-audit"
+  }
+}

@@ -41,3 +41,24 @@ Verify the Pages frontend and its OCR assets remain available. Do not report thi
 mode live before those checks pass. No data migration or frontend republishing is
 required. A separately approved setting change to `true` can restore combined
 hosting without changing the database.
+
+
+## Live checkpoint — 2026-12-05
+
+Approved source 68b68d2 is deployed as dep-dc9v2fu8bjmc738drhig. Render now has
+CERTIVERF_SERVE_FRONTEND=false and serves no frontend or OCR assets. Root and
+former public asset paths return JSON HTTP 404; this is intentional, not an
+unhealthy API. Private path blocks remain HTTP 403. The API is still publicly
+reachable where designed, and private-register requests without authentication
+return HTTP 401. All 26 live checks passed; GitHub Pages frontend assets remain
+available. Neon aggregate counts before/after are equal; no data migration was
+performed. Earlier preparation/pending paragraphs describe historical status.
+
+Read-only live verification from C:\DevCorner\certiverf:
+
+```text
+node evaluation/api-only-live.cjs
+```
+
+Evidence: docs/evaluation/api-only-live-2026-12-05.json. No new browser wallet/OCR
+run was performed; the frontend publishing branch was unchanged.
