@@ -18,7 +18,8 @@ let cv22ReadProvider;
 function cv22Reader() {
   if (!cv22ReadProvider) {
     const request = new ethers.FetchRequest(RPC_URL);
-    request.timeout = 15000;
+    request.timeout = 120000;
+    request.preflightFunc = async current => { await window.CVTransport.ready(); return current; };
     cv22ReadProvider = new ethers.JsonRpcProvider(request, AMOY_ID, { batchMaxCount: 1 });
   }
   return cv22ReadProvider;
@@ -362,7 +363,7 @@ async function cv22AdminDecision(addr, approve) {
   try {
     cv22Message('cv22AdminSt', 'Confirm V2.2 decision in wallet...');
     const reg = cv22GovWrite(); const tx = approve ? await reg.approveRegistration(addr, cv22Fee()) : await reg.rejectRegistration(addr, cv22Fee()); await tx.wait();
-    cv22Message('cv22AdminSt', 'V2.2 ' + (approve ? 'approval' : 'rejection') + ' confirmed on-chain.'); cv22ApplyConfirmedDecision(addr, approve); if (approve) fetch('/api/v22/storage/sync', { method: 'POST' }).catch(() => { }); if (approve) { try { const id = Number(await reg.institutionIdOf(addr)); if (id > 0) { const inst = await reg.getInstitution(id); const record = { id, name: inst.name, acronym: inst.acronym, wallet: inst.currentWallet, status: Number(inst.status) }; cv22InstitutionsState.rows = [...cv22InstitutionsState.rows.filter(r => r.id !== id), record].sort((a, b) => a.id - b.id); cv22RenderInstitutions(); } } catch (e) { console.warn('[CertiVerf] Approved institution row update:', e); } } if (document.getElementById('cv22AdminWallet').value.trim()) await cv22AdminLookup();
+    cv22Message('cv22AdminSt', 'V2.2 ' + (approve ? 'approval' : 'rejection') + ' confirmed on-chain.'); cv22ApplyConfirmedDecision(addr, approve); if (approve) cvApiFetch('/api/v22/storage/sync', { method: 'POST' }).catch(() => { }); if (approve) { try { const id = Number(await reg.institutionIdOf(addr)); if (id > 0) { const inst = await reg.getInstitution(id); const record = { id, name: inst.name, acronym: inst.acronym, wallet: inst.currentWallet, status: Number(inst.status) }; cv22InstitutionsState.rows = [...cv22InstitutionsState.rows.filter(r => r.id !== id), record].sort((a, b) => a.id - b.id); cv22RenderInstitutions(); } } catch (e) { console.warn('[CertiVerf] Approved institution row update:', e); } } if (document.getElementById('cv22AdminWallet').value.trim()) await cv22AdminLookup();
   } catch (e) { cv22Message('cv22AdminSt', e.shortMessage || e.reason || e.message, true); }
 }
 async function cv22AdminStatus(id, suspend) {

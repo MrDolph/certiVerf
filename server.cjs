@@ -12,6 +12,7 @@ const fs = require('node:fs');
 const { appendInventory, getInstitution, safeFileName, setDurableStorage } = require('./storage-inventory.cjs');
 const app = express();
 app.disable('x-powered-by');
+app.use('/api', require('./cors-policy.cjs').corsPolicy());
 const PORT = Number(process.env.PORT || 8085);
 const JWT = process.env.PINATA_JWT;
 const RPC = process.env.AMOY_RPC_URL;
@@ -733,7 +734,7 @@ app.use('/storage-inventory.cjs', (req, res) => res.sendStatus(403));
 app.use('/storage-admin.cjs', (req, res) => res.sendStatus(403));
 app.use('/.env', (req, res) => res.sendStatus(403));
 // Explicit public allowlist: never serve the repository root.
-for (const file of ['index.html', 'scripts.js', 'styles.css', 'certiverf-v2_2-config.js', 'nuc-v22.js', 'decrypt-v22.html', 'certiverf-v2_2-style.css', 'phase3/verify-presented-pdf.html', 'phase3/pdf-integrity.js']) {
+for (const file of ['index.html', 'scripts.js', 'styles.css', 'deployment-config.js', 'frontend-transport.js', 'certiverf-v2_2-config.js', 'nuc-v22.js', 'decrypt-v22.html', 'certiverf-v2_2-style.css', 'phase3/verify-presented-pdf.html', 'phase3/pdf-integrity.js']) {
   app.get('/' + file, (req, res) => res.sendFile(path.join(__dirname, file)));
 }
 // OCR: exact public asset allowlist, never expose node_modules wholesale.

@@ -1,7 +1,7 @@
 const GRAPH_URL = "https://api.studio.thegraph.com/query/1756477/certiverf/version/latest";
 const REGISTRY_ADDR = window.CERTIVERF_CONFIG.legacy.institutionRegistry;
 const CERT_ADDR = window.CERTIVERF_CONFIG.legacy.certificateRegistry;
-const RPC_URL = new URL("/api/rpc", window.location.origin).href;
+const RPC_URL = window.CVTransport.apiUrl("/api/rpc");
 const AMOY_ID = 80002;
 const PAGE_URL = window.location.href.split("?")[0];
 
@@ -487,7 +487,7 @@ function cv22SavePrivateRecord(record, filename) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 async function cv22UploadEncrypted(file, hash) {
-    const challengeResponse = await fetch('/api/v22/pinata/challenge', { cache: 'no-store' });
+    const challengeResponse = await cvApiFetch('/api/v22/pinata/challenge', { cache: 'no-store' });
     if (!challengeResponse.ok) throw new Error('V2.2 secure storage backend unavailable.');
     const { nonce } = await challengeResponse.json();
     const address = await signer.getAddress();
@@ -496,7 +496,7 @@ async function cv22UploadEncrypted(file, hash) {
     const body = new FormData();
     body.append('file', file, 'certificate.cvfenc');
     for (const [k, v] of Object.entries({ address, nonce, signature, ciphertextHash: hash })) body.append(k, v);
-    const response = await fetch('/api/v22/pinata/upload', { method: 'POST', body });
+    const response = await cvApiFetch('/api/v22/pinata/upload', { method: 'POST', body });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.verified || !result.cid || result.ciphertextHash?.toLowerCase() !== hash.toLowerCase())
         throw new Error(result.error || 'Encrypted IPFS upload could not be verified.');
@@ -509,7 +509,7 @@ async function cvSaveInstitutionRecord(record, wallet, issuingSigner) {
         if (Number(await window.ethereum.request({method:'eth_chainId'})) !== AMOY_ID) throw Error('Switch MetaMask to Polygon Amoy');
         if (signer !== issuingSigner || userAddress?.toLowerCase() !== wallet.toLowerCase() || accounts[0]?.toLowerCase() !== wallet.toLowerCase()) throw Error('Wallet changed');
     };
-    const post = (endpoint, body, token) => fetch('/api/v22/register/' + endpoint, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
+    const post = (endpoint, body, token) => cvApiFetch('/api/v22/register/' + endpoint, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body), signal: AbortSignal.timeout(120000) });
     await ensureWallet();
     const challenge = await post('challenge',{address:wallet.toLowerCase()});
     if (!challenge.ok) throw Error('Private register challenge failed: HTTP '+challenge.status);
@@ -1292,7 +1292,7 @@ async function runVerifyInternal() {
     const btn = document.getElementById("verifyBtn"); btn.disabled = true;
     setSt("verifySt", "pending", "Querying Polygon Amoy blockchain...");
     try {
-        const rp = new ethers.JsonRpcProvider(RPC_URL, AMOY_ID, { batchMaxCount: 1 });
+        const rp = cv22Reader();
         const cert = new ethers.Contract(CERT_ADDR, CERT_ABI, rp);
         const c = await cert.verifyCertificate(hash);
         clrSt("verifySt");
@@ -1371,7 +1371,7 @@ function exportStatsCSV() { const data = window._statsData; if (!data?.length) r
 // No Pinata token is ever sent to the browser.
 async function uploadCertificateToPinata(file, expectedHash) {
     if (!signer) throw new Error("Connect your approved institution wallet first.");
-    const challengeResponse = await fetch("/api/pinata/challenge", { cache: "no-store" });
+    const challengeResponse = await cvApiFetch("/api/pinata/challenge", { cache: "no-store" });
     if (!challengeResponse.ok) throw new Error("Secure Pinata service unavailable. Start the Phase 4.2 server.");
     const challenge = await challengeResponse.json();
     const address = await signer.getAddress();
@@ -1383,7 +1383,7 @@ async function uploadCertificateToPinata(file, expectedHash) {
     body.append("nonce", challenge.nonce);
     body.append("signature", signature);
     body.append("docHash", expectedHash);
-    const response = await fetch("/api/pinata/upload", { method: "POST", body });
+    const response = await cvApiFetch("/api/pinata/upload", { method: "POST", body });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
         // Pinata may have returned a CID even though the gateway integrity check failed.
@@ -1408,15 +1408,15 @@ async function loadNucStorage() {
     target.textContent = 'Authenticating and loading institutional inventory…';
     try {
         async function fetchOverview() {
-            return fetch('/api/nuc/storage-overview', { headers: { Authorization: `Bearer ${nucSessionToken}` }, cache: 'no-store' });
+            return cvApiFetch('/api/nuc/storage-overview', { headers: { Authorization: `Bearer ${nucSessionToken}` }, cache: 'no-store' });
         }
         let response = nucSessionToken ? await fetchOverview() : { status: 401 };
         if (response.status === 401) {
-            const challengeResponse = await fetch('/api/nuc/challenge', { cache: 'no-store' });
+            const challengeResponse = await cvApiFetch('/api/nuc/challenge', { cache: 'no-store' });
             if (!challengeResponse.ok) throw new Error('NUC API unavailable. Run Certiverf through the local Node server.');
             const challenge = await challengeResponse.json();
             const signature = await signer.signMessage(challenge.message);
-            const sessionResponse = await fetch('/api/nuc/session', {
+            const sessionResponse = await cvApiFetch('/api/nuc/session', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ nonce: challenge.nonce, signature })
             });
@@ -1497,7 +1497,7 @@ function cv22Cell(label, value) {
 async function cv22Verify(hash) {
     const address = cv22Address();
     if (!address) throw new Error("V2.2 verification is not configured: deploy and validate V2.2 first, then set its certificate contract address in certiverf-v2_2-config.js. V1 remains available.");
-    const rpc = new ethers.JsonRpcProvider(RPC_URL, AMOY_ID, { batchMaxCount: 1 });
+    const rpc = cv22Reader();
     const code = await rpc.getCode(address);
     if (code === "0x") throw new Error("No contract code at configured V2.2 address on Polygon Amoy.");
     let contract = new ethers.Contract(address, CV22_VERIFY_CERT_ABI, rpc);
@@ -1620,7 +1620,7 @@ function cvMountPrivateHistory() {
         grantOut.textContent='';const session=cvHistorySession;
         if(!session||session.expires<=Date.now()){grantOut.textContent='Unlock private records first.';return;}
         if(!/^0x[0-9a-fA-F]{64}$/.test(grantId.value.trim())){grantOut.textContent='Enter a valid certificate identifier.';return;}
-        try{const res=await fetch('/api/v22/register/academic-grant',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.token},body:JSON.stringify({certificateId:grantId.value.trim()})});const data=await res.json().catch(()=>({}));if(cvHistorySession!==session)return;if(!res.ok)throw Error(data.error||'Authorisation failed');grantOut.textContent='Single-use token (15 minutes): '+data.token;setTimeout(()=>{grantOut.textContent='';},900000);}catch(e){grantOut.textContent=e.message;}
+        try{const res=await cvApiFetch('/api/v22/register/academic-grant',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.token},body:JSON.stringify({certificateId:grantId.value.trim()})});const data=await res.json().catch(()=>({}));if(cvHistorySession!==session)return;if(!res.ok)throw Error(data.error||'Authorisation failed');grantOut.textContent='Single-use token (15 minutes): '+data.token;setTimeout(()=>{grantOut.textContent='';},900000);}catch(e){grantOut.textContent=e.message;}
     }),grantOut);grantPanel.append(grantTitle,grantBody);panel.append(grantPanel);
     history.before(panel); cvLockPrivate();
 }
@@ -1640,7 +1640,7 @@ async function cvUnlockPrivate(reuse=false) {
         if (!current() || accounts[0]?.toLowerCase() !== wallet.toLowerCase() || Number(chain)!==AMOY_ID) throw Error('Wallet or network changed');
     };
     const request = async (endpoint, body, token) => {
-        const res = await fetch('/api/v22/register/'+endpoint,{method:body?'POST':'GET',cache:'no-store',headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(30000)});
+        const res = await cvApiFetch('/api/v22/register/'+endpoint,{method:body?'POST':'GET',cache:'no-store',headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(120000)});
         if (!res.ok) throw Error('Private register HTTP '+res.status);
         return res.json();
     };
@@ -1739,7 +1739,7 @@ async function cvCompareAcademic(){
  const claims=Object.fromEntries(Object.keys(cvAcademicFields).map(k=>[k,document.getElementById('academic-'+k).value]));
  if(!Object.values(claims).some(v=>v.trim())){out.textContent='No academic details recognised. Try a clearer scan or use optional manual entry.';return;}
  btn.disabled=true;const epoch=cvAcademicEpoch,secret=token.value.trim();token.value='';
- try{const res=await fetch('/api/v22/academic-compare',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+secret},body:JSON.stringify({certificateId:id,claims})});const data=await res.json().catch(()=>({}));if(epoch!==cvAcademicEpoch||document.getElementById('verifyHash').value.trim()!==id||document.getElementById('verifyVersion').value!=='v2.2'||Object.keys(claims).some(k=>document.getElementById('academic-'+k).value!==claims[k]))return;if(!res.ok)throw Error(data.error||'Comparison unavailable or token invalid/used.');out.textContent='Academic content: '+data.outcome.replaceAll('_',' ')+' — '+Object.entries(data.fields).map(([k,v])=>cvAcademicFields[k]+': '+v.replaceAll('_',' ')).join('; ')+'. This is not a document or holder identity check.';cvApplyAcademicEvidence(id,data);}catch(e){if(epoch===cvAcademicEpoch)out.textContent=e.message;}finally{btn.disabled=false;}
+ try{const res=await cvApiFetch('/api/v22/academic-compare',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+secret},body:JSON.stringify({certificateId:id,claims})});const data=await res.json().catch(()=>({}));if(epoch!==cvAcademicEpoch||document.getElementById('verifyHash').value.trim()!==id||document.getElementById('verifyVersion').value!=='v2.2'||Object.keys(claims).some(k=>document.getElementById('academic-'+k).value!==claims[k]))return;if(!res.ok)throw Error(data.error||'Comparison unavailable or token invalid/used.');out.textContent='Academic content: '+data.outcome.replaceAll('_',' ')+' — '+Object.entries(data.fields).map(([k,v])=>cvAcademicFields[k]+': '+v.replaceAll('_',' ')).join('; ')+'. This is not a document or holder identity check.';cvApplyAcademicEvidence(id,data);}catch(e){if(epoch===cvAcademicEpoch)out.textContent=e.message;}finally{btn.disabled=false;}
 }
 
 // Optional institutional correspondence; no effect on ordinary verification.
@@ -1750,7 +1750,7 @@ function cvRequestOpen(institution){
  const el=(tag,text)=>cvHistoryNode(tag,text),body=el('div'),status=el('p');status.setAttribute('role','status');
  const button=(text,fn)=>{const b=el('button',text);b.type='button';b.className='btn btn-ghost btn-sm';b.onclick=async()=>{b.disabled=true;status.textContent='';try{await fn();}catch(e){status.textContent=e.message;}finally{b.disabled=false;}};return b;};
  const field=(label,type='text',value='')=>{const wrap=el('label',label),i=document.createElement(type==='textarea'?'textarea':'input');if(type!=='textarea')i.type=type;i.value=value;wrap.append(i);body.append(wrap);return i;};
- const api=async(path,data,secret)=>{const r=await fetch('/api/v22/'+path,{method:'POST',headers:{'Content-Type':'application/json',...(secret?{Authorization:'Bearer '+secret}:{})},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Request failed (HTTP '+r.status+').');if(!d.open||(institution&&cvHistorySession!==session))throw Error('Session closed.');return j;};
+ const api=async(path,data,secret)=>{const r=await cvApiFetch('/api/v22/'+path,{method:'POST',headers:{'Content-Type':'application/json',...(secret?{Authorization:'Bearer '+secret}:{})},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Request failed (HTTP '+r.status+').');if(!d.open||(institution&&cvHistorySession!==session))throw Error('Session closed.');return j;};
  d.append(el('h2',institution?'Institutional verification requests':'Optional institutional verification'),button('Close',()=>d.close()),body,status);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
  let ref='',secret='';
  function employerHome(){body.replaceChildren();body.append(el('p','Optional service. Institutional charges may apply. Do not send PDF keys, passwords or sensitive documents.'));
@@ -1799,9 +1799,9 @@ async function cvOcrScan(){
  if(cvOcrBusy)return;const file=cvOcrEl('cvOcrFile').files[0],status=cvOcrEl('cvOcrStatus');if(!file||! /\.(pdf|png|jpe?g)$/i.test(file.name)||file.size>20*1024*1024){status.textContent='Select a PDF, JPG or PNG up to 20 MB.';return;}
  cvResetAcademicEvidence();const epoch=++cvOcrEpoch;cvOcrBusy=true;cvOcrEl('cvOcrRun').disabled=true;let worker,pdf,bitmap;const check=()=>{if(epoch!==cvOcrEpoch)throw Error('Scan cleared');};
  try{status.textContent='Loading local OCR assets…';
- if(!window.Tesseract)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='/ocr-assets/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(Error('Local OCR library unavailable'));document.head.append(s);});
- const recognise=async canvas=>{check();if(!worker)worker=await Tesseract.createWorker('eng',1,{workerPath:'/ocr-assets/worker.min.js',corePath:'/ocr-assets/tesseract-core-lstm.wasm.js',langPath:'/ocr-assets',workerBlobURL:false,cacheMethod:'none',logger:m=>{if(epoch===cvOcrEpoch)status.textContent=m.status+' '+Math.round((m.progress||0)*100)+'%';}});check();return (await worker.recognize(canvas)).data.text;};
- const texts=[];if(/\.pdf$/i.test(file.name)){const lib=await import('/ocr-assets/pdf.mjs');lib.GlobalWorkerOptions.workerSrc='/ocr-assets/pdf.worker.mjs';pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:false, useSystemFonts:true, standardFontDataUrl:"/ocr-assets/standard_fonts/"}).promise; if(pdf.numPages>5)throw Error('Select a certificate PDF of at most five pages.');for(let i=1;i<=pdf.numPages;i++){check();const page=await pdf.getPage(i),base=page.getViewport({scale:1}),v=page.getViewport({scale:Math.min(2.5,Math.sqrt(6000000/(base.width*base.height)))}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);try{await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;texts.push(await recognise(c));}finally{c.width=c.height=0;page.cleanup();}}}else{bitmap=await createImageBitmap(file);const scale=Math.min(1,Math.sqrt(6000000/(bitmap.width*bitmap.height))),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);try{texts.push(await recognise(c));}finally{c.width=c.height=0;}}
+ if(!window.Tesseract)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=cvAssetUrl('/ocr-assets/tesseract.min.js');s.onload=resolve;s.onerror=()=>reject(Error('Local OCR library unavailable'));document.head.append(s);});
+ const recognise=async canvas=>{check();if(!worker)worker=await Tesseract.createWorker('eng',1,{workerPath:cvAssetUrl('/ocr-assets/worker.min.js'),corePath:cvAssetUrl('/ocr-assets/tesseract-core-lstm.wasm.js'),langPath:cvAssetUrl('/ocr-assets'),workerBlobURL:false,cacheMethod:'none',logger:m=>{if(epoch===cvOcrEpoch)status.textContent=m.status+' '+Math.round((m.progress||0)*100)+'%';}});check();return (await worker.recognize(canvas)).data.text;};
+ const texts=[];if(/\.pdf$/i.test(file.name)){const lib=await import(cvAssetUrl('/ocr-assets/pdf.mjs'));lib.GlobalWorkerOptions.workerSrc=cvAssetUrl('/ocr-assets/pdf.worker.mjs');pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:false, useSystemFonts:true, standardFontDataUrl:cvAssetUrl("/ocr-assets/standard_fonts/")}).promise; if(pdf.numPages>5)throw Error('Select a certificate PDF of at most five pages.');for(let i=1;i<=pdf.numPages;i++){check();const page=await pdf.getPage(i),base=page.getViewport({scale:1}),v=page.getViewport({scale:Math.min(2.5,Math.sqrt(6000000/(base.width*base.height)))}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);try{await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;texts.push(await recognise(c));}finally{c.width=c.height=0;page.cleanup();}}}else{bitmap=await createImageBitmap(file);const scale=Math.min(1,Math.sqrt(6000000/(bitmap.width*bitmap.height))),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);try{texts.push(await recognise(c));}finally{c.width=c.height=0;}}
  check();const text=texts.join('\n');cvOcrEl('cvOcrText').value=text;cvOcrEl('cvOcrText').hidden=true;const claims=cvOcrClaims(text);for(const k of Object.keys(cvAcademicFields))cvOcrEl('academic-'+k).value=claims[k].slice(0,1024);cvOcrNeedsReview=true;cvOcrEl('cvOcrReview').checked=false;cvOcrEl('cvOcrReviewLabel').hidden=true;cvOcrEl('academicOutcome').textContent='';const count=Object.values(claims).filter(Boolean).length;status.textContent=count?'Recognised '+count+' of 6 academic fields. Missing fields will be reported as not checked.':text.trim()?'Text recognised, but no academic fields identified. Inspect extracted text below.':'No readable text recognised.';if(!count)cvOcrEl('cvOcrText').hidden=false;
  }catch(e){if(epoch===cvOcrEpoch)status.textContent='Extraction unavailable: '+e.message;}finally{try{if(worker)await worker.terminate();}catch{}try{if(pdf)await pdf.destroy();}catch{}if(bitmap)bitmap.close();cvOcrBusy=false;cvOcrEl('cvOcrRun').disabled=false;}
 }

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "status": "Neon Free project created; live synthetic tests passed; source publication and existing Render service switch await approval",
+  "status": "Separate GitHub Pages frontend prepared locally; Neon source published as 4150412; Render activation and static publication pending",
   "researchScope": "Conclude technical prototype evaluation using existing measured/screenshot/user-reported evidence; stakeholder research deferred and must remain a disclosed limitation",
   "hosting": {
     "provider": "Render",
@@ -122,5 +122,16 @@
     "integrationBranchId": "br-small-tooth-bgo2ndwk",
     "liveEvidence": "docs/evaluation/neon-live-2026-12-05.json",
     "productionApplicationTables": 0
+  },
+  "staticFrontend": {
+    "status": "Prepared, not published",
+    "url": "https://mrdolph.github.io/certiVerf/v22/",
+    "proposedPublishingBranch": "codex/certiverf-pages",
+    "preserveV1Root": true,
+    "mainChanged": false,
+    "allowedApiOrigin": "https://mrdolph.github.io",
+    "localChecksPassed": 14,
+    "metamaskWarningResolved": false,
+    "plan": "docs/operations/STATIC-FRONTEND.md"
   }
 }

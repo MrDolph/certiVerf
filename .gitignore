@@ -205,3 +205,6 @@ Test Certificates/
 
 # Preserved local backup archive and relocation manifest
 /.local-archive/
+
+# Generated public-only GitHub Pages builds; source remains on the feature branch.
+/.pages-build/

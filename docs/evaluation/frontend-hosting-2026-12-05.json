@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-05T10:14:45.613Z",
+  "passed": 14,
+  "checks": [
+    {
+      "name": "Page remains available while concurrent API calls share one backend-start request",
+      "status": "passed"
+    },
+    {
+      "name": "Failed or non-JSON health response blocks API submission and permits a user retry",
+      "status": "passed"
+    },
+    {
+      "name": "Spin-up HTML is retried only for health; waiting write is submitted once after readiness",
+      "status": "passed"
+    },
+    {
+      "name": "Failed write is never automatically retried",
+      "status": "passed"
+    },
+    {
+      "name": "Same-origin local mode works without a backend health round-trip",
+      "status": "passed"
+    },
+    {
+      "name": "OCR URLs stay on the frontend subpath and reject traversal; API paths cannot exfiltrate to arbitrary URLs",
+      "status": "passed"
+    },
+    {
+      "name": "CORS permits the exact Pages origin and bearer-header preflight without enabling credential cookies",
+      "status": "passed"
+    },
+    {
+      "name": "CORS denies unapproved, null and lookalike origins and unsupported preflights",
+      "status": "passed"
+    },
+    {
+      "name": "CORS preserves same-host requests and authenticated non-browser API clients",
+      "status": "passed"
+    },
+    {
+      "name": "Express API serves allowed cross-origin requests and rejects unapproved origins before handlers",
+      "status": "passed"
+    },
+    {
+      "name": "Actual RPC provider preflight waits for backend readiness without changing its RPC destination",
+      "status": "passed"
+    },
+    {
+      "name": "Public build preserves all three V1 root files byte-for-byte from main",
+      "status": "passed"
+    },
+    {
+      "name": "Static artifact includes OCR/PDF workers, WASM and fonts without backend code or private data",
+      "status": "passed"
+    },
+    {
+      "name": "Build refuses to overwrite existing artifacts",
+      "status": "passed"
+    }
+  ],
+  "legacyCommit": "0d8eb8d5e32563f243476d0e429c1895d28a27dc",
+  "scope": "Synthetic browser transport and CORS checks, public artifact build; no deployment, wallet connection, live CORS or MetaMask warning resolution demonstrated",
+  "rawEvidence": "evaluation-results/frontend-hosting-1796465685613/summary.json",
+  "artifactFileCount": 36,
+  "academicDiagnosticsPassed": 7,
+  "academicEvidence": "evaluation-results/f5-academic-isolated-2026-12-05T10-10-45-989Z/summary.json",
+  "published": false,
+  "metamaskWarningResolved": false
+}

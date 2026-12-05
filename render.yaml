@@ -21,6 +21,8 @@ services:
         value: /tmp/certiverf-demo
       - key: CERTIVERF_STORAGE_BACKEND
         value: postgres
+      - key: CERTIVERF_ALLOWED_ORIGINS
+        value: https://mrdolph.github.io
       - key: DATABASE_URL
         sync: false
       - key: AMOY_RPC_URL
