@@ -6,7 +6,7 @@ const record={studentName:'Synthetic Graduate',studentId:'TEST-1',programme:'Mat
 let clock=100000,mode='normal',handler;
 const grants=new Map(),hash=x=>crypto.createHash('sha256').update(x).digest('hex');
 const ctx={crypto,Date:{now:()=>clock},academicGrants:grants,academicId:x=>/^0x[0-9a-f]{64}$/.test(x),academicFields:[...Object.keys(record),'institution'],academicNormalize:x=>x.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase(),privateScope:async()=>scope,academicReference:async()=>{if(mode==='failure')throw Error('Synthetic dependency failure');return record;},privateRegistry:{getInstitution:async()=>({name:'Synthetic University',acronym:'SU'})},privateCertificates:{verifyCertificate:async()=>({currentlyValid:true,record:{revoked:false}})},express:{json:()=>()=>{}},app:{post:(url,middle,fn)=>handler=fn}};
-vm.createContext(ctx);vm.runInContext(server.slice(server.indexOf("app.post('/api/v22/academic-compare'"),server.indexOf('// Stage 7B.4.1C.2:')),ctx);
+ctx.hostedStorage=null;vm.createContext(ctx);vm.runInContext(server.slice(server.indexOf('async function consumeAcademicGrant('),server.indexOf("app.use(['/api/v22/register/academic-grant'")),ctx);vm.runInContext(server.slice(server.indexOf("app.post('/api/v22/academic-compare'"),server.indexOf('// Stage 7B.4.1C.2:')),ctx);
 const grant=()=>grants.set(hash(token),{id,scope,wallet:'synthetic',expires:clock+900000});
 async function compare(claims,certificateId=id){const response={statusCode:200,status(n){this.statusCode=n;return this;},sendStatus(n){this.statusCode=n;return this;},json(body){this.body=body;return this;}};await handler({body:{certificateId,claims},get:()=> 'Bearer '+token},response);return response;}
 const checks=[];

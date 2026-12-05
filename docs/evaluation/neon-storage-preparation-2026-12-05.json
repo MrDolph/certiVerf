@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-05T09:39:08.834Z",
+  "checks": [
+    {
+      "name": "TLS always verifies server certificates; connection options do not echo secrets",
+      "status": "passed"
+    },
+    {
+      "name": "Academic insert, duplicate and institution isolation",
+      "status": "passed"
+    },
+    {
+      "name": "Encrypted references are scoped and support authenticated comparison inputs",
+      "status": "passed"
+    },
+    {
+      "name": "Record-reference transaction rolls back on cross-institution reference conflict",
+      "status": "passed"
+    },
+    {
+      "name": "Stored academic values are ciphertext; incorrect key fails closed",
+      "status": "passed"
+    },
+    {
+      "name": "Request history is encrypted, scoped and ordered",
+      "status": "passed"
+    },
+    {
+      "name": "Stale request update rejected instead of overwriting newer history",
+      "status": "passed"
+    },
+    {
+      "name": "Inventory and mapping documents persist encrypted",
+      "status": "passed"
+    },
+    {
+      "name": "Wrong certificate cannot consume an academic token",
+      "status": "passed"
+    },
+    {
+      "name": "Concurrent same-token submissions allow exactly one consumption",
+      "status": "passed"
+    },
+    {
+      "name": "Expired token is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "Token collection atomically transitions the approved request and issues one grant",
+      "status": "passed"
+    },
+    {
+      "name": "Failed grant creation rolls back the request transition",
+      "status": "passed"
+    },
+    {
+      "name": "Actual inventory module uses durable documents without writing local inventory",
+      "status": "passed"
+    },
+    {
+      "name": "Database reopen retains records, references, request state and inventories",
+      "status": "passed"
+    },
+    {
+      "name": "Database reopen does not resurrect consumed tokens",
+      "status": "passed"
+    }
+  ],
+  "passed": 16,
+  "scope": "Synthetic embedded PostgreSQL (PGlite); not a Neon network/TLS test or hosted integration result",
+  "limitations": [
+    "No live Neon database or TLS handshake tested",
+    "No Render restart persistence test",
+    "No private data transferred",
+    "Source changes not committed, pushed or deployed"
+  ],
+  "phase": "Optional PostgreSQL integration; local tests only",
+  "status": "Prepared locally; Neon and Render activation pending",
+  "rawEvidence": "evaluation-results/postgres-storage-1796463548836/summary.json",
+  "routeEvidence": "evaluation-results/postgres-routes-1796463496310/summary.json",
+  "routeChecksPassed": 9,
+  "regressions": {
+    "sqlite": 15,
+    "storageResilience": 11,
+    "mountedDirectory": 5,
+    "academicComparison": 7
+  },
+  "committedOrPushed": false
+}

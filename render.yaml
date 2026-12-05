@@ -1,5 +1,5 @@
-# Free public demo: local SQLite/inventories are ephemeral on Render.
-# Existing authoritative local data must not be migrated to this disposable service.
+# Free compute with Neon PostgreSQL for authoritative application state.
+# /tmp holds derived manifests only; private local data is not migrated automatically.
 services:
   - type: web
     name: certiverf-v22
@@ -19,6 +19,10 @@ services:
         value: 0.0.0.0
       - key: CERTIVERF_DATA_DIR
         value: /tmp/certiverf-demo
+      - key: CERTIVERF_STORAGE_BACKEND
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
       - key: AMOY_RPC_URL
         sync: false
       - key: PINATA_JWT

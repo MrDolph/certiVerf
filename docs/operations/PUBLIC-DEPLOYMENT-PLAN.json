@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-04",
-  "status": "User authorised free disposable demo deployment; publishing free configuration",
+  "date": "2026-12-05",
+  "status": "Neon Free project created; live synthetic tests passed; source publication and existing Render service switch await approval",
   "researchScope": "Conclude technical prototype evaluation using existing measured/screenshot/user-reported evidence; stakeholder research deferred and must remain a disclosed limitation",
   "hosting": {
     "provider": "Render",
@@ -23,9 +23,9 @@
     "billing": "No paid service or disk requested; previous need_payment_info was from paid configuration",
     "blueprintId": "exs-dc9e57mq1p3s73dafmv0",
     "blueprintAutoSync": false,
-    "planningOutcome": "failed",
-    "planningError": "need_payment_info",
-    "sourceCommit": "fb70779",
+    "planningOutcome": "planned",
+    "planningError": null,
+    "sourceCommit": "53393ddb2e948d9034231dc6e3999ea2a95ba3e9",
     "targetProject": {
       "id": "prj-d1249pk9c44c73fu6rqg",
       "name": "mrdofCodexBE",
@@ -35,8 +35,24 @@
       "url": "https://dashboard.render.com/project/prj-d1249pk9c44c73fu6rqg",
       "source": "User selected project; confirmed by native list_projects"
     },
-    "projectPlacement": "Not yet applied. Blueprint currently has top-level services and does not itself encode target existing project/environment; verify placement capability before approval rather than assuming placement.",
-    "configurationSource": "Local render.yaml now free/no disk; remote remains previous paid definition until authorised publication"
+    "projectPlacement": "User opted to leave current service placement unchanged",
+    "configurationSource": "53393dd free/no-disk configuration deployed; newer PostgreSQL work remains local",
+    "plannedSyncId": "exe-dc9ea3bm8hqs7394gul0",
+    "planDashboardUrl": "https://dashboard.render.com/blueprint/exs-dc9e57mq1p3s73dafmv0/sync/exe-dc9ea3bm8hqs7394gul0",
+    "plannedServiceName": "certiverf-v22-6pm0",
+    "latestObservedBlueprintStatus": "created",
+    "latestObservedManagedResources": [],
+    "creationMethod": "Native direct web service creation after Blueprint approval stalled",
+    "serviceId": "srv-dc9ed50jo6nc73cblh5g",
+    "url": "https://certiverf-v22.onrender.com",
+    "dashboardUrl": "https://dashboard.render.com/web/srv-dc9ed50jo6nc73cblh5g",
+    "actualPlan": "free",
+    "firstDeployId": "dep-dc9ed5gjo6nc73cbllsg",
+    "firstDeployStatus": "update_failed",
+    "firstFailure": "Build succeeded; startup guard reports missing RPC/Pinata settings",
+    "latestDeployId": "dep-dc9eea8n74is73duc2p0",
+    "latestDeployStatus": "update_failed",
+    "latestFailure": "Build succeeds; startup guard reports missing PINATA_JWT or AMOY_RPC_URL (configured legacy registry address valid locally). No secret values inspected."
   },
   "secretsRequired": [
     "AMOY_RPC_URL (same existing provider)",
@@ -63,12 +79,12 @@
     {
       "step": 2,
       "action": "Push to feature/certiverf-v2 and create a Render Blueprint plan (autoSync false, create_new)",
-      "status": "Blueprint created; planning blocked by missing Render payment information"
+      "status": "completed: free plan successful on 53393dd"
     },
     {
       "step": 3,
       "action": "Review native resource/cost plan, secret-entry and data-migration scope; approve apply explicitly",
-      "status": "not run"
+      "status": "user reports applied privately; native resource creation not observed"
     },
     {
       "step": 4,
@@ -92,6 +108,19 @@
     "https://render.com/docs/node-version",
     "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
   ],
-  "resume": "After user adds billing information, call plan_blueprint for existing exs-dc9e57mq1p3s73dafmv0. Do not create another Blueprint or approve failed plan.",
-  "secretsHandling": "User sets existing RPC/Pinata private settings in Render Dashboard, never chat or Git; demo record encryption key entered privately. No deployer wallet private key required."
+  "resume": "Reuse service srv-dc9ed50jo6nc73cblh5g. After actual service settings confirmed, inspect deploy list and monitor new deploy; do not repeatedly trigger without changed configuration. Do not approve old Blueprint plan (duplicate).",
+  "secretsHandling": "User sets existing RPC/Pinata private settings in Render Dashboard, never chat or Git; demo record encryption key entered privately. No deployer wallet private key required.",
+  "neonPreparation": {
+    "status": "Local 63 checks plus 7 live direct and 1 pooled read-only checks passed; not deployed to Render",
+    "plan": "Free only",
+    "documentation": "docs/operations/NEON-INTEGRATION.md",
+    "evidence": "docs/evaluation/neon-storage-preparation-2026-12-05.json",
+    "currentHostedStoragePersistent": false,
+    "privateDataTransferred": false,
+    "projectId": "patient-mouse-15289424",
+    "productionBranchId": "br-frosty-water-bgkbtpjo",
+    "integrationBranchId": "br-small-tooth-bgo2ndwk",
+    "liveEvidence": "docs/evaluation/neon-live-2026-12-05.json",
+    "productionApplicationTables": 0
+  }
 }

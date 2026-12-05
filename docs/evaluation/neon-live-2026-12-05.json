@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-05T09:49:04.609Z",
+  "passed": 7,
+  "checks": [
+    {
+      "name": "Real PostgreSQL connection uses encrypted, certificate-verified TLS",
+      "status": "passed"
+    },
+    {
+      "name": "Application saves encrypted academic record and IPFS reference atomically",
+      "status": "passed"
+    },
+    {
+      "name": "Wrong institution and wrong encryption key fail closed",
+      "status": "passed"
+    },
+    {
+      "name": "Persistent request approval and token collection transaction",
+      "status": "passed"
+    },
+    {
+      "name": "Real concurrent connections consume a single-use token exactly once",
+      "status": "passed"
+    },
+    {
+      "name": "Inventory and mapping documents saved durably",
+      "status": "passed"
+    },
+    {
+      "name": "New connections recover records, requests and inventories; consumed token remains unusable",
+      "status": "passed"
+    }
+  ],
+  "schema": "cv_eval_1796464132706_f09763",
+  "tlsObservation": {
+    "tlsSocketEncrypted": true,
+    "tlsCertificateAuthorized": true,
+    "postgresBackendReportsSsl": false
+  },
+  "scope": "Live Neon isolated test branch; synthetic data; actual pg driver and storage module; connection reopened, not a Render restart",
+  "limitations": [
+    "No private data migrated",
+    "Production branch untouched",
+    "No Render deployment or restart experiment",
+    "No live blockchain transactions"
+  ],
+  "projectId": "patient-mouse-15289424",
+  "branchId": "br-small-tooth-bgo2ndwk",
+  "productionBranchId": "br-frosty-water-bgkbtpjo",
+  "productionApplicationTables": 0,
+  "rawEvidence": "evaluation-results/neon-live-1796464144611/summary.json",
+  "pooledConnectionEvidence": "evaluation-results/neon-pool-1796464233150/summary.json",
+  "pooledConnectionChecksPassed": 1,
+  "renderSwitched": false,
+  "privateDataMigrated": false
+}

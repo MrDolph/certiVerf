@@ -9,7 +9,7 @@ const { ethers } = require('ethers');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const fs = require('node:fs');
-const { appendInventory, getInstitution, safeFileName } = require('./storage-inventory.cjs');
+const { appendInventory, getInstitution, safeFileName, setDurableStorage } = require('./storage-inventory.cjs');
 const app = express();
 app.disable('x-powered-by');
 const PORT = Number(process.env.PORT || 8085);
@@ -115,7 +115,7 @@ app.post('/api/pinata/upload', uploader.single('file'), async (req, res) => {
     }
     // Durable local inventory, written only after verified IPFS retrieval.
     // This is an UPLOAD inventory, NOT proof of successful blockchain issuance.
-    appendInventory({
+    await appendInventory({
       institutionCode: institution.code,
       institutionName: institution.name,
       wallet: ethers.getAddress(address),
@@ -128,7 +128,7 @@ app.post('/api/pinata/upload', uploader.single('file'), async (req, res) => {
     });
     queueStorageSync();
     res.json({ cid: data.IpfsHash, docHash: digest, size: req.file.size, institutionCode: institution.code });
-  } catch (e) { console.error('Upload error:', e.message); res.status(502).json({ error: 'Upload verification failed; no blockchain transaction submitted.' }); }
+  } catch (e) { console.error('Upload error:', storageBackend === 'postgres' ? 'Hosted upload or storage operation failed' : e.message); res.status(502).json({ error: 'Upload verification failed; no blockchain transaction submitted.' }); }
 });
 // V2.2: institution-authorised ciphertext-only upload. The server never receives the PDF or key.
 const v22Registry = new ethers.Contract(config.active.institutionRegistry,
@@ -180,10 +180,10 @@ app.post('/api/v22/pinata/upload', uploader.single('file'), async (req, res) => 
         }
         const scope = await privateScope(address);
         if (!scope) return res.sendStatus(403);
-        appendInventory({ version: '2.2', institutionRegistry: scope.institutionRegistry, institutionId: scope.institutionId, certificateRegistry: config.active.certificateRegistry.toLowerCase(), cid, ciphertextHash: digest, size: req.file.size, uploadedAt: new Date().toISOString(), status: 'uploaded_unconfirmed' });
+        await appendInventory({ version: '2.2', institutionRegistry: scope.institutionRegistry, institutionId: scope.institutionId, certificateRegistry: config.active.certificateRegistry.toLowerCase(), cid, ciphertextHash: digest, size: req.file.size, uploadedAt: new Date().toISOString(), status: 'uploaded_unconfirmed' });
         queueStorageSync();
         return res.json({ cid, ciphertextHash: digest, verified: true });
-      } catch (e) { last = e.message; }
+      } catch (e) { last = storageBackend === 'postgres' ? 'Retrieval or durable storage unavailable' : e.message; }
     }
     return res.status(502).json({ error: `Encrypted CID ${cid} uploaded but retrieval verification failed: ${last}`, cid, verified: false });
   } catch (e) { console.error('V2.2 encrypted upload:', e); return res.status(502).json({ error: 'V2.2 encrypted upload failed.' }); }
@@ -231,8 +231,9 @@ app.get('/api/nuc/storage-overview', async (req, res) => {
     if (session.wallet !== owner.toLowerCase()) { adminSessions.delete(auth[1]); return res.sendStatus(403); }
     const { inventoryFile } = require('./storage-inventory.cjs');
     const counts = new Map(), encrypted = new Map(); let total = 0, unconfirmed = 0, reconciled = 0, malformed = 0;
-    if (fs.existsSync(inventoryFile)) {
-      for (const line of fs.readFileSync(inventoryFile, 'utf8').split(/\r?\n/)) {
+    if (hostedStorage || fs.existsSync(inventoryFile)) {
+      const lines = hostedStorage ? (await storageReadRows()).map(row => JSON.stringify(row)) : fs.readFileSync(inventoryFile, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
         if (!line.trim()) continue;
         try {
           const r = JSON.parse(line);
@@ -252,9 +253,9 @@ app.get('/api/nuc/storage-overview', async (req, res) => {
     const active = new ethers.Contract(config.active.institutionRegistry, ['function nextInstitutionId() view returns (uint256)', 'function getInstitution(uint256) view returns ((string name,string acronym,string website,address currentWallet,uint8 status))'], provider);
     const next = Number(await active.nextInstitutionId());
     if (!Number.isSafeInteger(next) || next < 1 || next > 10001) throw Error('Institution enumeration unavailable');
-    const saved = new Map((privateRegister?.counts(config.active.institutionRegistry, config.active.certificateRegistry) || []).map(r => [r.institutionId, r.records]));
+    const saved = new Map(((await privateRegister?.counts(config.active.institutionRegistry, config.active.certificateRegistry)) || []).map(r => [r.institutionId, r.records]));
     const activeInstitutions = [];
-    const inventorySnapshot = storageReadRows();
+    const inventorySnapshot = await storageReadRows();
     const discoverySnapshot = discovery;
     for (let i = 1; i < next; i += 4) {
       const batch = await Promise.all(Array.from({ length: Math.min(4, next - i) }, (_, j) => i + j).map(async id => {
@@ -275,7 +276,7 @@ app.get('/api/nuc/storage-overview', async (req, res) => {
       malformedRows: malformed, institutions: [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([code, records]) => ({ code, records })),
       note: 'Inventory records represent stored or reconciled files, not confirmed on-chain issuance totals.'
     });
-  } catch (e) { console.error('NUC overview:', e.message); res.status(500).json({ error: 'Unable to read NUC storage overview.' }); }
+  } catch (e) { console.error('NUC overview:', storageBackend === 'postgres' ? 'Hosted storage unavailable' : e.message); res.status(500).json({ error: 'Unable to read NUC storage overview.' }); }
 });
 // Prevent static downloads of administrative source files and local archives.
 for (const prefix of ['/storage', '/audit-exports', '/storage-reconcile.cjs', '/storage-inventory.cjs', '/storage-admin.cjs', '/server.cjs'])
@@ -312,7 +313,14 @@ app.post('/api/rpc', express.json({ limit: '32kb' }), async (req, res) => {
 });
 // Private institutional register: server-derived scope, never browser-selected.
 const { openPrivateRegister } = require('./private-register.cjs');
-const privateRegister = process.env.CERTIVERF_RECORD_KEY ? openPrivateRegister() : null;
+const storageBackend = process.env.CERTIVERF_STORAGE_BACKEND || 'sqlite';
+if (!['sqlite', 'postgres'].includes(storageBackend)) throw Error('Invalid storage backend');
+let privateRegister = storageBackend === 'sqlite' && process.env.CERTIVERF_RECORD_KEY ? openPrivateRegister() : null;
+let hostedStorage = null;
+const storageReady = storageBackend === 'postgres'
+  ? require('./postgres-storage.cjs').openPostgresStorage().then(store => {
+      hostedStorage = store; privateRegister = store; setDurableStorage(store);
+    }) : Promise.resolve();
 const privateRegistry = new ethers.Contract(config.active.institutionRegistry, [
   'function isActiveIssuer(address) view returns (bool)',
   'function institutionIdOf(address) view returns (uint256)',
@@ -369,7 +377,7 @@ app.get('/api/v22/register/records', async (req, res) => {
     }
     if (session.expires <= Date.now()) return res.sendStatus(401);
     if (Object.keys(req.query).length) return res.sendStatus(400);
-    res.json({ institutionId: scope.institutionId, records: privateRegister.list(scope) });
+    res.json({ institutionId: scope.institutionId, records: await privateRegister.list(scope) });
   } catch { res.status(503).json({ error: 'Private records unavailable.' }); }
 });
 
@@ -402,8 +410,8 @@ app.post('/api/v22/register/records', express.json({ limit: '16kb' }), async (re
     const current = await privateScope(session.wallet);
     if (!current || current.institutionId !== scope.institutionId || current.institutionRegistry !== scope.institutionRegistry) return res.sendStatus(403);
     if (session.expires <= Date.now() || privateSessions.get(token) !== session) return res.sendStatus(401);
-    const inserted = privateRegister.save(scope, r);
-    privateRegister.saveReference(scope, r);
+    const inserted = hostedStorage ? await hostedStorage.saveBundle(scope, r) : await privateRegister.save(scope, r);
+    if (!hostedStorage) privateRegister.saveReference(scope, r);
     queueStorageSync();
     res.status(inserted ? 201 : 200).json({ saved: true, inserted, certificateId: r.certificateId, storageReferenceSaved: true });
   } catch { res.status(503).json({ error: 'Private record storage unavailable.' }); }
@@ -421,11 +429,12 @@ function storageDirectory(p) {
   if (!fs.lstatSync(p).isDirectory() || fs.lstatSync(p).isSymbolicLink()) throw Error('Unsafe storage directory');
 }
 const { writeJson: storageJson, writeJsonLines, readInventory, writeInventory } = require('./storage-resilience.cjs');
-function storageReadRows() {
+async function storageReadRows() {
+  if (hostedStorage) return (await hostedStorage.documentList('inventory')).map(row => row.data);
   const { inventoryFile } = require('./storage-inventory.cjs');
   return fs.existsSync(inventoryFile) ? fs.readFileSync(inventoryFile, 'utf8').split(/\r?\n/).filter(x => x.trim()).map(JSON.parse) : [];
 }
-function provisionStorage(institutions, rows) {
+function provisionStorage(institutions, rows, referenceRows = privateRegister?.references() || []) {
   storageDirectory(path.dirname(storageRoot)); storageDirectory(storageRoot);
   const registry = config.active.institutionRegistry.toLowerCase();
 
@@ -448,7 +457,7 @@ function provisionStorage(institutions, rows) {
       const encrypted = rows.filter(r => r.version === '2.2' && r.institutionRegistry === registry && String(r.institutionId) === id && r.certificateRegistry === config.active.certificateRegistry.toLowerCase());
       const unique = [...new Map(encrypted.map(r => [r.cid, r])).values()].map(r => ({ cid: r.cid, ciphertextHash: r.ciphertextHash, size: r.size, status: r.status, certificateId: r.certificateId || null }));
       const legacyRefs = discovery.v1.filter(c => c.issuer === i.wallet.toLowerCase() && c.institutionCode === code).map(c => { const match = legacy.find(r => r.metaHash === c.certificateId && r.docHash === c.docHash && String(r.wallet || '').toLowerCase() === c.issuer && r.status === 'onchain_verified' && normaliseStorageCid(r.cid) && (!c.cid || c.cid === r.cid)); return { ...c, cid: c.cid || match?.cid || '', storageStatus: match ? 'verified' : c.cid ? 'unverified' : 'missing_reference' }; });
-      const savedRefs = (privateRegister?.references() || []).filter(r => r.institutionRegistry === registry && r.institutionId === id && r.certificateRegistry === config.active.certificateRegistry.toLowerCase());
+      const savedRefs = referenceRows.filter(r => r.institutionRegistry === registry && r.institutionId === id && r.certificateRegistry === config.active.certificateRegistry.toLowerCase());
       const activeRefs = discovery.v22.filter(c => c.institutionId === id).map(c => ({ ...c, storageStatus: encrypted.some(r => r.certificateId === c.certificateId && r.status === 'onchain_verified' && normaliseStorageCid(r.cid) && Number.isSafeInteger(r.size) && r.size > 0) ? 'verified' : savedRefs.some(r => r.certificateId === c.certificateId) ? 'unverified' : 'missing_reference' }));
       const coverage = refs => discovery.state !== 'indexed_verified' ? 'unknown' : !refs.length ? 'no_indexed_issuance' : refs.every(r => r.storageStatus === 'verified') ? 'complete_as_indexed' : refs.some(r => r.storageStatus === 'verified') ? 'partial' : 'unreconciled';
       const target = path.join(dir, 'inventory.json');
@@ -471,13 +480,16 @@ async function verifiedLegacyMapping(wallet) {
   const code = String(r.acronym).toUpperCase(), name = String(r.name).trim();
   if (!/^[A-Z0-9_-]{2,24}$/.test(code) || !name) return null;
   const file = path.resolve(process.env.CERTIVERF_INSTITUTIONS_FILE || path.join(process.env.CERTIVERF_DATA_DIR || process.cwd(), 'private', 'institutions.json'));
-  const rows = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
+  const rows = hostedStorage ? (await hostedStorage.documentList('mapping')).map(row => row.data) : fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
   if (!Array.isArray(rows)) throw Error('Invalid legacy mapping');
   const same = rows.filter(x => String(x.wallet).toLowerCase() === wallet.toLowerCase());
   if (same.length) return same.length === 1 && same[0].code === code ? getInstitution(wallet) : null;
   if (rows.some(x => x.code === code)) return null; // no acronym-only merge
-  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  storageJson(file, JSON.stringify([...rows, { code, name, wallet: ethers.getAddress(wallet) }], null, 2) + '\n');
+  if (hostedStorage) await hostedStorage.documentWrite('mapping', wallet.toLowerCase(), { code, name, wallet: ethers.getAddress(wallet) });
+  else {
+    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+    storageJson(file, JSON.stringify([...rows, { code, name, wallet: ethers.getAddress(wallet) }], null, 2) + '\n');
+  }
   return getInstitution(wallet);
 }
 const legacyCertificates = new ethers.Contract(config.legacy.certificateRegistry, ['function verifyCertificate(bytes32) view returns ((bytes32 metaHash,bytes32 docHash,string ipfsCid,string institutionName,string institutionAcronym,string programme,string degreeClass,string studentName,string studentId,string email,uint256 completionYear,uint256 issuedAt,address issuer,bool isValid,string revokeReason,uint256 revokedAt))'], provider);
@@ -530,13 +542,13 @@ async function verifyStoredBytes(cid, expected, min) {
   throw Error('Document retrieval or hash verification failed');
 }
 async function reconcileDocuments() {
-  const refs = privateRegister?.references() || [];
+  const refs = (await privateRegister?.references()) || [];
   const jobs = [...discovery.v1.map(c => ({ ...c, version: 1 })), ...refs.map(r => ({ ...r, version: '2.2', cid: r.encryptedCid }))];
   let attempted = 0;
   for (const j of jobs) {
     const key = j.version + ':' + j.certificateId;
     if ((recoveryAttempts.get(key) || 0) > Date.now()) continue;
-    const rows = storageReadRows();
+    const rows = await storageReadRows();
     if (j.version === 1 && !j.cid) { const known = rows.find(r => r.version !== '2.2' && r.metaHash === j.certificateId && r.docHash === j.docHash && String(r.wallet || '').toLowerCase() === j.issuer && r.status === 'onchain_verified'); if (known && normaliseStorageCid(known.cid)) continue; }
     if (attempted >= 4) break;
     if (rows.some(r => r.status === 'onchain_verified' && (r.certificateId || r.metaHash) === j.certificateId && normaliseStorageCid(r.cid) && (j.version === 1 ? r.version !== '2.2' && r.institutionCode === j.institutionCode && String(r.wallet || '').toLowerCase() === j.issuer && r.docHash === j.docHash && (!j.cid || r.cid === j.cid) : r.version === '2.2' && r.institutionRegistry === j.institutionRegistry && String(r.institutionId) === j.institutionId && r.certificateRegistry === j.certificateRegistry && r.cid === j.cid && r.ciphertextHash === j.ciphertextHash.toLowerCase()))) continue;
@@ -549,13 +561,13 @@ async function reconcileDocuments() {
       let size = null;
       for (const cid of candidates) { try { size = await verifyStoredBytes(cid, j.version === 1 ? j.docHash : j.ciphertextHash, j.version === 1 ? 5 : 17); j.cid = cid; break; } catch { } }
       if (size === null) throw Error('No candidate passed document hash verification');
-      const current = storageReadRows();
+      const current = await storageReadRows();
       const existing = current.find(r => r.cid === j.cid && matchesScope(r) && (!(r.certificateId || r.metaHash) || (r.certificateId || r.metaHash) === j.certificateId));
       const data = j.version === 1 ? { version: 1, institutionCode: j.institutionCode, wallet: j.issuer, cid: j.cid, docHash: j.docHash, metaHash: j.certificateId } : { version: '2.2', institutionRegistry: j.institutionRegistry, institutionId: j.institutionId, certificateRegistry: j.certificateRegistry, certificateId: j.certificateId, cid: j.cid, ciphertextHash: j.ciphertextHash.toLowerCase() };
       const update = { ...data, size, status: 'onchain_verified', reconciledAt: new Date().toISOString() };
-      if (existing) { const { inventoryFile } = require('./storage-inventory.cjs'); writeJsonLines(inventoryFile, current.map(r => JSON.stringify(r === existing ? { ...r, ...update } : r)).join('\n') + '\n'); } else appendInventory(update);
+      if (hostedStorage) { const row = existing ? { ...existing, ...update } : { version: 1, recordId: crypto.randomUUID(), ...update }; await hostedStorage.documentWrite('inventory', row.recordId, row); } else if (existing) { const { inventoryFile } = require('./storage-inventory.cjs'); writeJsonLines(inventoryFile, current.map(r => JSON.stringify(r === existing ? { ...r, ...update } : r)).join('\n') + '\n'); } else await appendInventory(update);
       recoveryAttempts.delete(key);
-    } catch (e) { recoveryAttempts.set(key, Date.now() + 300000); console.warn('Storage recovery pending:', key, e.message); }
+    } catch (e) { recoveryAttempts.set(key, Date.now() + 300000); console.warn('Storage recovery pending:', key, storageBackend === 'postgres' ? 'Hosted storage or retrieval unavailable' : e.message); }
   }
 }
 let storageSyncPending = null;
@@ -566,16 +578,16 @@ function syncInstitutionStorage() {
     if (!Number.isSafeInteger(next) || next < 1 || next > 10001) throw Error('Institution enumeration unavailable');
     const institutions = [];
     for (let i = 1; i < next; i += 4) institutions.push(...await Promise.all(Array.from({ length: Math.min(4, next - i) }, (_, j) => i + j).map(async id => { const r = await storageRegistry.getInstitution(id); return { id, acronym: r.acronym, name: r.name, wallet: r.currentWallet }; })));
-    for (const i of institutions) { try { await verifiedLegacyMapping(i.wallet); } catch (e) { console.warn('Legacy mapping sync:', e.message); } }
+    for (const i of institutions) { try { await verifiedLegacyMapping(i.wallet); } catch (e) { console.warn('Legacy mapping sync:', storageBackend === 'postgres' ? 'Hosted mapping unavailable' : e.message); } }
     try { await discoverCertificates(); } catch (e) { discovery = { ...discovery, state: 'stale_or_unknown' }; console.warn('Certificate discovery:', e.message); }
-    provisionStorage(institutions, storageReadRows());
+    provisionStorage(institutions, await storageReadRows(), (await privateRegister?.references()) || []);
     await reconcileDocuments();
-    provisionStorage(institutions, storageReadRows());
+    provisionStorage(institutions, await storageReadRows(), (await privateRegister?.references()) || []);
     return institutions.length;
   })().finally(() => { storageSyncPending = null; });
   return storageSyncPending;
 }
-function queueStorageSync() { syncInstitutionStorage().catch(e => console.warn('Storage sync:', e.message)); }
+function queueStorageSync() { syncInstitutionStorage().catch(e => console.warn('Storage sync:', storageBackend === 'postgres' ? 'Hosted synchronisation unavailable' : e.message)); }
 // A browser may request a sync after approval, but cannot supply institution identities.
 let lastStorageRequest = 0;
 app.post('/api/v22/storage/sync', async (req, res) => {
@@ -586,6 +598,19 @@ app.post('/api/v22/storage/sync', async (req, res) => {
 
 // Stage 7B.4.1C: restricted, single-use academic claim comparison.
 const academicGrants=new Map();
+async function issueAcademicGrant(hash, grant) {
+  if (hostedStorage) return hostedStorage.grantIssue(hash, grant);
+  for (const [key, value] of academicGrants) if (value.expires <= Date.now()) academicGrants.delete(key);
+  if (academicGrants.size >= 1000) throw Error('Academic grant capacity reached');
+  academicGrants.set(hash, grant);
+}
+async function consumeAcademicGrant(hash, id) {
+  if (hostedStorage) return hostedStorage.grantConsume(hash, id);
+  const grant = academicGrants.get(hash);
+  if (!grant || grant.expires <= Date.now() || grant.id !== id) return null;
+  academicGrants.delete(hash);
+  return grant;
+}
 app.use(['/api/v22/register/academic-grant','/api/v22/academic-compare'], (req,res,next)=>{res.set('Cache-Control','no-store');next();});
 const academicId=x=>typeof x==='string'&&/^0x[0-9a-fA-F]{64}$/.test(x);
 const academicFields=['studentName','studentId','programme','degreeClass','completionYear','institution'];
@@ -601,7 +626,7 @@ async function academicReference(id,scope){
   const v=await privateCertificates.verifyCertificate(id);
   if(String(v.record.institutionId)!==scope.institutionId||!v.currentlyValid||v.record.revoked)return null;
   if((await privateCertificates.registry()).toLowerCase()!==scope.institutionRegistry)return null;
-  const r=privateRegister.verificationRecord(scope,{certificateRegistry:config.active.certificateRegistry,certificateId:id});
+  const r=await privateRegister.verificationRecord(scope,{certificateRegistry:config.active.certificateRegistry,certificateId:id});
   if(!r||!academicId(r.salt)||!academicId(r.docHash))return null;
   const c=v.record;
   if(ethers.keccak256(ethers.solidityPacked(['string','string','bytes32'],[r.studentName,r.studentId,r.salt]))!==c.identityCommitment||
@@ -622,7 +647,7 @@ app.post('/api/v22/register/academic-grant',express.json({limit:'2kb'}),async(re
     for(const [k,g] of academicGrants)if(g.expires<=Date.now())academicGrants.delete(k);
     if(academicGrants.size>=1000)return res.sendStatus(429);
     const token=crypto.randomBytes(32).toString('hex');
-    academicGrants.set(crypto.createHash('sha256').update(token).digest('hex'),{id:id.toLowerCase(),scope,wallet:session.wallet,expires:Date.now()+15*60000});
+    await issueAcademicGrant(crypto.createHash('sha256').update(token).digest('hex'),{id:id.toLowerCase(),scope,wallet:session.wallet,expires:Date.now()+15*60000});
     res.json({token,expiresInSeconds:900});
   }catch{return res.status(503).json({error:'Verification authorisation unavailable.'});}
 });
@@ -631,10 +656,9 @@ app.post('/api/v22/academic-compare',express.json({limit:'12kb'}),async(req,res)
   const token=/^Bearer ([0-9a-f]{64})$/.exec(req.get('authorization')||'')?.[1];
   if(!token||!academicId(id)||!claims||Array.isArray(claims)||typeof claims!=='object'||Object.keys(claims).some(k=>!academicFields.includes(k)||typeof claims[k]!=='string'||claims[k].length>1024))return res.sendStatus(400);
   if(!academicFields.some(k=>claims[k]?.trim()))return res.status(400).json({error:'No academic claims supplied.'});
-  const key=crypto.createHash('sha256').update(token).digest('hex'),g=academicGrants.get(key);
-  if(!g||g.expires<=Date.now()||g.id!==id.toLowerCase())return res.sendStatus(403);
-  academicGrants.delete(key); // consume before any asynchronous work
   try{
+    const key=crypto.createHash('sha256').update(token).digest('hex'),g=await consumeAcademicGrant(key,id.toLowerCase());
+    if(!g)return res.sendStatus(403);
     const scope=await privateScope(g.wallet);
     if(!scope||scope.institutionId!==g.scope.institutionId||scope.institutionRegistry!==g.scope.institutionRegistry)return res.sendStatus(403);
     const r=await academicReference(id,scope);
@@ -669,35 +693,38 @@ app.post('/api/v22/requests/create',express.json({limit:'8kb'}),async(req,res)=>
  const inst=await privateRegistry.getInstitution(scope.institutionId);
  const id=crypto.randomBytes(16).toString('hex'),secret=crypto.randomBytes(32).toString('hex');
  const data={certificateId:certificateId.toLowerCase(),institution:inst.name,organisation,email,purpose,status:'pending',certificateStatus:v.record.revoked?'revoked':v.currentlyValid?'valid':'inactive',createdAt:Date.now(),messages:[]};
- privateRegister.requestWrite(scope,id,cvReqHash(secret),data,true);res.json({id,secret,institution:inst.name});
+ await privateRegister.requestWrite(scope,id,cvReqHash(secret),data,true);res.json({id,secret,institution:inst.name});
  }catch{return res.status(503).json({error:'Request unavailable.'});}
 });
 app.post('/api/v22/requests/access',express.json({limit:'8kb'}),async(req,res)=>{
  const {id,action,message}=req.body||{},secret=cvReqBearer(req);
  if(!secret||typeof id!=='string'||! /^[0-9a-f]{32}$/.test(id))return res.sendStatus(403);
- try{let r=privateRegister.requestGet(id);if(!r||r.hash!==cvReqHash(secret))return res.sendStatus(403);
- if(action==='message'){if(!cvReqText(message,2000)||r.data.messages.length>=100||['rejected','token_issued','resolved'].includes(r.data.status))return res.sendStatus(409);r.data.messages.push({from:'Employer',text:message,at:Date.now()});privateRegister.requestWrite(r.scope,id,r.hash,r.data);}
+ try{let r=await privateRegister.requestGet(id);if(!r||r.hash!==cvReqHash(secret))return res.sendStatus(403);
+ if(action==='message'){if(!cvReqText(message,2000)||r.data.messages.length>=100||['rejected','token_issued','resolved'].includes(r.data.status))return res.sendStatus(409);r.data.messages.push({from:'Employer',text:message,at:Date.now()});await privateRegister.requestWrite(r.scope,id,r.hash,r.data,false,r.revision);}
  else if(action==='collect'){
  if(r.data.status!=='approved')return res.sendStatus(409);
  const inst=await privateRegistry.getInstitution(r.scope.institutionId),wallet=inst.currentWallet,scope=await privateScope(wallet);
  if(!scope||!cvReqSame(scope,r.scope))return res.status(403).json({error:'Institution authorisation unavailable.'});
  if(!await academicReference(r.data.certificateId,scope))return res.status(409).json({error:await academicBlockReason(r.data.certificateId,scope)});
- r=privateRegister.requestGet(id);if(r.data.status!=='approved')return res.sendStatus(409);
+ r=await privateRegister.requestGet(id);if(r.data.status!=='approved')return res.sendStatus(409);
  for(const [k,g] of academicGrants)if(g.expires<=Date.now())academicGrants.delete(k);if(academicGrants.size>=1000)return res.sendStatus(429);
- const token=crypto.randomBytes(32).toString('hex');r.data.status='token_issued';privateRegister.requestWrite(r.scope,id,r.hash,r.data);academicGrants.set(cvReqHash(token),{id:r.data.certificateId,scope,wallet,expires:Date.now()+900000});return res.json({...cvReqView(r),token});
+ const token=crypto.randomBytes(32).toString('hex'),grant={id:r.data.certificateId,scope,wallet,expires:Date.now()+900000};
+ if(hostedStorage) r=await hostedStorage.requestCollect(r.scope,id,r.hash,r.revision,cvReqHash(token),grant);
+ else { r.data.status='token_issued';privateRegister.requestWrite(r.scope,id,r.hash,r.data);academicGrants.set(cvReqHash(token),grant); }
+ return res.json({...cvReqView(r),token});
  }else if(action!=='view')return res.sendStatus(400);
  res.json(cvReqView(r));}catch{return res.sendStatus(503);}
 });
 app.post('/api/v22/register/requests',express.json({limit:'8kb'}),async(req,res)=>{
  const token=cvReqBearer(req),session=privateSessions.get(token);if(!session||session.expires<=Date.now())return res.sendStatus(401);
  try{const scope=await privateScope(session.wallet);if(!scope||!cvReqSame(scope,session.scope)||session.expires<=Date.now()||privateSessions.get(token)!==session)return res.sendStatus(403);
- const {id,action,message}=req.body||{};if(action==='list')return res.json({requests:privateRegister.requestList(scope).map(cvReqView)});
- let r=typeof id==='string'&&privateRegister.requestGet(id);if(!r||!cvReqSame(scope,r.scope))return res.sendStatus(403);
- if(action==='approve'){if(!await academicReference(r.data.certificateId,scope))return res.status(409).json({error:await academicBlockReason(r.data.certificateId,scope)});r=privateRegister.requestGet(id);if(session.expires<=Date.now()||privateSessions.get(token)!==session)return res.sendStatus(401);}
+ const {id,action,message}=req.body||{};if(action==='list')return res.json({requests:(await privateRegister.requestList(scope)).map(cvReqView)});
+ let r=typeof id==='string'&&(await privateRegister.requestGet(id));if(!r||!cvReqSame(scope,r.scope))return res.sendStatus(403);
+ if(action==='approve'){if(!await academicReference(r.data.certificateId,scope))return res.status(409).json({error:await academicBlockReason(r.data.certificateId,scope)});r=await privateRegister.requestGet(id);if(session.expires<=Date.now()||privateSessions.get(token)!==session)return res.sendStatus(401);}
  if(['rejected','token_issued','resolved'].includes(r.data.status))return res.sendStatus(409);
  if(action==='message'||action==='payment'){if(!cvReqText(message,2000)||r.data.messages.length>=100)return res.sendStatus(400);r.data.messages.push({from:'Institution',text:message,at:Date.now()});if(action==='payment')r.data.status='awaiting_payment';}
  else if(action==='approve')r.data.status='approved';else if(action==='reject')r.data.status='rejected';else if(action==='resolve'){if(!cvReqText(message,2000)||r.data.messages.length>=100)return res.status(400).json({error:'Provide a resolution message.'});r.data.messages.push({from:'Institution',text:message,at:Date.now()});r.data.status='resolved';}else return res.sendStatus(400);
- privateRegister.requestWrite(scope,id,r.hash,r.data);res.json(cvReqView(r));}catch{return res.sendStatus(503);}
+ await privateRegister.requestWrite(scope,id,r.hash,r.data,false,r.revision);res.json(cvReqView(r));}catch{return res.sendStatus(503);}
 });
 app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown API route.' }));
 // Never expose NUC-controlled wallet mappings or the inventory via static serving.
@@ -723,6 +750,8 @@ for(const [name,file] of Object.entries(cvOcrAssets)) app.get('/ocr-assets/'+nam
 // Serve only packaged PDF.js font files, never arbitrary paths.
 app.get('/ocr-assets/standard_fonts/:font',(req,res)=>{const name=req.params.font;if(!/^[A-Za-z0-9_.-]+\.(?:pfb|ttf)$/.test(name))return res.sendStatus(404);res.sendFile(name,{root:path.join(__dirname,'node_modules','pdfjs-dist','standard_fonts'),dotfiles:'deny'});});
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-queueStorageSync();
-setInterval(queueStorageSync, 60000).unref();
-app.listen(PORT, process.env.HOST || '127.0.0.1', () => console.log(`Certiverf Phase 4.2 http://localhost:${PORT}`));
+storageReady.then(() => {
+  queueStorageSync();
+  setInterval(queueStorageSync, 60000).unref();
+  app.listen(PORT, process.env.HOST || '127.0.0.1', () => console.log(`Certiverf Phase 4.2 http://localhost:${PORT}`));
+}).catch(() => { console.error('Storage initialisation failed; server not started'); process.exitCode = 1; });
