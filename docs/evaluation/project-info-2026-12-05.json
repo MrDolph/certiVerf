@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-05",
+  "status": "prepared-not-deployed",
+  "checksPassed": 26,
+  "evidence": "evaluation-results/api-only-1796491214217/summary.json",
+  "scope": "Actual server routing block in isolated Express apps; no live database or blockchain access",
+  "changes": [
+    "Hosted root HTML information page",
+    "Application and OCR assets remain denied",
+    "Local combined mode preserved"
+  ],
+  "limitations": [
+    "External destinations not tested for availability",
+    "Live Render root still runs preceding release"
+  ],
+  "publication": "Commit authorised; push and deployment awaiting approval"
+}

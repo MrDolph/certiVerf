@@ -733,7 +733,7 @@ app.use('/private', (req, res) => res.sendStatus(403));
 app.use('/storage-inventory.cjs', (req, res) => res.sendStatus(403));
 app.use('/storage-admin.cjs', (req, res) => res.sendStatus(403));
 app.use('/.env', (req, res) => res.sendStatus(403));
-// Local development keeps the combined app; hosted API-only mode registers no static routes.
+// Local development keeps the combined app; hosted mode serves only an information page.
 const frontendSetting = process.env.CERTIVERF_SERVE_FRONTEND ?? 'true';
 if (!['true', 'false'].includes(frontendSetting)) throw Error('Invalid frontend serving setting');
 if (frontendSetting === 'true') {
@@ -756,6 +756,13 @@ if (frontendSetting === 'true') {
   app.get('/ocr-assets/standard_fonts/:font',(req,res)=>{const name=req.params.font;if(!/^[A-Za-z0-9_.-]+\.(?:pfb|ttf)$/.test(name))return res.sendStatus(404);res.sendFile(name,{root:path.join(__dirname,'node_modules','pdfjs-dist','standard_fonts'),dotfiles:'deny'});});
   app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 } else {
+  app.get('/', (req, res) => {
+    res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Referrer-Policy', 'no-referrer');
+    res.set('Cache-Control', 'no-store');
+    res.sendFile(path.join(__dirname, 'backend-info.html'));
+  });
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 }
 storageReady.then(() => {

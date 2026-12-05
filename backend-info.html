@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CertiVerf academic certificate verification research prototype: application links, architecture and privacy model.">
+  <title>CertiVerf — Project &amp; API</title>
+  <style>
+    :root{color-scheme:light;--ink:#122c24;--muted:#52665e;--green:#08623e;--line:#d9e5dd}
+    *{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+    header{background:#0c241c;color:white;padding:24px max(24px,calc((100vw - 1080px)/2))}header strong{font-size:24px}header span{display:block;color:#bdd5c7;font-size:14px}
+    main{max-width:1128px;margin:auto;padding:48px 24px}h1{font-size:clamp(32px,5vw,52px);line-height:1.15;max-width:820px;letter-spacing:-1.5px;margin:16px 0 24px}h2{font-size:25px;line-height:1.3}h3{font-size:18px;margin-top:0}p{max-width:850px}a{color:var(--green);text-underline-offset:3px}a:focus-visible{outline:3px solid #c48a00;outline-offset:5px}.eyebrow{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--green)}.lead{font-size:19px;color:var(--muted)}.button{display:inline-block;background:var(--green);color:white;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:700;margin:8px 0 20px}.note{padding:18px 22px;border-left:4px solid var(--green);background:#e9f2eb;border-radius:4px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0 36px}.card{padding:24px;background:white;border:1px solid var(--line);border-radius:12px}.card p{color:var(--muted);margin-bottom:0}.card a{font-weight:650}.flow{padding:20px;border:1px solid var(--line);border-radius:10px;background:white;font-weight:650;overflow-wrap:anywhere}section{margin-top:42px}li{margin:10px 0}footer{border-top:1px solid var(--line);padding-top:24px;margin-top:40px;color:var(--muted);font-size:14px}@media(max-width:620px){.grid{grid-template-columns:1fr}main{padding-top:32px}}
+  </style>
+</head>
+<body>
+  <header><strong>CertiVerf</strong><span>Blockchain-based academic certificate verification</span></header>
+  <main>
+    <div class="eyebrow">V2.2 · Polygon Amoy testnet · Research prototype</div>
+    <h1>Verify academic credentials with clear, separate evidence.</h1>
+    <p class="lead">CertiVerf is an MSc Information Technology research framework at the National Open University of Nigeria (NOUN). It combines institutional governance, blockchain certificate records, document fingerprint checks and authorised academic verification.</p>
+    <a class="button" href="https://mrdolph.github.io/certiVerf/v22/">Open the CertiVerf application →</a>
+    <p class="note">You are viewing the project information page on the Render API service. Use the GitHub Pages application for certificate verification and the Institution and NUC portals.</p>
+
+    <section aria-labelledby="links"><h2 id="links">Project links</h2>
+      <div class="grid">
+        <article class="card"><h3>Frontend · GitHub Pages</h3><a href="https://mrdolph.github.io/certiVerf/v22/">Open V2.2</a><p>The public verification interface and role-based portals. Public certificate status and PDF fingerprint checks require no wallet.</p></article>
+        <article class="card"><h3>Database · Neon PostgreSQL</h3><a href="https://console.neon.tech/" rel="noopener noreferrer">Neon administration console</a><p>Persistent hosted storage for encrypted institutional records, references and correspondence. This link requires an authorised Neon account; it is not a public records browser.</p></article>
+        <article class="card"><h3>Indexing · The Graph</h3><a href="https://api.studio.thegraph.com/query/1756477/certiverf/version/latest" rel="noopener noreferrer">Configured subgraph GraphQL endpoint</a><p>A developer endpoint for indexed blockchain data. Query coverage depends on the subgraph deployment; its availability does not establish complete V2.2 indexing.</p></article>
+        <article class="card"><h3>Source &amp; legacy support</h3><a href="https://github.com/MrDolph/certiVerf/tree/feature/certiverf-v2" rel="noopener noreferrer">Development source and documentation</a><p>Existing V1 certificates remain supported. The <a href="https://mrdolph.github.io/certiVerf/">legacy V1 interface</a> is also available.</p></article>
+      </div>
+    </section>
+
+    <section aria-labelledby="verification"><h2 id="verification">What verification establishes</h2>
+      <ol>
+        <li><strong>Blockchain validity:</strong> look up a certificate identifier and its current registry status, including revocation where applicable.</li>
+        <li><strong>Document integrity:</strong> select the original digital PDF to compare its locally calculated SHA-256 fingerprint with the registered document hash. The PDF is not uploaded for this check. A mismatch means different bytes; it is not, by itself, proof of forgery.</li>
+        <li><strong>Academic consistency:</strong> with institution authorisation, compare supplied academic claims against authenticated institutional records. Optional PDF/image extraction runs locally; only the academic claims are submitted for comparison.</li>
+      </ol>
+      <p>These results are reported separately. A valid blockchain record alone does not verify a presented document, and none of these checks establishes the holder’s identity.</p>
+    </section>
+
+    <section aria-labelledby="institutions"><h2 id="institutions">Institutional governance and correspondence</h2>
+      <p>NUC and institution portals use existing authorised wallets for their respective governance and certificate-management actions. Institutions can issue and manage certificates, access scoped private registers and respond to verification requests. Recognition across versions preserves legacy support while contract-specific permissions remain distinct.</p>
+      <p>Employers can request further confirmation and track correspondence using a private tracking credential. An institution can approve academic comparison and provide a single-use token with a 15-minute lifetime. Public verification remains available without this optional process; students do not need compulsory wallets.</p>
+    </section>
+
+    <section aria-labelledby="architecture"><h2 id="architecture">How the services fit together</h2>
+      <p class="flow">GitHub Pages interface → Render API → Neon persistent storage<br>Polygon Amoy · Pinata/IPFS storage integration · The Graph indexing</p>
+      <p>GitHub Pages serves the interface and PDF/OCR assets. Render handles API requests, authentication and access controls. Neon retains hosted records across API restarts. The free Render service can sleep when idle, so an initial API request may take longer while it starts.</p>
+      <p>V2.2 stores hashes and commitments on chain rather than publishing student names, matriculation numbers or academic metadata. Authorised institutional records are encrypted and scoped off chain. Historical V1 records retain their original data model; V2.2 does not remove information previously published on chain.</p>
+      <a href="/api/health">View API health response</a>
+    </section>
+
+    <section aria-labelledby="research"><h2 id="research">Research scope</h2>
+      <p>This is a technical research prototype on Polygon Amoy, not a production credential authority. The repository documents implementation, tests and evaluation evidence, distinguishing measured outcomes from expected behaviour and user-reported browser checks. Technical evaluation does not establish stakeholder acceptance or institutional accreditation.</p>
+    </section>
+    <footer>CertiVerf V2.2 · NOUN MSc Information Technology research · Application access: <a href="https://mrdolph.github.io/certiVerf/v22/">GitHub Pages</a></footer>
+  </main>
+</body>
+</html>
