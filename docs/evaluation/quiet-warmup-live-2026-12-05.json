@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-05",
+  "sourceCommit": "977eb8f",
+  "pagesCommit": "9fa8330",
+  "checks": [
+    {
+      "name": "index.html",
+      "http": 200,
+      "sha256": "d5b11a6aa03e50c20fddf005b85f0d9139ffcae367d848a095ddf6cb0446d98f",
+      "match": true
+    },
+    {
+      "name": "scripts.js",
+      "http": 200,
+      "sha256": "3c6cb73d0aff12afd2e55c67dd41f844ed2c957aaf90e81bd4b4bfc1a6918e6e",
+      "match": true
+    },
+    {
+      "name": "styles.css",
+      "http": 200,
+      "sha256": "5dfc549d13f121990e4dd4d1fccb8063455c533585ffda5e85324b4aa9495f4a",
+      "match": true
+    },
+    {
+      "name": "v22/frontend-transport.js",
+      "http": 200,
+      "sha256": "d7a17f273e2114ee5b757e3a3e347f0038481a5ed6b97e7adfc23534d6d35bd5",
+      "match": true
+    }
+  ],
+  "passed": 4,
+  "scope": "Public asset hashes: quiet warm-up script and unchanged legacy V1 root",
+  "limitations": [
+    "No independent browser refresh observation",
+    "Cold-start latency persists; terminal failure notice retained"
+  ]
+}
