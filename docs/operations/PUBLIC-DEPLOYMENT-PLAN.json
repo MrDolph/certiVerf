@@ -7,7 +7,7 @@
     "workspace": "Confirmed user workspace",
     "serviceName": "certiverf-v22",
     "existingCertiverfServiceFound": true,
-    "serviceType": "Node web service, same-origin frontend plus Express API",
+    "serviceType": "Node web service: informational root page plus Express API; application frontend on GitHub Pages",
     "repository": "https://github.com/MrDolph/certiVerf",
     "branch": "feature/certiverf-v2",
     "mainBranchChanged": false,
@@ -25,7 +25,7 @@
     "blueprintAutoSync": false,
     "planningOutcome": "planned",
     "planningError": null,
-    "sourceCommit": "68b68d2ea6e302e78e6022a12e82cb419f1fca70",
+    "sourceCommit": "cf3ea1537a488da5a790f5b39e3523f60adc0621",
     "targetProject": {
       "id": "prj-d1249pk9c44c73fu6rqg",
       "name": "mrdofCodexBE",
@@ -36,7 +36,7 @@
       "source": "User selected project; confirmed by native list_projects"
     },
     "projectPlacement": "User opted to leave current service placement unchanged",
-    "configurationSource": "68b68d2 deployed; Neon, exact Pages-origin CORS and API-only serving active",
+    "configurationSource": "cf3ea15 deployed; existing Neon/CORS/API-only environment unchanged; root informational HTML available",
     "plannedSyncId": "exe-dc9ea3bm8hqs7394gul0",
     "planDashboardUrl": "https://dashboard.render.com/blueprint/exs-dc9e57mq1p3s73dafmv0/sync/exe-dc9ea3bm8hqs7394gul0",
     "plannedServiceName": "certiverf-v22-6pm0",
@@ -53,7 +53,7 @@
     "latestDeployId": "dep-dc9eea8n74is73duc2p0",
     "latestDeployStatus": "update_failed",
     "latestFailure": "Build succeeds; startup guard reports missing PINATA_JWT or AMOY_RPC_URL (configured legacy registry address valid locally). No secret values inspected.",
-    "activeDeployment": "dep-dc9v2fu8bjmc738drhig"
+    "activeDeployment": "dep-dca4jndg1s2s73ahttlg"
   },
   "secretsRequired": [
     "AMOY_RPC_URL (same existing provider)",

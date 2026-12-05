@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-05",
+  "status": "live",
+  "runtimeCommit": "cf3ea1537a488da5a790f5b39e3523f60adc0621",
+  "deployId": "dep-dca4jndg1s2s73ahttlg",
+  "url": "https://certiverf-v22.onrender.com/",
+  "passed": 27,
+  "failed": 0,
+  "evidence": "evaluation-results/api-only-live-1796491828138/summary.json",
+  "scope": "Live HTTP routing, headers, API access controls, read-only Amoy RPC and Pages assets",
+  "limitations": [
+    "No private database row audit",
+    "No new browser wallet/OCR run",
+    "External Neon/subgraph destinations not availability-tested"
+  ],
+  "environmentChanged": false,
+  "dataMigration": false,
+  "blockchainTransactions": false
+}
