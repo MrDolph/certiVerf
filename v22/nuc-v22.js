@@ -53,18 +53,19 @@ function cvUnifiedRender(a) {
   show('issueCard',issue.length>0); show('revokeCard',revoke.length>0);
   show('histCard',!a.admin && a.known && (a.legacy || a.current));
   const label = a.admin ? 'NUC Admin' : !a.known ? 'Status unavailable' : a.id ? (a.current ? CV22_GOV_STATUS[a.status] || 'Unknown' : 'Historical wallet') : a.legacy ? 'Registered — Legacy' : a.pending || a.legacyPending ? 'Pending approval' : 'Not registered';
-  const identity = a.inst || a.legacyData || a.pending;
+  // Authority identity takes precedence over historical institution associations.
+  const identity = a.admin ? null : a.inst || a.legacyData || a.pending;
   const name = identity && (identity.name ?? identity[0]);
   const acr = identity && (identity.acronym ?? identity[1]);
   el('walletRole').textContent = a.admin ? label : (a.active || (a.legacy && !a.restricted && a.known)) ? (acr || label) : label;
   el('instTitle').textContent = a.admin ? 'Institution Portal' : name || (label==='Not registered'?'Register Your Institution':label);
   el('instSub').textContent = a.admin ? 'Connect an institution wallet to issue certificates.' : 'Unified institution registration and certificate management';
-  el('instStatBadge').className = 'badge '+(a.active || (a.legacy && !a.restricted && a.known) ? 'b-green' : 'b-gray');
+  el('instStatBadge').className = 'badge '+(!a.admin && (a.active || (a.legacy && !a.restricted && a.known)) ? 'b-green' : 'b-gray');
   el('instStatBadge').textContent = label;
-  el('instStatDesc').textContent = a.active ? 'Approved by NUC — no additional registration required' : label;
-  el('instStatBody').textContent = name ? name+' ('+acr+')' : label;
+  el('instStatDesc').textContent = a.admin ? 'NUC authority wallet' : a.active ? 'Approved by NUC — no additional registration required' : label;
+  el('instStatBody').textContent = a.admin ? 'This is the NUC authority wallet. Use the NUC portal for governance, or switch to your institution wallet to manage certificates.' : name ? name+' ('+acr+')' : label;
   el('cv22InstitutionStatus').textContent = !a.known ? 'Registry status could not be confirmed. Refresh before continuing.' : a.admin ? 'Authority wallets cannot register as institutions.' : (a.id ? 'V2.2 institution #'+a.id+' — '+label+'. ' : a.pending ? 'V2.2 request awaiting NUC approval. ' : a.legacy ? 'Legacy institution recognised. Apply below to upgrade to V2.2. ' : 'Submit one V2.2 registration request below. ') + 'Legacy V1: '+(a.legacy?'registered':a.legacyPending?'pending':'not registered')+'.';
-  if(a.legacyData && !a.id && !a.pending) for(const [i,id] of ['cv22ReqName','cv22ReqAcronym','cv22ReqWebsite'].entries()) if(!el(id).value) el(id).value=a.legacyData[i];
+  if(!a.admin && a.legacyData && !a.id && !a.pending) for(const [i,id] of ['cv22ReqName','cv22ReqAcronym','cv22ReqWebsite'].entries()) if(!el(id).value) el(id).value=a.legacyData[i];
 }
 async function cv22InstitutionRefresh(route=false) {
   if (!userAddress || !provider) return;
