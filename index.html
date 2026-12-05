@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CertiVerf — Blockchain Certificate Verification System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="tab-loading">
+
+  <!-- LANDING SCREEN -->
+  <div id="landingScreen" style="display:none">
+    <div class="landing-inner">
+      <div class="landing-logo">
+        <div class="lshield">🛡️</div>
+        <h1>CertiVerf</h1>
+        <p class="lsub">Blockchain Certificate Verification System</p>
+        <span class="lbadge">NOUN MSc CIT899 · Polygon Amoy Testnet</span>
+      </div>
+      <div class="landing-prompt">How would you like to proceed?</div>
+      <div class="landing-cards">
+        <div class="lcard" onclick="enterPortal('verify')">
+          <span class="lcard-icon">🔍</span>
+          <h3>Verify Certificate</h3>
+          <p>Employers, admissions officers and the public</p>
+          <span class="lcard-tag free">No wallet required</span>
+        </div>
+        <div class="lcard" onclick="enterPortal('institution')">
+          <span class="lcard-icon">🎓</span>
+          <h3>Institution Portal</h3>
+          <p>NUC-accredited universities and colleges</p>
+          <span class="lcard-tag wallet">MetaMask required</span>
+        </div>
+        <div class="lcard" onclick="enterPortal('admin')">
+          <span class="lcard-icon">🏛️</span>
+          <h3>NUC Admin</h3>
+          <p>National Universities Commission regulatory authority</p>
+          <span class="lcard-tag admin">Admin wallet required</span>
+        </div>
+      </div>
+      <div class="landing-continue" id="landingContinue">
+        <button onclick="continuePrevious()">↩ Continue where you left off</button>
+      </div>
+      <div class="landing-footer">
+        CertiVerf is a thesis prototype deployed on Polygon Amoy Testnet.<br/>
+        All certificate data is stored permanently on the blockchain.
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-shield">🛡️</div>
+      <div class="brand-text">
+        <h1>CertiVerf</h1>
+        <p>Blockchain Certificate Verification · NOUN MSc CIT899 Prototype</p>
+      </div>
+    </div>
+    <!-- Desktop header controls -->
+    <div class="header-right" id="headerRight">
+      <button class="change-role-btn" id="changeRoleBtn" onclick="showLanding()">⬅ Change Role</button>
+      <span class="net-badge" id="netBadge"></span>
+      <div class="wallet-pill" id="walletPill">
+        <span class="wpill-dot"></span>
+        <span class="wpill-addr" id="walletAddr"></span>
+        <span class="wpill-role" id="walletRole"></span>
+      </div>
+      <button class="btn-connect" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+      <button class="btn-connect" id="disconnectBtn" onclick="disconnectWallet()"
+        style="display:none;background:#B91C1C">Disconnect</button>
+    </div>
+
+    <!-- Mobile hamburger button -->
+    <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()">☰</button>
+  </header>
+
+  <!-- Mobile sidebar overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Mobile sidebar drawer -->
+  <div class="sidebar-drawer" id="sidebarDrawer">
+    <div class="sidebar-top">
+      <div class="sidebar-brand">
+        <span class="sidebar-shield">🛡️</span>
+        <span style="font-family:'Playfair Display',serif;font-weight:800;color:var(--white);font-size:1rem">CertiVerf</span>
+      </div>
+      <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+    </div>
+    <div class="sidebar-body">
+      <div class="sidebar-net" id="sidebarNet"></div>
+      <div class="sidebar-wallet" id="sidebarWallet" style="display:none">
+        <div class="sidebar-wallet-row">
+          <span class="wpill-dot" style="width:8px;height:8px;border-radius:50%;background:var(--g400);display:inline-block"></span>
+          <span style="font-size:.8rem;color:var(--white)" id="sidebarAddr"></span>
+        </div>
+        <div class="sidebar-role" id="sidebarRoleLabel"></div>
+      </div>
+      <div class="sidebar-actions">
+        <button class="sidebar-btn" id="sidebarChangeRole" onclick="showLanding();closeSidebar()" style="display:none">⬅ Change Role</button>
+        <button class="sidebar-btn sidebar-connect" id="sidebarConnect" onclick="connectWallet();closeSidebar()">Connect Wallet</button>
+        <button class="sidebar-btn sidebar-disconnect" id="sidebarDisconnect" onclick="disconnectWallet();closeSidebar()" style="display:none">Disconnect</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <main>
+    <!-- VERIFY TAB -->
+    <div class="tab-pane active" id="pane-verify">
+      <div class="s-eye">Public Verification — No Wallet Required</div>
+      <div class="s-title">Verify a Certificate</div>
+      <div class="s-sub">Enter the certificate's unique blockchain hash to instantly verify its authenticity. Data is
+        read directly from the Polygon Amoy blockchain — tamper-evident and permanent.</div>
+
+      <div class="steps-bar">
+        <div class="step"><span class="step-num">1</span><span class="step-text">Get the hash from the graduate or scan
+            the QR code</span></div>
+        <span class="step-arrow">→</span>
+        <div class="step"><span class="step-num">2</span><span class="step-text">Paste it below and click Verify</span>
+        </div>
+        <span class="step-arrow">→</span>
+        <div class="step"><span class="step-num">3</span><span class="step-text">Blockchain returns tamper-evident
+            result instantly</span></div>
+      </div>
+
+      <div class="card card-accent" id="verifyInput">
+        <div class="card-body">
+          <div class="field">
+            <label>Certificate Hash (metaHash) <span class="req">*</span></label>
+            <input type="text" id="verifyHash" style="font-family:'JetBrains Mono',monospace;font-size:.8rem"
+              placeholder="0x0ffdf8e50a445961d32e8d85dddcb73106185a8d70345d35dda551b06f030dba" />
+            <div class="hint">66-character hash starting with 0x — found on the physical certificate or QR code</div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-green" id="verifyBtn" onclick="runVerify()">🔍 Verify Certificate</button>
+            <button class="btn btn-ghost" onclick="clearResult()">Clear</button>
+          </div>
+          <div class="tx-st" id="verifySt"></div>
+        </div>
+      </div>
+
+      <div class="card" id="certCard" style="display:none">
+        <div class="cert-hero" id="certHero"></div>
+        <div class="card-body">
+          <div class="cert-grid" id="certFields"></div>
+          <div class="qr-sec" id="qrSec" style="display:none">
+            <img id="qrImg" alt="QR Code" width="200" height="200" />
+            <div class="qr-lbl">Scan to verify this certificate on any device</div>
+          </div>
+        </div>
+        <div class="result-acts" id="resultActs"></div>
+      </div>
+    </div>
+
+    <!-- INSTITUTION TAB -->
+    <div class="tab-pane" id="pane-institution">
+      <div class="gate" id="instGate">
+        <span class="gate-icon">🎓</span>
+        <h3>Institution Portal</h3>
+        <p>Connect your institution's MetaMask wallet to register with NUC, issue certificates to graduates, and manage
+          your credential records.</p>
+        <button class="btn btn-green" onclick="connectWallet()">Connect Wallet</button>
+      </div>
+
+      <div id="instContent" style="display:none">
+        <div class="s-eye">Institution Portal</div>
+        <div class="s-title" id="instTitle">Welcome</div>
+        <div class="s-sub" id="instSub"></div>
+        <div class="steps-bar" id="instSteps"></div>
+
+        <div class="card card-accent" id="instStatCard">
+          <div class="card-hdr">
+            <div>
+              <h2>Registration Status</h2>
+              <p id="instStatDesc"></p>
+            </div>
+            <span class="badge" id="instStatBadge"></span>
+          </div>
+          <div class="card-body" id="instStatBody"></div>
+        </div>
+
+        <div class="card" id="regCard" style="display:none">
+          <div class="card-hdr">
+            <div>
+              <h2>Register with NUC</h2>
+              <p>Submit your institution's details for regulatory approval</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="fg">
+              <div class="field full"><label>Full Official Institution Name <span class="req">*</span></label><input
+                  type="text" id="regName" placeholder="e.g. University of Lagos" /></div>
+              <div class="field"><label>Acronym <span class="req">*</span></label><input type="text" id="regAcronym"
+                  placeholder="e.g. UNILAG" /></div>
+              <div class="field"><label>Official Website</label><input type="text" id="regWebsite"
+                  placeholder="e.g. https://unilag.edu.ng" /></div>
+            </div>
+            <div style="margin-top:18px"><button class="btn btn-primary" id="regBtn" onclick="doRegister()">Submit
+                Registration to NUC</button></div>
+            <div class="tx-st" id="regSt"></div>
+          </div>
+        </div>
+
+        <div class="card" id="issueCard" style="display:none">
+          <div class="card-hdr">
+            <div>
+              <h2>Issue a Certificate</h2>
+              <p>All data is permanently stored on the blockchain — review before submitting</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="fg">
+              <div class="field"><label>Student Full Name <span class="req">*</span></label><input type="text"
+                  id="stuName" placeholder="e.g. Fatai Olalekan" /></div>
+              <div class="field"><label>Student Matric / ID <span class="req">*</span></label><input type="text"
+                  id="stuId" placeholder="e.g. CSC/2020/001" /></div>
+              <div class="field full"><label>Degree Programme <span class="req">*</span></label><input type="text"
+                  id="stuProg" placeholder="e.g. Bachelor of Science in Computer Science" /></div>
+              <div class="field"><label>Degree Classification <span class="req">*</span></label>
+                <select id="stuClass">
+                  <option value="">Select...</option>
+                  <option>First Class</option>
+                  <option>Second Class Upper</option>
+                  <option>Second Class Lower</option>
+                  <option>Third Class</option>
+                  <option>Pass</option>
+                  <option>Distinction</option>
+                  <option>Merit</option>
+                </select>
+              </div>
+              <div class="field"><label>Completion Year <span class="req">*</span></label><input type="number"
+                  id="stuYear" placeholder="2024" min="1960" max="2100" /></div>
+              <div class="field full"><label>Graduate Email Address</label><input type="email" id="stuEmail"
+                  placeholder="e.g. graduate@unilag.edu.ng" /></div>
+              <div class="field"><label>Certificate PDF</label><input type="file" id="certPdf" accept=".pdf"
+                  onchange="onPdf(this)" />
+                <div class="hint">Upload to auto-compute SHA-256 document fingerprint (docHash)</div>
+              </div>
+              <div class="field"><label>IPFS CID (from Pinata)</label><input type="text" id="stuIpfs"
+                  placeholder="QmXoypizjW3Wkn..." />
+                <div class="hint">Upload the PDF to Pinata first, paste the CID here</div>
+              </div>
+            </div>
+            <div id="docHashDiv" style="display:none">
+              <div class="hash-blk">
+                <div class="hash-lbl">Document Fingerprint computed — SHA-256 (docHash)</div>
+                <div class="hash-val" id="docHashVal"></div><button class="copy-btn"
+                  onclick="copyTxt(document.getElementById('docHashVal').textContent)">Copy hash</button>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <button class="btn btn-green" id="issueBtn" onclick="doIssue()">🔗 Issue Certificate on Blockchain</button>
+            <div class="tx-st" id="issueSt"></div>
+            <div id="issueResult" style="display:none">
+              <div class="hash-blk">
+                <div class="hash-lbl">Certificate Issued — Unique Hash (metaHash)</div>
+                <div class="hash-val" id="issuedHash"></div><button class="copy-btn"
+                  onclick="copyTxt(document.getElementById('issuedHash').textContent)">Copy hash</button>
+              </div>
+              <div class="qr-sec" id="issueQR" style="display:none"><img id="issueQRImg" alt="Certificate QR Code"
+                  width="200" height="200" />
+                <div class="qr-lbl">Share this QR code with the graduate — links directly to certificate verification
+                </div>
+              </div>
+              <p style="font-size:.78rem;color:var(--n500);margin-top:12px">Save this hash. It is the graduate's
+                certificate identifier for all future verification.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="revokeCard" style="display:none">
+          <div class="card-hdr">
+            <div>
+              <h2>Revoke a Certificate</h2>
+              <p>Permanent — the reason will be stored on-chain as an auditable record</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="fg">
+              <div class="field full"><label>Certificate Hash (metaHash) <span class="req">*</span></label><input
+                  type="text" id="revokeHash" style="font-family:'JetBrains Mono',monospace;font-size:.8rem"
+                  placeholder="0x..." /></div>
+              <div class="field full"><label>Reason for Revocation <span class="req">*</span></label><textarea
+                  id="revokeReason" placeholder="e.g. Certificate issued in error — student record mismatch"></textarea>
+              </div>
+            </div>
+            <button class="btn btn-danger" id="revokeBtn" onclick="doRevoke()">Revoke Certificate</button>
+            <div class="tx-st" id="revokeSt"></div>
+          </div>
+        </div>
+
+        <div class="card" id="histCard" style="display:none">
+          <div class="card-hdr">
+            <div>
+              <h2>Issued Certificate History</h2>
+              <p>All certificates issued by your institution — queried live from blockchain events</p>
+            </div><button class="btn btn-ghost btn-sm" onclick="loadHistory()">↻ Refresh</button>
+          </div>
+          <div class="card-body" style="padding:0;overflow-x:auto">
+            <div id="histContent" style="padding:20px">
+              <div class="empty"><span class="ei">📋</span>
+                <p>Click Refresh to load your certificate history</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB -->
+    <div class="tab-pane" id="pane-admin">
+      <div class="gate" id="adminGate">
+        <span class="gate-icon">🏛️</span>
+        <h3>NUC Regulatory Admin</h3>
+        <p>Connect the wallet that deployed the InstitutionRegistry contract. This portal allows the regulatory
+          authority to approve or reject institution applications.</p>
+        <button class="btn btn-green" onclick="connectWallet()">Connect Admin Wallet</button>
+      </div>
+      <div class="gate" id="adminDenied" style="display:none">
+        <span class="gate-icon">⛔</span>
+        <h3>Access Denied</h3>
+        <p>The connected wallet is not the contract owner. Switch to the NUC Admin wallet in MetaMask and reconnect.</p>
+        <button class="btn btn-ghost" onclick="connectWallet()">Switch Wallet</button>
+      </div>
+      <div id="adminContent" style="display:none">
+        <div class="s-eye">NUC Regulatory Authority</div>
+        <div class="s-title">Institution Registration Queue</div>
+        <div class="s-sub">Review and approve or reject institution registration requests. Only approved institutions
+          can issue blockchain certificates.</div>
+        <div class="steps-bar">
+          <div class="step"><span class="step-num">1</span><span class="step-text">Institution submits request via
+              Institution Portal</span></div>
+          <span class="step-arrow">→</span>
+          <div class="step"><span class="step-num">2</span><span class="step-text">Review institution details
+              below</span></div>
+          <span class="step-arrow">→</span>
+          <div class="step"><span class="step-num">3</span><span class="step-text">Approve or Reject — decision recorded
+              on blockchain</span></div>
+        </div>
+        <div class="card card-accent">
+          <div class="card-hdr">
+            <div>
+              <h2>Pending Applications</h2>
+              <p>Institutions awaiting approval</p>
+            </div><button class="btn btn-ghost btn-sm" onclick="loadPending()">↻ Refresh</button>
+          </div>
+          <div class="card-body">
+            <div id="pendingList">
+              <div class="empty"><span class="ei">📋</span>
+                <p>Click Refresh to load pending applications from blockchain</p>
+              </div>
+            </div>
+            <div class="tx-st" id="adminSt"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">
+            <div>
+              <h2>Look Up an Institution</h2>
+              <p>Enter any wallet address to check its registration status</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="field"><label>Wallet Address</label><input type="text" id="lookupAddr"
+                style="font-family:'JetBrains Mono',monospace;font-size:.82rem" placeholder="0x..." /></div>
+            <button class="btn btn-primary" style="margin-top:12px" onclick="doLookup()">Look Up</button>
+            <div id="lookupResult" style="margin-top:16px"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Registered Institutions -->
+      <div class="card" id="regInstCard" style="display:none">
+        <div class="card-hdr">
+          <div>
+            <h2>Registered Institutions</h2>
+            <p>All NUC-approved institutions</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="loadRegistered()">↻ Refresh</button>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <div id="registeredList" style="padding:20px">
+            <div class="empty"><span class="ei">🏛️</span>
+              <p>Click Refresh to load</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Certificate Statistics — inside pane-admin -->
+      <div class="card" id="statsCard" style="display:none">
+        <div class="card-hdr">
+          <div>
+            <h2>Certificate Statistics</h2>
+            <p>Total certificates issued across all registered institutions</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="loadStats()">↻ Refresh</button>
+        </div>
+        <div class="card-body" style="padding:16px">
+          <div id="statsContent">
+            <div class="empty"><span class="ei">📊</span><p>Loading statistics...</p></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+  <script class="src" src="scripts.js"></script>
+</body>
+
+</html>

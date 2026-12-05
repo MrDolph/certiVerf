@@ -1,0 +1,187 @@
+{
+  "legacyCommit": "0d8eb8d5e32563f243476d0e429c1895d28a27dc",
+  "apiOrigin": "https://certiverf-v22.onrender.com",
+  "v22Subpath": "v22/",
+  "files": [
+    {
+      "name": "index.html",
+      "bytes": 20089,
+      "sha256": "d5b11a6aa03e50c20fddf005b85f0d9139ffcae367d848a095ddf6cb0446d98f"
+    },
+    {
+      "name": "scripts.js",
+      "bytes": 57717,
+      "sha256": "3c6cb73d0aff12afd2e55c67dd41f844ed2c957aaf90e81bd4b4bfc1a6918e6e"
+    },
+    {
+      "name": "styles.css",
+      "bytes": 24862,
+      "sha256": "5dfc549d13f121990e4dd4d1fccb8063455c533585ffda5e85324b4aa9495f4a"
+    },
+    {
+      "name": "v22/index.html",
+      "bytes": 31145,
+      "sha256": "88b6875d2cd655faace420bc66f7cc045e3098d02e5deac7ac65d63c24d82e5d"
+    },
+    {
+      "name": "v22/styles.css",
+      "bytes": 34195,
+      "sha256": "4a9b995691e6a512a808b67c97383ce26a6d3c2b87d392024bb95d27dc29ec35"
+    },
+    {
+      "name": "v22/scripts.js",
+      "bytes": 138384,
+      "sha256": "17a17376ffc7d3f5c97418bb92f33895c384cf3a0fa3710506aa32dd1872f64d"
+    },
+    {
+      "name": "v22/nuc-v22.js",
+      "bytes": 34117,
+      "sha256": "297f1126fe3a0862249842ea80255b7a9cdbbce9861246d36c32af76af79f60f"
+    },
+    {
+      "name": "v22/certiverf-v2_2-config.js",
+      "bytes": 776,
+      "sha256": "4c5bcba745fb496f0fce6ddc3442084a9018624bdbe6dfdb7344c2b4db89da8a"
+    },
+    {
+      "name": "v22/deployment-config.js",
+      "bytes": 97,
+      "sha256": "2b7a849e08ddd13355536d31ee77fe66d59572825b928b765a6eaa402ed49335"
+    },
+    {
+      "name": "v22/frontend-transport.js",
+      "bytes": 4257,
+      "sha256": "fa1ff2d67954fbdc54fafe3d7087281d850c4860bbafdbbd21fec27b03ae1385"
+    },
+    {
+      "name": "v22/decrypt-v22.html",
+      "bytes": 4714,
+      "sha256": "2e63dcfa0bea519a9b8abd27296e75e51c3118c1151b7c4a872e7eec4707caee"
+    },
+    {
+      "name": "v22/certiverf-v2_2-style.css",
+      "bytes": 3583,
+      "sha256": "844f0ed500b5266fa15564db9f3309a8a6791a31836487e44c5cf90aaedccbe1"
+    },
+    {
+      "name": "v22/phase3/verify-presented-pdf.html",
+      "bytes": 3940,
+      "sha256": "59c7d71f4257adc727ad1629f5510e7e946c89744b3e6790be4dc78e3f13b38a"
+    },
+    {
+      "name": "v22/phase3/pdf-integrity.js",
+      "bytes": 2046,
+      "sha256": "fa14b7c310d472c32c8fe2e189ba106e16ce362ab34d3ada50ecee68965288b9"
+    },
+    {
+      "name": "v22/ocr-assets/tesseract.min.js",
+      "bytes": 62961,
+      "sha256": "10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b"
+    },
+    {
+      "name": "v22/ocr-assets/worker.min.js",
+      "bytes": 111162,
+      "sha256": "38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842"
+    },
+    {
+      "name": "v22/ocr-assets/tesseract-core-lstm.wasm.js",
+      "bytes": 3954181,
+      "sha256": "775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687"
+    },
+    {
+      "name": "v22/ocr-assets/tesseract-core-lstm.wasm",
+      "bytes": 2871085,
+      "sha256": "220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b"
+    },
+    {
+      "name": "v22/ocr-assets/pdf.mjs",
+      "bytes": 658371,
+      "sha256": "a209a2124baa35cbb9015b809926f1bcec9dd1c247296290e205dd9d76cb9128"
+    },
+    {
+      "name": "v22/ocr-assets/pdf.worker.mjs",
+      "bytes": 2209730,
+      "sha256": "7c237f83fa56bce645d8af51d183c9c56ba7b2d2928ff42754dc7020bea36323"
+    },
+    {
+      "name": "v22/ocr-assets/eng.traineddata.gz",
+      "bytes": 2952873,
+      "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/FoxitDingbats.pfb",
+      "bytes": 29513,
+      "sha256": "845c752392b6c914fb989c75a08b7792b88f542d2499042ef2889f8c814a16ed"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/FoxitFixed.pfb",
+      "bytes": 17597,
+      "sha256": "b6c8fe53f134b8b6d4578cd2d544df4cee9624c4efa8d51a560fb40ea296101b"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/FoxitFixedBold.pfb",
+      "bytes": 18055,
+      "sha256": "f1b7159702973f54fc86254ea38bcf3712b2a736eb3a0995751e9f4bb45ad603"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/FoxitFixedBoldItalic.pfb",
+      "bytes": 19151,
+      "sha256": "8a000945843bd31add06aee63bf9fd41b7578b4f3242a4b7cd46349ad9d24d4d"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/FoxitFixedItalic.pfb",
+      "bytes": 18746,
+      "sha256": "5007faf8320fa1fcc08b8894b356ad976f60b992ba29ee5272578bbdebaf3876"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/FoxitSerif.pfb",
+      "bytes": 19469,
+      "sha256": "4f57d2b9d884af8f907bf22df6019b52d86cbf6214fdbd02b1ae05472a543f35"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/FoxitSerifBold.pfb",
+      "bytes": 19395,
+      "sha256": "0bdf4b04e964139818d51eda03d566ba999fc3ba2421b1c6c51f9dc969022e80"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/FoxitSerifBoldItalic.pfb",
+      "bytes": 20733,
+      "sha256": "a406cac82583bf98175cb62c87ed5e95c45fbb34eece63a10b0a13e793cb2e10"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/FoxitSerifItalic.pfb",
+      "bytes": 21227,
+      "sha256": "610ae0687198045c4db5d1a6650fd5e92536631706382eb8b72e38df578d0ae9"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/FoxitSymbol.pfb",
+      "bytes": 16729,
+      "sha256": "47967d055530e7357088a08403115425643ec2cdfd6201ba8af0fbd7116c1539"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/LiberationSans-Bold.ttf",
+      "bytes": 137052,
+      "sha256": "361c61b82d575c5c35fd9157fda8b0194bcfcd0d88ea8521a4fb5dd53d33dddc"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/LiberationSans-BoldItalic.ttf",
+      "bytes": 135124,
+      "sha256": "a224075ac17495ad0a3af3bc0a419ac0704a8b3fd1095456201fb9b095fc281d"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/LiberationSans-Italic.ttf",
+      "bytes": 162036,
+      "sha256": "832b4406dbef23628800d3aaad21048534ac84d7e3ad955be83b8172ed8ef512"
+    },
+    {
+      "name": "v22/ocr-assets/standard_fonts/LiberationSans-Regular.ttf",
+      "bytes": 139512,
+      "sha256": "f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f"
+    },
+    {
+      "name": ".nojekyll",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
