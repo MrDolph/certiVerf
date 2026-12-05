@@ -1,12 +1,12 @@
 {
   "date": "2026-12-05",
-  "status": "Separate GitHub Pages frontend prepared locally; Neon source published as 4150412; Render activation and static publication pending",
+  "status": "Split hosting live: Pages frontend, existing free Render API and Neon persistence; user confirms wallet/roles; private-record migration pending",
   "researchScope": "Conclude technical prototype evaluation using existing measured/screenshot/user-reported evidence; stakeholder research deferred and must remain a disclosed limitation",
   "hosting": {
     "provider": "Render",
     "workspace": "Confirmed user workspace",
     "serviceName": "certiverf-v22",
-    "existingCertiverfServiceFound": false,
+    "existingCertiverfServiceFound": true,
     "serviceType": "Node web service, same-origin frontend plus Express API",
     "repository": "https://github.com/MrDolph/certiVerf",
     "branch": "feature/certiverf-v2",
@@ -18,14 +18,14 @@
     "proposedRegion": "frankfurt",
     "persistentDiskGB": 0,
     "persistentMount": null,
-    "healthCheck": "/api/health (process liveness only, not RPC/IPFS/database readiness)",
+    "healthCheck": "Public /api/health HTTP 200; DB initialisation completes before listen; native Render service retains default TCP health check",
     "autoDeployTrigger": "off",
     "billing": "No paid service or disk requested; previous need_payment_info was from paid configuration",
     "blueprintId": "exs-dc9e57mq1p3s73dafmv0",
     "blueprintAutoSync": false,
     "planningOutcome": "planned",
     "planningError": null,
-    "sourceCommit": "53393ddb2e948d9034231dc6e3999ea2a95ba3e9",
+    "sourceCommit": "56d96059ac06719364e71cf67edff5719965de0c",
     "targetProject": {
       "id": "prj-d1249pk9c44c73fu6rqg",
       "name": "mrdofCodexBE",
@@ -36,7 +36,7 @@
       "source": "User selected project; confirmed by native list_projects"
     },
     "projectPlacement": "User opted to leave current service placement unchanged",
-    "configurationSource": "53393dd free/no-disk configuration deployed; newer PostgreSQL work remains local",
+    "configurationSource": "56d9605 deployed; PostgreSQL and exact Pages origin activated on existing service",
     "plannedSyncId": "exe-dc9ea3bm8hqs7394gul0",
     "planDashboardUrl": "https://dashboard.render.com/blueprint/exs-dc9e57mq1p3s73dafmv0/sync/exe-dc9ea3bm8hqs7394gul0",
     "plannedServiceName": "certiverf-v22-6pm0",
@@ -52,7 +52,8 @@
     "firstFailure": "Build succeeded; startup guard reports missing RPC/Pinata settings",
     "latestDeployId": "dep-dc9eea8n74is73duc2p0",
     "latestDeployStatus": "update_failed",
-    "latestFailure": "Build succeeds; startup guard reports missing PINATA_JWT or AMOY_RPC_URL (configured legacy registry address valid locally). No secret values inspected."
+    "latestFailure": "Build succeeds; startup guard reports missing PINATA_JWT or AMOY_RPC_URL (configured legacy registry address valid locally). No secret values inspected.",
+    "activeDeployment": "dep-dc9ubsjm8hqs739n96e0"
   },
   "secretsRequired": [
     "AMOY_RPC_URL (same existing provider)",
@@ -111,11 +112,11 @@
   "resume": "Reuse service srv-dc9ed50jo6nc73cblh5g. After actual service settings confirmed, inspect deploy list and monitor new deploy; do not repeatedly trigger without changed configuration. Do not approve old Blueprint plan (duplicate).",
   "secretsHandling": "User sets existing RPC/Pinata private settings in Render Dashboard, never chat or Git; demo record encryption key entered privately. No deployer wallet private key required.",
   "neonPreparation": {
-    "status": "Local 63 checks plus 7 live direct and 1 pooled read-only checks passed; not deployed to Render",
+    "status": "Activated on Render; startup marker persisted across redeploy",
     "plan": "Free only",
     "documentation": "docs/operations/NEON-INTEGRATION.md",
     "evidence": "docs/evaluation/neon-storage-preparation-2026-12-05.json",
-    "currentHostedStoragePersistent": false,
+    "currentHostedStoragePersistent": true,
     "privateDataTransferred": false,
     "projectId": "patient-mouse-15289424",
     "productionBranchId": "br-frosty-water-bgkbtpjo",
@@ -124,14 +125,18 @@
     "productionApplicationTables": 0
   },
   "staticFrontend": {
-    "status": "Prepared, not published",
+    "status": "Live, 18 automated public checks passed; user confirms wallet and both roles",
     "url": "https://mrdolph.github.io/certiVerf/v22/",
     "proposedPublishingBranch": "codex/certiverf-pages",
     "preserveV1Root": true,
     "mainChanged": false,
     "allowedApiOrigin": "https://mrdolph.github.io",
     "localChecksPassed": 14,
-    "metamaskWarningResolved": false,
-    "plan": "docs/operations/STATIC-FRONTEND.md"
+    "metamaskWarningResolved": true,
+    "plan": "docs/operations/STATIC-FRONTEND.md",
+    "pagesCommit": "b790b3aa731aa1ca897461b0158a44f29e244b81",
+    "publishedBranch": "codex/certiverf-pages",
+    "walletEvidenceType": "User report, not independently observed",
+    "liveEvidence": "docs/evaluation/public-hosting-2026-12-05.json"
   }
 }

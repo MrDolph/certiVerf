@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-05T10:29:22.319Z",
+  "site": "https://mrdolph.github.io/certiVerf/v22/",
+  "api": "https://certiverf-v22.onrender.com",
+  "legacyCommit": "0d8eb8d5e32563f243476d0e429c1895d28a27dc",
+  "passed": 18,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "Public artifact hash: styles.css",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "5dfc549d13f121990e4dd4d1fccb8063455c533585ffda5e85324b4aa9495f4a",
+        "bytes": 24862,
+        "contentType": "text/css; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: index.html",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "d5b11a6aa03e50c20fddf005b85f0d9139ffcae367d848a095ddf6cb0446d98f",
+        "bytes": 20089,
+        "contentType": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/index.html",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "88b6875d2cd655faace420bc66f7cc045e3098d02e5deac7ac65d63c24d82e5d",
+        "bytes": 31145,
+        "contentType": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: scripts.js",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "3c6cb73d0aff12afd2e55c67dd41f844ed2c957aaf90e81bd4b4bfc1a6918e6e",
+        "bytes": 57717,
+        "contentType": "application/javascript; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/deployment-config.js",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "2b7a849e08ddd13355536d31ee77fe66d59572825b928b765a6eaa402ed49335",
+        "bytes": 97,
+        "contentType": "application/javascript; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/frontend-transport.js",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "fa1ff2d67954fbdc54fafe3d7087281d850c4860bbafdbbd21fec27b03ae1385",
+        "bytes": 4257,
+        "contentType": "application/javascript; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/scripts.js",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "17a17376ffc7d3f5c97418bb92f33895c384cf3a0fa3710506aa32dd1872f64d",
+        "bytes": 138384,
+        "contentType": "application/javascript; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/nuc-v22.js",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "297f1126fe3a0862249842ea80255b7a9cdbbce9861246d36c32af76af79f60f",
+        "bytes": 34117,
+        "contentType": "application/javascript; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/ocr-assets/worker.min.js",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842",
+        "bytes": 111162,
+        "contentType": "application/javascript; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/ocr-assets/pdf.mjs",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "a209a2124baa35cbb9015b809926f1bcec9dd1c247296290e205dd9d76cb9128",
+        "bytes": 658371,
+        "contentType": "text/javascript; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/ocr-assets/tesseract-core-lstm.wasm",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b",
+        "bytes": 2871085,
+        "contentType": "application/wasm"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/ocr-assets/pdf.worker.mjs",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "7c237f83fa56bce645d8af51d183c9c56ba7b2d2928ff42754dc7020bea36323",
+        "bytes": 2209730,
+        "contentType": "text/javascript; charset=utf-8"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/ocr-assets/standard_fonts/FoxitSerif.pfb",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "4f57d2b9d884af8f907bf22df6019b52d86cbf6214fdbd02b1ae05472a543f35",
+        "bytes": 19469,
+        "contentType": "application/x-font-type1"
+      }
+    },
+    {
+      "name": "Public artifact hash: v22/ocr-assets/eng.traineddata.gz",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91",
+        "bytes": 2952873,
+        "contentType": "application/gzip"
+      }
+    },
+    {
+      "name": "Allowed-origin API health",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "allowedOrigin": "https://mrdolph.github.io"
+      }
+    },
+    {
+      "name": "Authorization/content-type preflight",
+      "status": "passed",
+      "actual": {
+        "http": 204
+      }
+    },
+    {
+      "name": "Unapproved origin rejection",
+      "status": "passed",
+      "actual": {
+        "http": 403
+      }
+    },
+    {
+      "name": "Existing Amoy RPC proxy chain",
+      "status": "passed",
+      "actual": {
+        "http": 200,
+        "chainId": 80002
+      }
+    }
+  ],
+  "scope": "Live static asset hashes, V1 preserved bytes, CORS and read-only RPC; no wallet connection or browser OCR run",
+  "limitations": [
+    "No private academic records transferred; existing references must be imported separately for hosted academic comparison",
+    "Browser OCR and complete hosted correspondence/token lifecycle have not been demonstrated in this release",
+    "Wallet outcome is user-reported, not independently observed"
+  ],
+  "rawEvidence": "evaluation-results/public-hosting-1796466562354/summary.json",
+  "runtimeCommit": "56d96059ac06719364e71cf67edff5719965de0c",
+  "pagesCommit": "b790b3aa731aa1ca897461b0158a44f29e244b81",
+  "initialRenderDeploy": "dep-dc9ub1jm8hqs739n70r0",
+  "restartRenderDeploy": "dep-dc9ubsjm8hqs739n96e0",
+  "restartPersistence": {
+    "evidenceType": "Render deployment API and read-only Neon queries",
+    "beforeAndAfterConfigMarkerIdentical": true,
+    "beforeCounts": {
+      "config": 1,
+      "inventory": 3,
+      "mapping": 4
+    },
+    "afterCounts": {
+      "config": 1,
+      "inventory": 4,
+      "mapping": 4
+    },
+    "qualification": "Startup marker survived successful Render redeploy; inventory grew during normal public-reference reconciliation. Not a private academic-record migration or full institutional workflow test."
+  },
+  "browserConfirmation": {
+    "evidenceType": "user report",
+    "metamaskWarningOnPages": false,
+    "institutionRecognised": true,
+    "nucRecognised": true,
+    "transactionsRequestedByAgent": false,
+    "independentlyObserved": false
+  }
+}

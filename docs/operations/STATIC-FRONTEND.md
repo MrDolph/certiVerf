@@ -4,7 +4,7 @@ The user selected GitHub Pages for the frontend after MetaMask warned on the
 Render hostname. The intended layout preserves V1 at the site root and adds V2.2
 at `https://mrdolph.github.io/certiVerf/v22/`. The backend stays at
 `https://certiverf-v22.onrender.com`; Neon remains the selected database.
-These are proposed URLs/configuration, not a completed static deployment.
+The split is now live; see the release checkpoint below.
 
 ## Prepared implementation
 
@@ -81,3 +81,28 @@ No source publication, Pages change, Render deployment, RPC replacement, databas
 transfer or blockchain transaction occurred in this phase. Neon persistence is
 prepared/published in commit 4150412 but not enabled on Render yet; its production
 branch is empty. Private-data migration remains a separately approved task.
+
+
+## Live release checkpoint
+
+Source 56d9605 is published on feature/certiverf-v2. The public-only branch
+codex/certiverf-pages contains b790b3a. GitHub Pages uses that branch root and
+V2.2 is live under /v22/. Main is unchanged. A secure fallback through the existing
+Git credential helper allowed the approved Pages REST source update without
+printing or storing credentials; the native connector alone could not do it. An
+explicit Pages build was needed after selecting the source.
+
+Render is live with Neon PostgreSQL and exact-origin CORS. Public checks passed
+18/18. A controlled Render redeploy retained the same database startup marker;
+normal public inventory reconciliation continued. User confirmed no phishing
+warning on the Pages address and correct Institution/NUC recognition. This is a
+user report, not an independent wallet audit. Earlier warning/pending statements
+above describe preparation, not the current observed Pages result. No claim is
+made that all security providers have removed classifications of the Render URL.
+
+Private records remain local and require a separately approved transfer. Public
+certificate status verification uses the existing blockchain records. Hosted
+academic-content comparison for existing certificates needs their private
+reference records; do not claim these were migrated automatically. Browser OCR
+and a complete hosted correspondence/token lifecycle still need live evidence.
+See docs/evaluation/public-hosting-2026-12-05.json.

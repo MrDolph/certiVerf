@@ -119,3 +119,17 @@ private local data transfer needs its own approved backup/migration procedure.
 Free-tier quotas are provider-controlled and must be checked before deployment.
 Track storage/compute/egress; maintain independent backups. PostgreSQL durability
 does not replace certificate verification or backups.
+
+
+## Activated on Render — 2026-12-05
+
+The approved source and static release have been published. The existing free
+Render service now uses the production branch through a pooled URL, with the
+existing encryption key preserved. The URL was securely passed directly from
+Neon to Render; no .env file was changed. Initial activation and intentional
+redeploy both reached live status. A read-only query confirmed the same encrypted
+startup marker before/after redeploy. Public-derived inventory/mapping documents
+remain durable. No private academic rows or correspondence history were copied
+from the PC. Earlier not-connected/pending statements are historical; remaining
+work is approved private-data migration and full hosted workflow evaluation.
+Evidence: docs/evaluation/public-hosting-2026-12-05.json.
