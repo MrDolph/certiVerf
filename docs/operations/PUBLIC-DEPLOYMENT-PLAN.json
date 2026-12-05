@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "status": "Split hosting live and private-record migration verified; user confirms hosted private details visible",
+  "status": "Split hosting and private migration live; Render API-only change prepared locally, not deployed",
   "researchScope": "Conclude technical prototype evaluation using existing measured/screenshot/user-reported evidence; stakeholder research deferred and must remain a disclosed limitation",
   "hosting": {
     "provider": "Render",
@@ -155,5 +155,14 @@
     "evidence": "docs/evaluation/neon-migration-2026-12-05.json",
     "commitPushPending": false,
     "publication": "User approved source/evidence publication on feature/certiverf-v2"
+  },
+  "apiOnlyPreparation": {
+    "status": "Prepared; publication/deployment pending approval",
+    "setting": "CERTIVERF_SERVE_FRONTEND=false",
+    "localDefaultFrontend": true,
+    "localChecksPassed": 25,
+    "liveChecksPassed": null,
+    "evidence": "docs/evaluation/api-only-2026-12-05.json",
+    "guide": "docs/operations/API-ONLY.md"
   }
 }

@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-05T11:06:23.428Z",
+  "passed": 25,
+  "checks": [
+    {
+      "name": "API-only blocks frontend asset /",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /index.html",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /scripts.js",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /styles.css",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /deployment-config.js",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /frontend-transport.js",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /certiverf-v2_2-config.js",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /nuc-v22.js",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /decrypt-v22.html",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /phase3/verify-presented-pdf.html",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /ocr-assets/tesseract.min.js",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /ocr-assets/pdf.worker.mjs",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /ocr-assets/tesseract-core-lstm.wasm",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /ocr-assets/eng.traineddata.gz",
+      "status": "passed"
+    },
+    {
+      "name": "API-only blocks frontend asset /ocr-assets/standard_fonts/FoxitSerif.pfb",
+      "status": "passed"
+    },
+    {
+      "name": "Private .env and institutional storage remain blocked",
+      "status": "passed"
+    },
+    {
+      "name": "API health and Pages CORS remain available",
+      "status": "passed"
+    },
+    {
+      "name": "API POST routes remain available",
+      "status": "passed"
+    },
+    {
+      "name": "Unknown API routes still return JSON 404",
+      "status": "passed"
+    },
+    {
+      "name": "Default local mode retains the existing frontend",
+      "status": "passed"
+    },
+    {
+      "name": "Default local mode retains local PDF/OCR assets",
+      "status": "passed"
+    },
+    {
+      "name": "API health and Pages CORS remain available",
+      "status": "passed"
+    },
+    {
+      "name": "API POST routes remain available",
+      "status": "passed"
+    },
+    {
+      "name": "Unknown API routes still return JSON 404",
+      "status": "passed"
+    },
+    {
+      "name": "Invalid frontend mode fails closed",
+      "status": "passed"
+    }
+  ],
+  "scope": "Actual server static-routing block in isolated Express apps; synthetic API endpoints; no private DB, RPC or deployed service changes",
+  "rawEvidence": "evaluation-results/api-only-1796468783428/summary.json",
+  "deployed": false,
+  "setting": {
+    "name": "CERTIVERF_SERVE_FRONTEND",
+    "renderValue": "false",
+    "localDefault": "true"
+  },
+  "limitations": [
+    "Local/synthetic routing tests only; no hosted service change in this phase"
+  ]
+}

@@ -733,24 +733,31 @@ app.use('/private', (req, res) => res.sendStatus(403));
 app.use('/storage-inventory.cjs', (req, res) => res.sendStatus(403));
 app.use('/storage-admin.cjs', (req, res) => res.sendStatus(403));
 app.use('/.env', (req, res) => res.sendStatus(403));
-// Explicit public allowlist: never serve the repository root.
-for (const file of ['index.html', 'scripts.js', 'styles.css', 'deployment-config.js', 'frontend-transport.js', 'certiverf-v2_2-config.js', 'nuc-v22.js', 'decrypt-v22.html', 'certiverf-v2_2-style.css', 'phase3/verify-presented-pdf.html', 'phase3/pdf-integrity.js']) {
-  app.get('/' + file, (req, res) => res.sendFile(path.join(__dirname, file)));
+// Local development keeps the combined app; hosted API-only mode registers no static routes.
+const frontendSetting = process.env.CERTIVERF_SERVE_FRONTEND ?? 'true';
+if (!['true', 'false'].includes(frontendSetting)) throw Error('Invalid frontend serving setting');
+if (frontendSetting === 'true') {
+  // Explicit public allowlist: never serve the repository root.
+  for (const file of ['index.html', 'scripts.js', 'styles.css', 'deployment-config.js', 'frontend-transport.js', 'certiverf-v2_2-config.js', 'nuc-v22.js', 'decrypt-v22.html', 'certiverf-v2_2-style.css', 'phase3/verify-presented-pdf.html', 'phase3/pdf-integrity.js']) {
+    app.get('/' + file, (req, res) => res.sendFile(path.join(__dirname, file)));
+  }
+  // OCR: exact public asset allowlist, never expose node_modules wholesale.
+  const cvOcrAssets = {
+   'tesseract.min.js':'tesseract.js/dist/tesseract.min.js',
+   'worker.min.js':'tesseract.js/dist/worker.min.js',
+   'tesseract-core-lstm.wasm.js':'tesseract.js-core/tesseract-core-lstm.wasm.js',
+   'tesseract-core-lstm.wasm':'tesseract.js-core/tesseract-core-lstm.wasm',
+   'pdf.mjs':'pdfjs-dist/build/pdf.mjs',
+   'pdf.worker.mjs':'pdfjs-dist/build/pdf.worker.mjs',
+   'eng.traineddata.gz':'@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'
+  };
+  for(const [name,file] of Object.entries(cvOcrAssets)) app.get('/ocr-assets/'+name,(req,res)=>res.sendFile(path.join(__dirname,'node_modules',file)));
+  // Serve only packaged PDF.js font files, never arbitrary paths.
+  app.get('/ocr-assets/standard_fonts/:font',(req,res)=>{const name=req.params.font;if(!/^[A-Za-z0-9_.-]+\.(?:pfb|ttf)$/.test(name))return res.sendStatus(404);res.sendFile(name,{root:path.join(__dirname,'node_modules','pdfjs-dist','standard_fonts'),dotfiles:'deny'});});
+  app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+} else {
+  app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 }
-// OCR: exact public asset allowlist, never expose node_modules wholesale.
-const cvOcrAssets = {
- 'tesseract.min.js':'tesseract.js/dist/tesseract.min.js',
- 'worker.min.js':'tesseract.js/dist/worker.min.js',
- 'tesseract-core-lstm.wasm.js':'tesseract.js-core/tesseract-core-lstm.wasm.js',
- 'tesseract-core-lstm.wasm':'tesseract.js-core/tesseract-core-lstm.wasm',
- 'pdf.mjs':'pdfjs-dist/build/pdf.mjs',
- 'pdf.worker.mjs':'pdfjs-dist/build/pdf.worker.mjs',
- 'eng.traineddata.gz':'@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'
-};
-for(const [name,file] of Object.entries(cvOcrAssets)) app.get('/ocr-assets/'+name,(req,res)=>res.sendFile(path.join(__dirname,'node_modules',file)));
-// Serve only packaged PDF.js font files, never arbitrary paths.
-app.get('/ocr-assets/standard_fonts/:font',(req,res)=>{const name=req.params.font;if(!/^[A-Za-z0-9_.-]+\.(?:pfb|ttf)$/.test(name))return res.sendStatus(404);res.sendFile(name,{root:path.join(__dirname,'node_modules','pdfjs-dist','standard_fonts'),dotfiles:'deny'});});
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 storageReady.then(() => {
   queueStorageSync();
   setInterval(queueStorageSync, 60000).unref();

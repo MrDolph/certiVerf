@@ -1,0 +1,43 @@
+# Render API-only mode — prepared 2026-12-05
+
+The user requested that Render stop serving the frontend. A targeted change to
+`server.cjs` introduces `CERTIVERF_SERVE_FRONTEND`:
+
+- `false`: no frontend, PDF/OCR asset or root-page routes are registered. Remaining
+  non-API paths return JSON HTTP 404. Existing private-path blocks remain 403.
+- `true` or unset: retain combined hosting for local development.
+- Other values, including an explicit empty value, fail startup rather than
+  accidentally enable frontend serving.
+
+`render.yaml` prepares the string value `false` for Render. This has not yet been
+applied to the deployed service. After approved source publication, merge that
+one environment variable into the existing Render service and deploy once. Do
+not replace the service's environment variables, recreate a service or apply the
+old duplicate Blueprint proposal.
+
+The GitHub Pages frontend and its packaged OCR assets are unchanged:
+https://mrdolph.github.io/certiVerf/v22/
+
+API paths, exact-origin CORS, wallet authentication, Neon data and existing RPC
+configuration are unchanged. `/api/health` remains available. This removes the
+duplicate frontend entry point; it does not make the API private, replace access
+control or guarantee any change to security-provider classifications.
+
+Working directory: `C:\DevCorner\certiverf`.
+
+```text
+node evaluation/api-only.cjs
+```
+
+25 local checks passed against the actual static-routing block in isolated
+Express servers. They cover frontend/asset rejection, private-path blocking, API
+GET/POST routing, Pages-origin CORS, JSON API 404s, local combined compatibility
+and invalid configuration. No private database, live RPC or hosted service was
+used by these tests. Safe evidence: docs/evaluation/api-only-2026-12-05.json.
+
+After deployment, verify Render root and former asset URLs return 404 while
+health, CORS, read-only RPC and private unauthenticated rejection still work.
+Verify the Pages frontend and its OCR assets remain available. Do not report this
+mode live before those checks pass. No data migration or frontend republishing is
+required. A separately approved setting change to `true` can restore combined
+hosting without changing the database.
