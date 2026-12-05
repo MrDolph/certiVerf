@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-05",
+  "sourceCommit": "ff50135",
+  "pagesCommit": "1089a5d",
+  "checks": [
+    {
+      "name": "index.html",
+      "http": 200,
+      "sha256": "d5b11a6aa03e50c20fddf005b85f0d9139ffcae367d848a095ddf6cb0446d98f",
+      "match": true
+    },
+    {
+      "name": "scripts.js",
+      "http": 200,
+      "sha256": "3c6cb73d0aff12afd2e55c67dd41f844ed2c957aaf90e81bd4b4bfc1a6918e6e",
+      "match": true
+    },
+    {
+      "name": "styles.css",
+      "http": 200,
+      "sha256": "5dfc549d13f121990e4dd4d1fccb8063455c533585ffda5e85324b4aa9495f4a",
+      "match": true
+    },
+    {
+      "name": "v22/nuc-v22.js",
+      "http": 200,
+      "sha256": "2b2a3f6f1fd25569afbb7ba0166177674c399e85b922aee492e5420d1ad00749",
+      "match": true
+    }
+  ],
+  "passed": 4,
+  "scope": "Public HTTP asset hashes; V1 root preserved and corrected V2.2 governance script published",
+  "limitations": [
+    "No independent wallet browser run",
+    "No blockchain records changed or re-audited"
+  ]
+}
