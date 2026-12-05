@@ -17,14 +17,18 @@
     }
     function notice(state) {
         let node = document.getElementById('cvBackendStatus');
+        // Normal health checks and cold starts run quietly. Only failures need a notice.
+        if (state !== 'unavailable') {
+            if (node) { node.hidden = true; node.replaceChildren(); }
+            return;
+        }
         if (!node) {
             node = document.createElement('div'); node.id = 'cvBackendStatus'; node.className = 'cv-backend-status';
             node.setAttribute('role', 'status'); node.setAttribute('aria-live', 'polite'); document.body.append(node);
         }
-        node.replaceChildren(); node.hidden = state === 'ready';
-        if (state === 'ready') return;
+        node.replaceChildren(); node.hidden = false;
         const text = document.createElement('span');
-        text.textContent = state === 'starting' ? 'Connecting to the verification service. You can browse while it starts…' : 'Verification service unavailable. Please try again.';
+        text.textContent = 'Verification service unavailable. Please try again.';
         node.append(text);
         if (state === 'unavailable') {
             const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry';
