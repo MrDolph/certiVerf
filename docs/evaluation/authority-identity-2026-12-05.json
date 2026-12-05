@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-05",
+  "status": "prepared-not-published",
+  "observed": "User screenshot and isolated renderer reproduce NUC role with legacy institution name",
+  "fix": "Authority identity takes precedence in institution card; suppress historical institution name and prefill",
+  "passed": 5,
+  "command": "node evaluation/authority-identity.cjs",
+  "scope": "Isolated actual renderer with synthetic DOM and wallet state",
+  "initialFailure": "Harness omitted existing CV22_GOV_STATUS constant; corrected harness passed",
+  "limitations": [
+    "No live chain association audit",
+    "No new browser run",
+    "Hosted Pages still preceding version"
+  ],
+  "dataChanged": false,
+  "transactions": false
+}
