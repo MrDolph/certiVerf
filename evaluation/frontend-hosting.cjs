@@ -27,9 +27,9 @@ async function main() {
     const b=browser({ fetch: async (url, init) => { requests.push({ url, init }); if (url.endsWith('/api/health')) return new Promise(resolve => { release=resolve; }); return { ok: true }; } });
     const first=b.cvApiFetch('/api/v22/requests/create',{ method:'POST',body:'synthetic' });
     const second=b.cvApiFetch('/api/v22/register/records');
-    assert.equal(requests.length,1); assert.ok(b.elements.cvBackendStatus); assert.equal(b.elements.cvBackendStatus.hidden,false);
+    assert.equal(requests.length,1); assert.equal(b.elements.cvBackendStatus,undefined);
     release({ ok:true,json:async()=>({status:'ok'}) }); await Promise.all([first,second]);
-    assert.equal(requests.length,3); assert.equal(b.elements.cvBackendStatus.hidden,true);
+    assert.equal(requests.length,3); assert.equal(b.elements.cvBackendStatus,undefined);
     assert.equal(requests[1].init.credentials,'omit');
   });
   await check('Failed or non-JSON health response blocks API submission and permits a user retry', async () => {
@@ -38,6 +38,13 @@ async function main() {
     await assert.rejects(b.cvApiFetch('/api/v22/requests/create',{method:'POST'}));
     assert.ok(calls>0&&calls<15); assert.equal(b.elements.cvBackendStatus.hidden,false);
     assert.ok(b.elements.cvBackendStatus.children.some(n=>n.textContent==='Retry'));
+  });
+  await check('Manual retry hides failure notice while reconnecting and leaves it hidden on success', async () => {
+    let recovered=false,release;
+    const b=browser({fetch:async()=>recovered?new Promise(resolve=>{release=resolve;}):{status:403,ok:false}});
+    await assert.rejects(b.CVTransport.ready());assert.equal(b.elements.cvBackendStatus.hidden,false);
+    recovered=true;const retry=b.CVTransport.ready();assert.equal(b.elements.cvBackendStatus.hidden,true);
+    release({ok:true,json:async()=>({status:'ok'})});await retry;assert.equal(b.elements.cvBackendStatus.hidden,true);
   });
   await check('Spin-up HTML is retried only for health; waiting write is submitted once after readiness', async () => {
     let health=0,writes=0;

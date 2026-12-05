@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-05",
+  "status": "prepared-not-published",
+  "passed": 15,
+  "evidence": "evaluation-results/frontend-hosting-1796493323769",
+  "behaviour": "Silent normal warm-up; terminal failure and manual Retry retained",
+  "scope": "Isolated actual transport helper, CORS/Express and public build checks",
+  "limitations": [
+    "No hosted browser confirmation"
+  ],
+  "backendChanged": false,
+  "publication": "Commit authorised; push and Pages publication pending"
+}
