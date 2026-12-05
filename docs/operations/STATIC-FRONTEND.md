@@ -106,3 +106,15 @@ academic-content comparison for existing certificates needs their private
 reference records; do not claim these were migrated automatically. Browser OCR
 and a complete hosted correspondence/token lifecycle still need live evidence.
 See docs/evaluation/public-hosting-2026-12-05.json.
+
+
+## Private migration completed — 2026-12-05
+
+The user-approved transfer is now complete: 4 academic records, 4 references,
+6 requests, 8 inventory entries and 4 mappings are represented in Neon. All 26
+source associations verified through a fresh read-only connection. Local source
+data and backups are preserved; old tokens and obsolete holder bindings were
+not activated. User confirms saved LASUSTECH details are visible in the hosted
+portal (user report). Earlier private-migration-pending notes are historical.
+Use the hosted portal for new work: local SQLite does not automatically sync.
+See docs/evaluation/neon-migration-2026-12-05.json and PRIVATE-DATA-MIGRATION.md.

@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-05",
+  "status": "Migration committed and fresh-connection verification passed",
+  "target": {
+    "project": "patient-mouse-15289424",
+    "branch": "br-frosty-water-bgkbtpjo",
+    "database": "certiverf"
+  },
+  "sourceCounts": {
+    "record": 4,
+    "reference": 4,
+    "request": 6,
+    "inventory": 8,
+    "mapping": 4
+  },
+  "insertedDocuments": 18,
+  "updatedDocuments": 5,
+  "alreadyMatched": 3,
+  "verifiedSourceAssociations": 26,
+  "remainingChanges": 0,
+  "backup": {
+    "privateLocalArchive": ".local-archive/neon-migration-1796467248048",
+    "sourceFilesVerified": 3,
+    "encryptedTargetBackupVerified": true,
+    "sourceLogicalDataUnchanged": true
+  },
+  "retainedLocalOnly": {
+    "holder_bindings": 1
+  },
+  "tests": {
+    "embeddedMigrationChecks": 14,
+    "liveSyntheticMigrationChecks": 14,
+    "embeddedEvidence": "evaluation-results/neon-migration-1796467698428/summary.json",
+    "liveSyntheticEvidence": "evaluation-results/neon-migration-live-1796467737215/summary.json"
+  },
+  "identityHandling": {
+    "canonicalHostedMappingPreserved": true,
+    "localDisplayNameVariantPreservedInEncryptedHistory": true,
+    "duplicateMappingCreated": false,
+    "verifiedInventoryNotDowngraded": true
+  },
+  "browser": {
+    "evidenceType": "User report",
+    "institution": "LASUSTECH",
+    "savedDetailsVisible": true,
+    "independentlyObserved": false
+  },
+  "capabilityHandling": {
+    "oldAcademicTokensMigrated": false,
+    "holderBindingsActivated": false,
+    "blockchainWrites": false
+  },
+  "limitations": [
+    "Future local changes are not automatically synchronized to Neon",
+    "Fresh-token hosted academic comparison and full hosted correspondence lifecycle still need release evidence"
+  ],
+  "privateValuesPublished": false,
+  "postMigrationAccessControl": {
+    "unauthenticatedPrivateRegisterHttp": 401,
+    "privateResponseBodyRead": false
+  },
+  "publication": "Approved for feature/certiverf-v2; private raw evidence remains excluded"
+}

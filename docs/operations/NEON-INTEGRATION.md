@@ -133,3 +133,15 @@ remain durable. No private academic rows or correspondence history were copied
 from the PC. Earlier not-connected/pending statements are historical; remaining
 work is approved private-data migration and full hosted workflow evaluation.
 Evidence: docs/evaluation/public-hosting-2026-12-05.json.
+
+
+## Private migration completed — 2026-12-05
+
+The user-approved transfer is now complete: 4 academic records, 4 references,
+6 requests, 8 inventory entries and 4 mappings are represented in Neon. All 26
+source associations verified through a fresh read-only connection. Local source
+data and backups are preserved; old tokens and obsolete holder bindings were
+not activated. User confirms saved LASUSTECH details are visible in the hosted
+portal (user report). Earlier private-migration-pending notes are historical.
+Use the hosted portal for new work: local SQLite does not automatically sync.
+See docs/evaluation/neon-migration-2026-12-05.json and PRIVATE-DATA-MIGRATION.md.

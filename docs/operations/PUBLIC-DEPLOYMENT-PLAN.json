@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "status": "Split hosting live: Pages frontend, existing free Render API and Neon persistence; user confirms wallet/roles; private-record migration pending",
+  "status": "Split hosting live and private-record migration verified; user confirms hosted private details visible",
   "researchScope": "Conclude technical prototype evaluation using existing measured/screenshot/user-reported evidence; stakeholder research deferred and must remain a disclosed limitation",
   "hosting": {
     "provider": "Render",
@@ -112,12 +112,12 @@
   "resume": "Reuse service srv-dc9ed50jo6nc73cblh5g. After actual service settings confirmed, inspect deploy list and monitor new deploy; do not repeatedly trigger without changed configuration. Do not approve old Blueprint plan (duplicate).",
   "secretsHandling": "User sets existing RPC/Pinata private settings in Render Dashboard, never chat or Git; demo record encryption key entered privately. No deployer wallet private key required.",
   "neonPreparation": {
-    "status": "Activated on Render; startup marker persisted across redeploy",
+    "status": "Active on Render; private records/references/requests migrated and verified",
     "plan": "Free only",
     "documentation": "docs/operations/NEON-INTEGRATION.md",
     "evidence": "docs/evaluation/neon-storage-preparation-2026-12-05.json",
     "currentHostedStoragePersistent": true,
-    "privateDataTransferred": false,
+    "privateDataTransferred": true,
     "projectId": "patient-mouse-15289424",
     "productionBranchId": "br-frosty-water-bgkbtpjo",
     "integrationBranchId": "br-small-tooth-bgo2ndwk",
@@ -138,5 +138,22 @@
     "publishedBranch": "codex/certiverf-pages",
     "walletEvidenceType": "User report, not independently observed",
     "liveEvidence": "docs/evaluation/public-hosting-2026-12-05.json"
+  },
+  "privateMigration": {
+    "status": "Completed and verified",
+    "counts": {
+      "record": 4,
+      "reference": 4,
+      "request": 6,
+      "inventory": 8,
+      "mapping": 4
+    },
+    "verifiedSourceAssociations": 26,
+    "localSourcePreserved": true,
+    "oldGrantsMigrated": false,
+    "sourceOfTruth": "Neon for hosted operations; local SQLite is an independent preserved snapshot",
+    "evidence": "docs/evaluation/neon-migration-2026-12-05.json",
+    "commitPushPending": false,
+    "publication": "User approved source/evidence publication on feature/certiverf-v2"
   }
 }
