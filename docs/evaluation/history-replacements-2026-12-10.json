@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-10",
+  "status": "implemented and current local assets served; hosted publication pending",
+  "cause": "Filter matched the Superseded enum, but deployed revoke-before-replacement workflow returns Revoked first.",
+  "changes": [
+    "Replaced (revoked) relationship filter based on verified chain latest pointer and target record",
+    "Preserve Revoked verdict and inclusion under ordinary Revoked filter",
+    "Status-cell navigation to latest replacement/predecessor",
+    "Suppress correction action on already-replaced predecessors",
+    "CSV appends predecessor/latest-replacement columns without changing verdict",
+    "Failed relationship lookups warn without hiding ordinary status or guessing from academic metadata"
+  ],
+  "runs": [
+    {
+      "file": "evaluation-results/history-replacements-1796915052216/checks.json",
+      "passed": 10,
+      "sha256": "7c8f01e57d1bfcbee809a72e7232baab6ab70d84f0a9f1a0cc2ca3d525c703c4"
+    },
+    {
+      "file": "evaluation-results/issuance-browser-1796915108673/browser-result.json",
+      "passed": 46,
+      "sha256": "41a6d2e10253e2d126d88c6301f55d188fd2b492c25b4292cb8457043c1f88a1"
+    },
+    {
+      "file": "evaluation-results/frontend-hosting-1796915201556/summary.json",
+      "passed": 15,
+      "sha256": "517a5081f333f7750f26025d51fda911a95057d5a1ffc73f607b83edc37546e6"
+    }
+  ],
+  "isolatedChecks": 71,
+  "readOnly": {
+    "file": "evaluation-results/history-replacements-readonly-20261210.json",
+    "sha256": "d4fcf90b56d9ed30c6d97af4b36fae8cd83fe9d3ed65a90f23b11cc14b3d04ef",
+    "scope": "Read-only existing Amoy proxy and public V2.2 record; no private register or wallet used",
+    "originalStatus": "Revoked",
+    "replacementVerified": true,
+    "isReplaced": true,
+    "note": "Current public chain state confirms a replacement relationship; no transaction receipt or real private records were examined, and latest successor validity was not asserted."
+  },
+  "localHttp": {
+    "file": "evaluation-results/history-filter-local-http-20261210.json",
+    "checks": [
+      {
+        "url": "/scripts.js",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "481df10fc98e9ac768fc85e992f2cf588eedb312870a626e4f53025bc48a4198"
+      },
+      {
+        "url": "/issuance-ui.js",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "3c03e3988eb866e80eede12e2745b9d1559966f3025f5a40cbc4b4b809296853"
+      }
+    ]
+  },
+  "sourceHashes": {
+    "scripts.js": "481df10fc98e9ac768fc85e992f2cf588eedb312870a626e4f53025bc48a4198",
+    "issuance-ui.js": "3c03e3988eb866e80eede12e2745b9d1559966f3025f5a40cbc4b4b809296853",
+    "evaluation/history-replacements.cjs": "bb17b0c91e1e898172e9ad9a43b951708848c68b4dccf696f455ff64a706b6c8",
+    "evaluation/issuance-browser.cjs": "4e213c749b0f0fce26334d17444c399b419dc3c87b6e4493cfa87a1028acc18b",
+    "docs/operations/CORRECTION-WORKFLOW.md": "48c84c32fc2012101a0f2320522e267bcda23536c9f162c1f57999d0b3954957"
+  },
+  "preview": "evaluation-results/issuance-browser-1796915108673/correction-preview.png",
+  "limitations": [
+    "Browser wallet/RPC/register/transactions use synthetic fixtures; separate public Amoy read-only check confirms one real predecessor relationship",
+    "Derived replacement filter is a subset of Revoked, not an additional mutually exclusive on-chain status",
+    "Independent old duplicates without chain links remain ordinary revoked records",
+    "No contract/enum/status mutation, private data changes, RPC/environment/schema changes, local restart, hosted deployment, blockchain transaction, commit or push"
+  ],
+  "next": "Hard refresh local app, unlock history and choose Replaced (revoked); no new reissue transaction is needed for the display fix."
+}

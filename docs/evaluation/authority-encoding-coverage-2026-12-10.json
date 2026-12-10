@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-10",
+  "baseCommit": "58ef09e91a105395760c54b70ad44f2cbffdb0cc",
+  "suite": "Existing 83 tests plus six new evidence tests",
+  "testsPassing": 89,
+  "newTests": 6,
+  "newContractTests": 5,
+  "encodingDiagnostics": 1,
+  "compiler": "0.8.20+commit.a1b79de6.Emscripten.clang",
+  "hardhat": "2.28.0",
+  "coverageTool": "solidity-coverage 0.8.17",
+  "normalCompile": {
+    "optimizer": true,
+    "runs": 200,
+    "viaIR": true,
+    "evmTarget": "paris"
+  },
+  "network": "isolated hardhat only; no Amoy transactions",
+  "coverage": {
+    "contracts\\CertificateRegistryV2_2.sol": {
+      "statements": {
+        "covered": 25,
+        "total": 26,
+        "percent": 96.15
+      },
+      "branches": {
+        "covered": 25,
+        "total": 34,
+        "percent": 73.53
+      },
+      "functions": {
+        "covered": 4,
+        "total": 4,
+        "percent": 100.0
+      }
+    },
+    "contracts\\InstitutionRegistryV2_2.sol": {
+      "statements": {
+        "covered": 39,
+        "total": 41,
+        "percent": 95.12
+      },
+      "branches": {
+        "covered": 45,
+        "total": 64,
+        "percent": 70.31
+      },
+      "functions": {
+        "covered": 13,
+        "total": 14,
+        "percent": 92.86
+      }
+    }
+  },
+  "limits": [
+    "Instrumented coverage is not a security audit or a performance measurement.",
+    "Coverage uses augmented suite; do not compare it as if it were the earlier 83-case suite.",
+    "Superseded branch is unreachable through current transitions and remains uncovered.",
+    "C6 portal corrections and C7 active packed encoding remain unfixed.",
+    "No Slither/Mythril, missing PDF categories, stakeholder study or failover tests performed."
+  ],
+  "publication": "None",
+  "rawEvidence": ".local-archive\\evidence-batch-20261210",
+  "sourceHashes": {
+    "contracts\\CertificateRegistry.sol": "aaf4d34a30fdfae46bf645948bcd35b8797aab81c8b5eb3b30f458b1512ec342",
+    "contracts\\CertificateRegistryV2.sol": "ba4ab41c76ead3223e1a9730a11a716030c908c5d3f11e76c2e2d96338768e27",
+    "contracts\\CertificateRegistryV2_1.sol": "0b4895c44e0e403581b1997adfd2cadfbbd8223d0340a48dcf000b7d1b6043bf",
+    "contracts\\CertificateRegistryV2_2.sol": "7558337ac3060bdb1e027921fccac0ea913d4bced9257ac296d08e6c8407f423",
+    "contracts\\InstitutionRegistry.sol": "2098883e23584982177d15f28c0bf206ab5954f103deb2fa7a4479f3bba6faa0",
+    "contracts\\InstitutionRegistryV2.sol": "b988e9c8e7336e45a41ceb8dc841936e79dca4627919e7aaae13bc1aecef961d",
+    "contracts\\InstitutionRegistryV2_1.sol": "ea74543f9be41d9f2a95511d54f79e42a7867d79dfa5b9cf34d36500114f8aad",
+    "contracts\\InstitutionRegistryV2_2.sol": "c2d2e5606869cf4c1f38c0b1b5a98438697dd4fc1294c3a926d46b3250050abb",
+    "test\\CertificateRegistryV2.test.js": "90f35361cc2336a4383e60c9b894254c6fb0205109bfc25f9a0647158612f447",
+    "test\\CertiverfV2_1.test.js": "954397be8a6c521cb3fc1c3fdc826c321f7e8345654fb72070744a4af5facd42",
+    "test\\CertiverfV2_2.test.js": "24c69b41c4dea26b7dac539efb2fbd9c73966c01f9d9a1ee6a2ce3f30d9eb42f",
+    "test\\CertiverfV2_2Evidence.test.js": "82ff1f817ef060d41c1a6be771e3ee93a716aaff128975948f9c17f52cff17a4",
+    "test\\InstitutionRegistryV2.test.js": "db03a954400bd5caebfb84efd97e624d07516c7e6e3c041894cd6590c66908e4"
+  }
+}

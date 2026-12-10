@@ -515,6 +515,10 @@ main {
 /* TX STATUS */
 .tx-st {
     display: none;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
     margin-top: 14px;
     padding: 12px 16px;
     border-radius: var(--r-sm);
@@ -1321,6 +1325,13 @@ main {
 #cvPrivateImport { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:0 !important; }
 #cvPrivateImport p:empty { display:none; }
 #cvPrivateHistoryBody, #cvPrivateImport p, #histContent > p { font-size:.85rem; margin:0; }
+.cv-correction { border:1px solid #cbd5e1; border-left:4px solid #008000; background:#f4f8fc; border-radius:8px; padding:16px; margin:0 0 18px; }
+.cv-correction p { margin:10px 0; }
+.cv-correction .btn { margin:4px 6px 4px 0; }
+#cvCorrectionPanel[hidden], #cvCorrectionRevoke[hidden], #cvIssueChecks[hidden] { display:none!important; }
+#cvIssueChecks { margin:12px 0 18px; }
+#cvIssueChecks input[type=checkbox] { width:auto; margin-right:6px; }
+#cvIssuePdfStatus { margin:12px 0; }
 .cv-history-tools { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:14px 0; }
 .cv-history-tools input { flex:1 1 220px; width:auto !important; min-width:0; }
 .cv-history-tools input, .cv-history-tools select { padding:9px 12px; border:1px solid var(--n300,#ccc); border-radius:8px; font:inherit; background:var(--white,#fff); color:var(--n700,#333); }

@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-10",
+  "status": "implemented-and-tested-locally; publication and hosted acceptance pending",
+  "changes": [
+    "Visible Correct/reissue history action and two-step correction guidance",
+    "Local PDF text extraction/OCR with six-field consistency enforcement before encrypted upload",
+    "Authenticated duplicate/predecessor checks and stable private award references",
+    "Versioned unambiguous ABI identity/metadata commitments with legacy compatibility",
+    "Existing encrypted SQLite/PostgreSQL reference payload extended without schema migration",
+    "Public predecessor/latest-replacement links; original remains Revoked"
+  ],
+  "passed": 139,
+  "runs": [
+    {
+      "evidence": "evaluation-results/issuance-workflow-1796905557218/checks.json",
+      "sha256": "d706cb70240ae2740c67ab92ee5b215d6a15bc22778d9ff096c01fccf99e408a",
+      "passed": 20,
+      "scope": "Synthetic SQLite/PostgreSQL, actual save/academic functions and authenticated issuance HTTP routes"
+    },
+    {
+      "evidence": "evaluation-results/issuance-browser-1796905579636/browser-result.json",
+      "sha256": "4b392fc8c3566521c860e97c5cd80755418e8aacdc13c317625644d7c517f1cd",
+      "passed": 18,
+      "scope": "Actual browser PDF.js/OCR and issuance functions; simulated wallet/upload/chain/register"
+    },
+    {
+      "evidence": "evaluation-results/postgres-storage-1796904872969/summary.json",
+      "sha256": "b382329184d7ba384ccd28b4d7f0fba916448ce45bb5f7557193daf6a1807f25",
+      "passed": 16,
+      "scope": "Existing encrypted embedded PostgreSQL regression"
+    },
+    {
+      "evidence": "evaluation-results/postgres-routes-1796905072916/summary.json",
+      "sha256": "27863d3a059358ff8cedba76e665bb38d198b995b34c611da67bd880970ba1b4",
+      "passed": 9,
+      "scope": "Existing actual route bodies with synthetic dependencies"
+    },
+    {
+      "evidence": "evaluation-results/f5-academic-isolated-2026-12-10T12-17-38-037Z/summary.json",
+      "sha256": "ccb6bb6f9f3083b9cd5ed00f39bf32891b96a920bb2ab52ee4eefae2b71d0ae5",
+      "passed": 7,
+      "scope": "Existing isolated academic comparison regression"
+    },
+    {
+      "evidence": "evaluation-results/f4-database-2026-12-10T12-17-48-741Z/summary.json",
+      "sha256": "af38bdcaeb1beba6ca28fce3dabe7a3eab4e5e1c232a8936c2a057251ec5096b",
+      "passed": 15,
+      "scope": "Existing temporary SQLite regression and local benchmarks"
+    },
+    {
+      "evidence": "evaluation-results/f41-storage-2026-12-10T12-17-41.237Z/summary.json",
+      "sha256": "46c6be5d83ca752cbeddb579a11fb571646d66f17d68b0fe5e62d63beebfb9f4",
+      "passed": 11,
+      "scope": "Existing isolated storage resilience regression"
+    },
+    {
+      "evidence": "evaluation-results/frontend-hosting-1796905661800/summary.json",
+      "sha256": "e9c10965fb19a1411ab169219f39f10b8ed3dfe4d8b40270aac5b87172f33f88",
+      "passed": 15,
+      "scope": "Public-only build/CORS/transport; 38 files, V1 main snapshot preserved"
+    },
+    {
+      "evidence": "evaluation-results/api-only-1796905380613/summary.json",
+      "sha256": "15c14512d6f85fa61ca5fa734a2981c94ce5fbd76b8b9b3c5237f11a7acbb721",
+      "passed": 28,
+      "scope": "Actual isolated Express routing, including denial of new assets in API-only mode"
+    }
+  ],
+  "sourceHashes": {
+    "index.html": "0b71822f72c68329a8e95de56c84e49091065cf16f4543229f16beae5e267eb1",
+    "scripts.js": "a82d752b1f0f1013580e06a0070f7d93df3e23e8c37609441e1f5acbc7732a8b",
+    "styles.css": "763732439c19ca90c11c2bd82d426f26fac642ebea54e420e9c46359e2af1835",
+    "issuance-policy.js": "f4b14a0eade1cb6ff01a15635cd51a3870437e1c220a894a55ea418f92327fa6",
+    "issuance-ui.js": "df41453416abd26c725b954409a5dc8190b5e0a15cc41b92c03aebbe5d95736c",
+    "issuance-service.cjs": "d4b8b8df836bb4f4e3a8d1ccbdde87711bca48993f8e2ee29b72d3f743b126a8",
+    "server.cjs": "2886d1eb540a6cabcb843318c78e3fa3895a534ee12add7deb59fa565e9904db",
+    "private-register.cjs": "1c61e1ae22f45c88e65955d1d62d94546201222fcc83257aa4bb399324d67b1f",
+    "postgres-storage.cjs": "7dfe980e704f532f7d6b704b9f53f3a988199fc33bcf4bf32f99859e7c519c8c",
+    "operations/build-pages.cjs": "af8257090da1550a00f4a56f5a99e96d8edb66e87355c27c35043c2bdb5455a4",
+    "evaluation/issuance-workflow.cjs": "49a217cb66ec9c977752a3870a0bfbe861e0b74a9abee1cafe6c0238e8aad2e6",
+    "evaluation/issuance-browser.cjs": "6a9be4ffca4a8892a342da6173ccf47a97bc17d250e34f3e2f2aca7183d9b96a",
+    "evaluation/postgres-routes.cjs": "d17203db292faeab6d3754812b56f2bd339681009f4dbf959d5b9126d5aaf9ee",
+    "evaluation/api-only.cjs": "7f0c74784d3a799c759caaadf4c46134f16799c7082749a4f38c8fb21f4d5493",
+    "docs/operations/CORRECTION-WORKFLOW.md": "64d88f814df0e745e63a55481b1873a3889bfc34d03bc4f56cb82829184ad324"
+  },
+  "commandsWorkingDirectory": "C:/DevCorner/certiverf",
+  "browserPreview": "evaluation-results/issuance-browser-1796905579636/correction-preview.png",
+  "limitations": [
+    "Real browser and real synthetic PDFs; wallet, Pinata, chain transactions and register writes simulated in browser harness",
+    "No live transaction, deployment, contract/address/RPC/environment change, private-data migration, commit or push",
+    "Authorised issuer can call deployed contract directly; PDF consistency does not prove award or holder authenticity",
+    "Duplicate checks cover scoped records present in private register; import missing historical records",
+    "Revocation and replacement are separate non-atomic transactions; no automatic write retry",
+    "Legacy packed commitments remain immutable and readable; abi-v2 is used for new portal issuances",
+    "No Slither/Mythril or new one-pixel, metadata, page-swap or QR-swap experiment in this batch"
+  ],
+  "diagnosticHistory": [
+    "Sandbox browser launch failed to start GPU/renderer; successful isolated browser run required elevated process launch",
+    "Synthetic browser bootstrap initially had a missing brace; corrected and parsed before subsequent runs",
+    "Final preview initially assumed a +1 year variant; fixture actually uses 2031; corrected harness to use its actual year",
+    "Existing postgres-routes harness selected an end marker before its start, so request routes were absent; made source-anchor lookup relative to start and reran 9/9"
+  ]
+}

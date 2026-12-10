@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-10",
+  "scope": "local unlock regression correction and simpler institution form",
+  "observedCause": {
+    "localPort": 8085,
+    "oldMainScriptServedNewHistoryHelperCall": true,
+    "supportingScripts": [
+      {
+        "file": "issuance-policy.js",
+        "before": 404,
+        "after": 200
+      },
+      {
+        "file": "issuance-ui.js",
+        "before": 404,
+        "after": 200
+      }
+    ],
+    "preflightRouteBefore": 404,
+    "privateRecordsBeforeUnauthenticated": 401,
+    "interpretation": "Stale local Node routing plus updated static page/script. Missing correction helper caused private history render failure; the generic catch mislabeled it as private access failure. No evidence of lost private records."
+  },
+  "changes": [
+    "Removed visible mandatory certificate/award reference field",
+    "Generate private internal award key automatically from normal student ID/programme/year; reuse predecessor key for correction",
+    "Make correction helper optional in private history rendering",
+    "Distinguish display failure, rejected signature, expired session, authorisation and connectivity messages",
+    "Restarted only verified local node server.cjs listener PID1268 as PID18344 with same working directory/environment file"
+  ],
+  "runs": [
+    {
+      "evidence": "evaluation-results/issuance-workflow-1796906584980/checks.json",
+      "passed": 21,
+      "sha256": "87ad0da5200218472d2d07e7fb70092cd6c612098cab45df32899bbe19469052"
+    },
+    {
+      "evidence": "evaluation-results/issuance-browser-1796906592421/browser-result.json",
+      "passed": 22,
+      "sha256": "9fa1b9d360a43e90e354eec48e48f9cd20ca6eba6431c2410263ce1f4d31dfab"
+    },
+    {
+      "evidence": "evaluation-results/frontend-hosting-1796906658266/summary.json",
+      "passed": 15,
+      "sha256": "43b99df78de4459a967888561c4edd72861eaf7f5563334d6cc322f729f297e5"
+    },
+    {
+      "evidence": "evaluation-results/api-only-1796906667442/summary.json",
+      "passed": 28,
+      "sha256": "e408c6e8f103a79a4b878f8cfb66e90b1465ac55e6b0c6bf15bad14864269fa1"
+    }
+  ],
+  "localHttpChecks": [
+    {
+      "endpoint": "/api/health",
+      "http": 200,
+      "sha256": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288"
+    },
+    {
+      "endpoint": "/",
+      "http": 200,
+      "sha256": "2d9b233b213f3c8ce2efcc5d8d36a2d497116d76493f354a6a881610810c17e4",
+      "manualAwardFieldPresent": false,
+      "newModuleReferenced": true
+    },
+    {
+      "endpoint": "/issuance-policy.js",
+      "http": 200,
+      "sha256": "6553e69b770865177901986b6c1426d282aa7eb2c7954fbf4b729cb6a4fcee67",
+      "matchesDisk": true
+    },
+    {
+      "endpoint": "/issuance-ui.js",
+      "http": 200,
+      "sha256": "29b6623641f7ec72cbd29cbc21cf5b47a56c0f42f953dc356a9061abc4367424",
+      "matchesDisk": true
+    },
+    {
+      "endpoint": "/scripts.js",
+      "http": 200,
+      "sha256": "7d5539956751459793baac11cb7275f516b991a0d1155d3b8796c64940e5353a",
+      "matchesDisk": true
+    },
+    {
+      "endpoint": "/api/v22/register/records",
+      "http": 401,
+      "privateBodyRead": false
+    },
+    {
+      "endpoint": "/api/v22/register/issuance/preflight",
+      "http": 401,
+      "privateBodyRead": false
+    }
+  ],
+  "sourceHashes": {
+    "scripts.js": "7d5539956751459793baac11cb7275f516b991a0d1155d3b8796c64940e5353a",
+    "issuance-policy.js": "6553e69b770865177901986b6c1426d282aa7eb2c7954fbf4b729cb6a4fcee67",
+    "issuance-service.cjs": "633092c312e0be83a439868441dbb53a3b580507d8284f69d5701d916be82fcd",
+    "issuance-ui.js": "29b6623641f7ec72cbd29cbc21cf5b47a56c0f42f953dc356a9061abc4367424",
+    "index.html": "2d9b233b213f3c8ce2efcc5d8d36a2d497116d76493f354a6a881610810c17e4",
+    "styles.css": "af6504eef3d3fa084ae14de63923fd7074bd91059b5826c7d064b64bbab6d099",
+    "evaluation/issuance-browser.cjs": "97c7813dff687313f3c9b40f9960a8f558a533c86774c750b43b0bc4ad0475bc",
+    "evaluation/issuance-workflow.cjs": "7a92a8fdb00233b7f578e11aca952e4e561e72b737ecce0fbdfa41e32362ca9f",
+    "docs/operations/CORRECTION-WORKFLOW.md": "f18e74b0c3ba3d035f2fc5b602897a3792c2eb5782a14929c7c3c619de5820c6"
+  },
+  "preview": "evaluation-results/issuance-browser-1796906592421/correction-preview.png",
+  "limitations": [
+    "Actual browser Unlock function tested with synthetic authenticated records and simulated chain; real wallet signature/re-unlock awaits user confirmation",
+    "Local server restart clears transient sessions and runs its existing normal derived-inventory sync",
+    "No .env change, private record edit or migration, hosted deployment, blockchain transaction, commit or push"
+  ],
+  "next": "Hard-refresh localhost:8085, connect approved institution wallet on Amoy, approve a new Unlock signature."
+}

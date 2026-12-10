@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-10",
+  "scope": "Live browser demonstration of local app with real public Amoy records; no mocked app/contracts",
+  "navigationFix": "Hash URLs open public lookup before role landing/restoration, preserve previous role/tab preferences and skip automatic wallet reconnect. No-hash registry selection preserved.",
+  "unit": {
+    "file": "evaluation-results/lookup-links-1796916118115/checks.json",
+    "passed": 4,
+    "sha256": "b36a37103fa89aef5d3eba9bc5d677f8ada7743fd89c4761f8d636fa2ee2b699"
+  },
+  "live": {
+    "file": "evaluation-results/live-link-demo-1796915971207/result.json",
+    "passed": 5,
+    "sha256": "1c54f4fbff1449a41edd36ad7c93b9a54561a6b7e49999a91bc59531816a26ba",
+    "originalRevoked": true,
+    "replacementValid": true,
+    "backwardAndForwardNavigationObserved": true,
+    "errors": 0,
+    "rpcMethods": [
+      "eth_chainId",
+      "eth_getCode",
+      "eth_call"
+    ],
+    "allRequestsAllowed": true
+  },
+  "build": {
+    "file": "evaluation-results/frontend-hosting-1796916154810/summary.json",
+    "passed": 15,
+    "sha256": "ffea234238458e16aed998b85ba80035b26470b388a74ebbeadb0978af4039f6"
+  },
+  "sourceHashes": {
+    "scripts.js": "57709a9bb319e3c27190b890fe814397ede7a46dc1f22bfae34f3fb0bd3f6f15",
+    "evaluation/lookup-links.cjs": "b867acfa5b4d1aa263a813fe1c280c3705ecd8e27db0fc1ee81699f49fd4b324",
+    "evaluation/live-link-demo.cjs": "2963d4379d15048a7bbb0b92b497501165f2ed5b22c54efb22f1e27ff1a002ae",
+    "docs/operations/CORRECTION-WORKFLOW.md": "273ad50f54b58085c3eab8102fb225d8006b4fb168e274d4dcc9575bc2bd4cbc"
+  },
+  "userDemo": "Requested original and valid replacement URLs in default browser as explicitly requested. Actual clean-browser navigation was independently observed before this.",
+  "limitations": [
+    "Local app reads real Amoy; public hosted Pages release unchanged",
+    "No PDF selected: result is valid record/document not checked, no document or holder authentication claim",
+    "Normal no-hash registry selection was restored after the live demo; linked lookup path unchanged and unit/build checks rerun",
+    "No private-register data, wallet connection/signature, transaction, contract/RPC/environment/schema change, hosted deployment, commit or push"
+  ],
+  "evidenceImages": [
+    "evaluation-results/live-link-demo-1796915971207/original.png",
+    "evaluation-results/live-link-demo-1796915971207/replacement.png"
+  ]
+}

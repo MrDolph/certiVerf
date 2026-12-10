@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-10",
+  "status": "implemented/tested and loaded into local server; hosted publication pending",
+  "userObservation": "Screenshots show a classification correction with that field not checked from the PDF, plus two revoked historical rows. Recorded as user-supplied browser evidence; no independent private-row or live chain audit.",
+  "cause": "Preflight incorrectly required every correction to change the PDF hash. Existing independent revoked copies could then hit ordinary duplicate checks.",
+  "changes": [
+    "Permit same-PDF correction/reissue of an explicitly selected predecessor; printed conflict and manual-review controls retained",
+    "Verify scoped stored records against chain commitments before classifying historical copies",
+    "During explicit correction only, ignore already-revoked independent copies matching predecessor name/matric/programme/year; preserve all history and link only the selected predecessor",
+    "Block independently active same-award copies and unrelated same-PDF reuse; retain normal new-issuance duplicate checks and latest-predecessor validation"
+  ],
+  "runs": [
+    {
+      "file": "evaluation-results/issuance-workflow-1796909718784/checks.json",
+      "passed": 24,
+      "sha256": "42a282d75f740ea83aed224569b7cc10567af43b5ebbd523746e8a31177ca60c"
+    },
+    {
+      "file": "evaluation-results/issuance-browser-1796909495797/browser-result.json",
+      "passed": 36,
+      "sha256": "e60d6a30074704b9ae4c027f932a09499cf1af79324d1f821beb88a41ef5b341"
+    },
+    {
+      "file": "evaluation-results/frontend-hosting-1796909623269/summary.json",
+      "passed": 15,
+      "sha256": "3450ecd4b51997cc3cb22479d8ec8cc15d2e3af7addba4918a6265315d238c05"
+    },
+    {
+      "file": "evaluation-results/f5-academic-isolated-2026-12-10T13-33-43-603Z/summary.json",
+      "passed": 7,
+      "sha256": "97b76d87fc8255867beee59702c048d91ec3fcabeb8736a02f08f53446fd5c75"
+    }
+  ],
+  "isolatedPassed": 82,
+  "localHttp": {
+    "file": "evaluation-results/same-pdf-local-http-20261210.json",
+    "checks": [
+      {
+        "url": "/api/health",
+        "http": 200,
+        "sha256": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288"
+      },
+      {
+        "url": "/",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "9f26cf2a885f37bf4cdb0af364474fad16ab2927b5af3b216b2beec0a84d2f70"
+      },
+      {
+        "url": "/scripts.js",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "f77e26361474b467318511ddde519fc987e3cbe53a41a92965acda2de552c645"
+      },
+      {
+        "url": "/issuance-ui.js",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "eac6461672a3950684795d2af67badeb204c023ccf31823b13c5fac1ccbb1573"
+      },
+      {
+        "url": "/issuance-policy.js",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "e3adbf8ba03d78199600cd5dfbc023a817f8bf7adaca74b57d40a2293e3ead25"
+      },
+      {
+        "url": "/api/v22/register/records",
+        "http": 401,
+        "privateBodyRead": false
+      },
+      {
+        "url": "/api/v22/register/issuance/preflight",
+        "http": 401,
+        "privateBodyRead": false
+      }
+    ],
+    "sha256": "e785793f5856d701121d5fab45bf3d458f1676e934c6460bdb436e13ccd1480e"
+  },
+  "restart": {
+    "previousPid": 18344,
+    "newPid": 5496,
+    "evidenceDirectory": "evaluation-results/same-pdf-server-refresh-20261210-143419",
+    "workspace": "C:/DevCorner/certiverf",
+    "existingEnvRetained": true
+  },
+  "sourceHashes": {
+    "issuance-service.cjs": "4f5afc2f70055ac8e2c692d9cc9919fcf534259f92fa8b6eda878015f2648eb4",
+    "issuance-policy.js": "e3adbf8ba03d78199600cd5dfbc023a817f8bf7adaca74b57d40a2293e3ead25",
+    "issuance-ui.js": "eac6461672a3950684795d2af67badeb204c023ccf31823b13c5fac1ccbb1573",
+    "index.html": "9f26cf2a885f37bf4cdb0af364474fad16ab2927b5af3b216b2beec0a84d2f70",
+    "evaluation/issuance-workflow.cjs": "efc5014dde7e2f2ec9337eab4144b51347f0646b718582fcdcbd667196ca10fd",
+    "evaluation/issuance-browser.cjs": "aef20a5d9b736a57c00de2a77d6f74d505bc59230e8e5a315bc6bb940b36e1c9",
+    "docs/operations/CORRECTION-WORKFLOW.md": "5a9868b6e11d1cf72dd5a73d6b7679db17e4b41ade534ce09dce5d6f2a93e0c6"
+  },
+  "limitations": [
+    "Browser uses actual handlers and PDFs but simulates wallet/chain/Pinata/register; real-account reissue awaits user action",
+    "Existing records were not merged, deleted or retrospectively linked",
+    "Local restart clears transient sessions and can run existing derived-inventory sync",
+    "No .env/RPC/address/contract/schema changes, private-record edit/migration, hosted deployment, blockchain transaction, commit or push"
+  ],
+  "next": "Hard-refresh local app, unlock, choose the appropriate most recent revoked row, confirm intended metadata and PDF, then explicitly approve any desired replacement transaction."
+}

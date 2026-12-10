@@ -3,7 +3,7 @@
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
-const publicFiles = ['index.html', 'styles.css', 'scripts.js', 'nuc-v22.js', 'certiverf-v2_2-config.js', 'deployment-config.js', 'frontend-transport.js', 'decrypt-v22.html', 'certiverf-v2_2-style.css', 'phase3/verify-presented-pdf.html', 'phase3/pdf-integrity.js'];
+const publicFiles = ['index.html', 'issuance-policy.js', 'issuance-ui.js', 'styles.css', 'scripts.js', 'nuc-v22.js', 'certiverf-v2_2-config.js', 'deployment-config.js', 'frontend-transport.js', 'decrypt-v22.html', 'certiverf-v2_2-style.css', 'phase3/verify-presented-pdf.html', 'phase3/pdf-integrity.js'];
 const assets = {
   'tesseract.min.js': 'tesseract.js/dist/tesseract.min.js',
   'worker.min.js': 'tesseract.js/dist/worker.min.js',

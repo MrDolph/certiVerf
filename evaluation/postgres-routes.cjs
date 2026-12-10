@@ -25,7 +25,7 @@ async function main() {
     academicNormalize: value => value.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase(),
     express: { json: () => () => {} }, app: { use: () => {}, post: (url, middleware, handler) => { routes[url] = handler; } } };
   vm.createContext(context);
-  const load = (start, end) => vm.runInContext(source.slice(source.indexOf(start), source.indexOf(end)), context);
+  const load = (start, end) => { const a=source.indexOf(start), b=source.indexOf(end,a); if(a<0||b<=a)throw Error('Route source anchors missing'); return vm.runInContext(source.slice(a,b),context); };
   load('const academicGrants=new Map();', "app.use(['/api/v22/register/academic-grant'");
   load("app.post('/api/v22/academic-compare'", '// Stage 7B.4.1C.2:');
   load('const cvReqHash=', "app.use('/api',");

@@ -1,4 +1,5 @@
 'use strict';
+const { referenceFields } = require('./issuance-policy.js');
 // Optional hosted persistence. Nothing connects merely by requiring this module.
 const crypto = require('node:crypto');
 
@@ -106,12 +107,12 @@ async function openPostgresStorage({ connectionString = process.env.DATABASE_URL
   }
   async function save(s, r) { return put('record', certificateOf(r), scopeOf(s), recordData(r), { create: true }); }
   async function saveReference(s, r) {
-    const data = Object.fromEntries(['encryptedCid', 'ciphertextHash', 'salt', 'docHash'].map(k => [k, r[k]]));
+    const data = Object.fromEntries(referenceFields.filter(k => r[k] !== undefined).map(k => [k, r[k]]));
     if (!await put('reference', certificateOf(r), scopeOf(s), data)) throw Error('Reference belongs to another institution');
   }
   async function saveBundle(s, r) {
     const scope = scopeOf(s), id = certificateOf(r), data = recordData(r);
-    const reference = Object.fromEntries(['encryptedCid', 'ciphertextHash', 'salt', 'docHash'].map(k => [k, r[k]]));
+    const reference = Object.fromEntries(referenceFields.filter(k => r[k] !== undefined).map(k => [k, r[k]]));
     return transaction(async tx => {
       const result = await tx("INSERT INTO cv_documents(kind,id,scope,iv,tag,ciphertext) VALUES('record',$1,$2,$3,$4,$5) ON CONFLICT(kind,id) DO NOTHING RETURNING id", [id, scope, ...encode('record', id, scope, data)]);
       if (!result.rows.length) {

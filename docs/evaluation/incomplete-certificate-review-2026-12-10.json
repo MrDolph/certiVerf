@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-10",
+  "status": "implemented; current local server serves updated files; hosted publication pending",
+  "rules": {
+    "matched": "Recognised detail agrees with form",
+    "notChecked": "Not found or unreadable; no claim of proven absence",
+    "reviewRequired": "Uncertain extraction, including low-confidence OCR-only fields",
+    "mismatch": "Recognised contradiction blocks issuance and correction revocation preparation"
+  },
+  "review": "Existing checkbox explicitly names unchecked/uncertain fields; prior generic tick cleared when new review needed. Consent bound to current File identity, wallet, form snapshot and comparison outcomes. Clear on file/form/account change. No new input field.",
+  "extraction": "Valid PDFs may proceed with missing/unreadable fields after institution review; OCR failure preserves text-layer claims/conflicts. Invalid/password-protected/oversized/over-five-page PDFs remain rejected by source guards; tests cover invalid PDF. Extraction cached in memory per immutable File, never consent.",
+  "results": "Issuance success reports automatic match count separately from institution review count.",
+  "runs": [
+    {
+      "file": "evaluation-results/issuance-workflow-1796907903999/checks.json",
+      "sha256": "f7a39ef133467d30fcb48b4ba9cb189cb0eba9959e54e9f9f5311c7cd52df277",
+      "passed": 22
+    },
+    {
+      "file": "evaluation-results/issuance-browser-1796908108502/browser-result.json",
+      "sha256": "43c837c4fa5f27ec1106300ee687d0aa78eb70b8010f512ebb7783d3827a3354",
+      "passed": 35
+    },
+    {
+      "file": "evaluation-results/frontend-hosting-1796908161241/summary.json",
+      "sha256": "a19939221491376b608662790dd56a4a089388e4c92612db4ca6f996cccdc3f9",
+      "passed": 15
+    }
+  ],
+  "isolatedChecks": 72,
+  "localHttp": {
+    "file": "evaluation-results/incomplete-pdf-local-http-20261210.json",
+    "sha256": "1f836bdc2d36c6d5f9fdd9e1b82440811077b471a3b4e9b22f62ae046f10e1fd",
+    "checks": [
+      {
+        "url": "/",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "e7b7e5f90f8cdeb67e074c1829ec8b7c17c1cec9490f7a4d3ef635f426bce2cb"
+      },
+      {
+        "url": "/scripts.js",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "f77e26361474b467318511ddde519fc987e3cbe53a41a92965acda2de552c645"
+      },
+      {
+        "url": "/issuance-ui.js",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "8d7eab4a1867b09e9c87b78722f989a1d1c497a517f41df30b153679fe346409"
+      },
+      {
+        "url": "/issuance-policy.js",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "261c411f9ebc3907a33ecbd5bbe3614901c76b02ce78be9cc86aab74f6b4eb28"
+      }
+    ]
+  },
+  "sourceHashes": {
+    "issuance-policy.js": "261c411f9ebc3907a33ecbd5bbe3614901c76b02ce78be9cc86aab74f6b4eb28",
+    "issuance-ui.js": "8d7eab4a1867b09e9c87b78722f989a1d1c497a517f41df30b153679fe346409",
+    "scripts.js": "f77e26361474b467318511ddde519fc987e3cbe53a41a92965acda2de552c645",
+    "index.html": "e7b7e5f90f8cdeb67e074c1829ec8b7c17c1cec9490f7a4d3ef635f426bce2cb",
+    "evaluation/issuance-workflow.cjs": "c9d8e639eef8d3dfc7dfa117c69c43224cd4203840750fffd8d15d873287fd2c",
+    "evaluation/issuance-browser.cjs": "67cf6cac05b54ec9357f8c497e09a13c242dc56f5e266859f47d631eddb2bab9",
+    "docs/operations/CORRECTION-WORKFLOW.md": "caa9e0bcd3302cb104e875b3027bdcd221b95ec292897ca3cb0e7feb582393d3"
+  },
+  "preview": "evaluation-results/issuance-browser-1796908108502/correction-preview.png",
+  "limitations": [
+    "Browser uses real synthetic PDF.js/OCR and actual handlers, but simulates wallet/chain/Pinata/register writes",
+    "Low-confidence OCR decision also tested with controlled extractor output; OCR unavailability tested by rejecting synthetic worker creation",
+    "Institution review is a client-side acknowledgement, not an independently verified or chain/backend-stored attestation",
+    "Form academic metadata still supplied from institution-authorised records; public academic comparison does not establish that each field was printed on the PDF",
+    "No blockchain transaction, hosted deployment, backend/schema/contract/address/environment/RPC change, real private-record access/migration, commit or push",
+    "Earlier 31-case browser run passed before adding the four final correction/OCR-failure/invalid-PDF checks; final augmented browser suite passed35"
+  ]
+}

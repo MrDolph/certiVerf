@@ -1,4 +1,5 @@
 'use strict';
+const { referenceFields } = require('./issuance-policy.js');
 const { DatabaseSync } = require('node:sqlite');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -21,7 +22,7 @@ function openPrivateRegister({
     const a = [...scope(s), ...identity(r)];
     const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv);
     c.setAAD(Buffer.from(JSON.stringify(['certiverf-storage-v1', ...a])));
-    const bytes = Buffer.concat([c.update(JSON.stringify({ encryptedCid: r.encryptedCid, ciphertextHash: r.ciphertextHash, salt: r.salt, docHash: r.docHash }), 'utf8'), c.final()]);
+    const bytes = Buffer.concat([c.update(JSON.stringify(Object.fromEntries(referenceFields.filter(k => r[k] !== undefined).map(k => [k,r[k]]))), 'utf8'), c.final()]);
     db.prepare('INSERT INTO storage_references VALUES (?,?,?,?,?,?,?) ON CONFLICT(certificate_registry,certificate_id) DO UPDATE SET iv=excluded.iv,tag=excluded.tag,ciphertext=excluded.ciphertext WHERE institution_registry=excluded.institution_registry AND institution_id=excluded.institution_id').run(...a, iv, c.getAuthTag(), bytes);
   }
   function references() {

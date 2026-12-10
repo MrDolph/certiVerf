@@ -7,6 +7,8 @@ const express = require('express');
 const multer = require('multer');
 const { ethers } = require('ethers');
 const crypto = require('node:crypto');
+const issuancePolicy = require('./issuance-policy.js');
+const { createIssuanceService, mountIssuanceRoutes } = require('./issuance-service.cjs');
 const path = require('node:path');
 const fs = require('node:fs');
 const { appendInventory, getInstitution, safeFileName, setDurableStorage } = require('./storage-inventory.cjs');
@@ -385,14 +387,18 @@ app.get('/api/v22/register/records', async (req, res) => {
 // Stage 3: accept only commitment-verified academic metadata, never PDF keys.
 const privateCertificates = new ethers.Contract(config.active.certificateRegistry, [
   'function registry() view returns (address)',
+  'function latestByInstitutionAndLogicalId(uint256,bytes32) view returns (bytes32)',
   'function verifyCertificate(bytes32 certificateId) view returns ((address originalIssuer,uint256 institutionId,bytes32 identityCommitment,bytes32 metadataCommitment,bytes32 docHash,bytes32 logicalId,bytes32 supersedes,uint64 issuedAt,uint64 revokedAt,bool revoked,bytes32 revocationReasonCommitment) record,bool currentlyValid,uint8 status)'
 ], provider);
+const issuanceService = createIssuanceService({ ethers, certificates: privateCertificates, storage: () => privateRegister, certificateRegistry: config.active.certificateRegistry, keyHex: process.env.CERTIVERF_RECORD_KEY });
+mountIssuanceRoutes(app, { express, sessions: privateSessions, privateScope, service: () => issuanceService, registryMatches: async scope => (await privateCertificates.registry()).toLowerCase() === scope.institutionRegistry });
 app.post('/api/v22/register/records', express.json({ limit: '16kb' }), async (req, res) => {
   const token = /^Bearer ([0-9a-f]{64})$/.exec(req.get('authorization') || '')?.[1];
   const session = privateSessions.get(token);
   if (!session || session.expires <= Date.now()) return res.sendStatus(401);
   const r = req.body;
   const fields = ['studentName', 'studentId', 'programme', 'degreeClass', 'completionYear', 'email', 'encryptedCid', 'ciphertextHash', 'salt', 'docHash', 'certificateId', 'certificateRegistry'];
+  if (r?.commitmentVersion === 'abi-v2') fields.push(...issuancePolicy.extra);
   if (!r || Array.isArray(r) || Object.keys(r).length !== fields.length || fields.some(f => typeof r[f] !== 'string' || r[f].length > 1024)) return res.sendStatus(400);
   if (fields.slice(0, 5).some(f => !r[f].trim()) || !/^\d{4}$/.test(r.completionYear) || !r.encryptedCid || !['ciphertextHash', 'salt', 'docHash', 'certificateId'].every(f => /^0x[0-9a-fA-F]{64}$/.test(r[f])) || r.certificateRegistry.toLowerCase() !== config.active.certificateRegistry.toLowerCase()) return res.sendStatus(400);
   try {
@@ -404,10 +410,7 @@ app.post('/api/v22/register/records', express.json({ limit: '16kb' }), async (re
     catch (e) { if (e.code === 'CALL_EXCEPTION') return res.sendStatus(404); throw e; }
     const c = result.record;
     if (String(c.institutionId) !== scope.institutionId) return res.sendStatus(403);
-    const identity = ethers.keccak256(ethers.solidityPacked(['string', 'string', 'bytes32'], [r.studentName, r.studentId, r.salt]));
-    const logical = ethers.keccak256(ethers.solidityPacked(['string', 'string', 'bytes32'], [r.studentId, r.completionYear, r.salt]));
-    const metadata = ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(['string', 'string', 'string', 'string', 'string', 'bytes32', 'bytes32'], [r.programme, r.degreeClass, r.completionYear, r.email, r.encryptedCid, r.ciphertextHash, r.salt]));
-    if (identity !== c.identityCommitment || logical !== c.logicalId || metadata !== c.metadataCommitment || r.docHash.toLowerCase() !== c.docHash.toLowerCase()) return res.status(422).json({ error: 'Metadata does not match blockchain commitments.' });
+    if (!issuancePolicy.matches(r, c, ethers) || !await issuanceService.validLogical(scope, r, c)) return res.status(422).json({ error: 'Metadata does not match blockchain commitments.' });
     const current = await privateScope(session.wallet);
     if (!current || current.institutionId !== scope.institutionId || current.institutionRegistry !== scope.institutionRegistry) return res.sendStatus(403);
     if (session.expires <= Date.now() || privateSessions.get(token) !== session) return res.sendStatus(401);
@@ -630,9 +633,7 @@ async function academicReference(id,scope){
   const r=await privateRegister.verificationRecord(scope,{certificateRegistry:config.active.certificateRegistry,certificateId:id});
   if(!r||!academicId(r.salt)||!academicId(r.docHash))return null;
   const c=v.record;
-  if(ethers.keccak256(ethers.solidityPacked(['string','string','bytes32'],[r.studentName,r.studentId,r.salt]))!==c.identityCommitment||
-     ethers.keccak256(ethers.solidityPacked(['string','string','bytes32'],[r.studentId,r.completionYear,r.salt]))!==c.logicalId||
-     ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(['string','string','string','string','string','bytes32','bytes32'],[r.programme,r.degreeClass,r.completionYear,r.email,r.encryptedCid,r.ciphertextHash,r.salt]))!==c.metadataCommitment||r.docHash.toLowerCase()!==c.docHash.toLowerCase())return null;
+  if(!issuancePolicy.matches(r,c,ethers))return null;
   return r;
 }
 app.post('/api/v22/register/academic-grant',express.json({limit:'2kb'}),async(req,res)=>{
@@ -738,7 +739,7 @@ const frontendSetting = process.env.CERTIVERF_SERVE_FRONTEND ?? 'true';
 if (!['true', 'false'].includes(frontendSetting)) throw Error('Invalid frontend serving setting');
 if (frontendSetting === 'true') {
   // Explicit public allowlist: never serve the repository root.
-  for (const file of ['index.html', 'scripts.js', 'styles.css', 'deployment-config.js', 'frontend-transport.js', 'certiverf-v2_2-config.js', 'nuc-v22.js', 'decrypt-v22.html', 'certiverf-v2_2-style.css', 'phase3/verify-presented-pdf.html', 'phase3/pdf-integrity.js']) {
+  for (const file of ['index.html', 'issuance-policy.js', 'issuance-ui.js', 'scripts.js', 'styles.css', 'deployment-config.js', 'frontend-transport.js', 'certiverf-v2_2-config.js', 'nuc-v22.js', 'decrypt-v22.html', 'certiverf-v2_2-style.css', 'phase3/verify-presented-pdf.html', 'phase3/pdf-integrity.js']) {
     app.get('/' + file, (req, res) => res.sendFile(path.join(__dirname, file)));
   }
   // OCR: exact public asset allowlist, never expose node_modules wholesale.

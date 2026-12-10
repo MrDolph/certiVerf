@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-10",
+  "status": "fee omission fixed/tested and current local scripts served; real-wallet acceptance pending",
+  "observation": "User supplied RPC rejection: priority tip1500000000wei below node minimum25000000000wei; eth_sendTransaction payload omitted fee caps. No transaction hash/receipt supplied.",
+  "cause": "V2.2 issue handler set gasLimit but omitted maxPriorityFeePerGas/maxFeePerGas.",
+  "implementation": [
+    "Read current fee data/base fee through existing Amoy RPC proxy; buffer max(current priority recommendation,observed25gwei minimum) by20%",
+    "Maximum cap covers2xbase+priority and higher recommended total/gasPrice values",
+    "Check fees before encrypted upload and refresh before gas estimation/submission; explicitly pass both caps to ethers/MetaMask",
+    "Fail closed on unavailable base/fee data; no write retry or nonce reset",
+    "Plain-text bounded issuance error messages and wrapping status layout"
+  ],
+  "runs": [
+    {
+      "file": "evaluation-results/issuance-fees-1796910760184/checks.json",
+      "passed": 11,
+      "sha256": "3e38055728d38a9c5aa1720393762806256ca89df56da580ee3c96bc1ee7e863"
+    },
+    {
+      "file": "evaluation-results/issuance-browser-1796910704381/browser-result.json",
+      "passed": 40,
+      "sha256": "50f25ba8914c0effcee163f59d7cdb1b593db7cc0e4cb8edcbc83b403f2e4f7b"
+    },
+    {
+      "file": "evaluation-results/frontend-hosting-1796910764766/summary.json",
+      "passed": 15,
+      "sha256": "2dd05a3f4fbfa7986226776825d4cde7a15ac17dde8b9f84621d9bfa4558906a"
+    }
+  ],
+  "isolatedPassed": 66,
+  "liveReadOnly": {
+    "file": "evaluation-results/issuance-fees-readonly-20261210.json",
+    "sha256": "1b0b4d9b1411e1e5f37f9afdc7246c8136e5730c25a98e10919c4476d280e808",
+    "observation": {
+      "date": "2026-12-10T13:51:14.889Z",
+      "scope": "Read-only current Amoy fee estimate through existing local RPC proxy; no wallet/transaction request",
+      "chainId": "80002",
+      "maxPriorityFeePerGas": "48000000000",
+      "maxFeePerGas": "108000000000",
+      "priorityGwei": "48.0",
+      "maxFeeGwei": "108.0",
+      "aboveUserObservedMinimum": true,
+      "sourceSha256": "c81c2284f3aee8f8fea8692fcd9a9cacf3357a0284d4037e604b035e5bff8c9b"
+    },
+    "limitations": "Transient fee snapshot, not a submitted/accepted transaction"
+  },
+  "localHttp": {
+    "file": "evaluation-results/issuance-fees-local-http-20261210.json",
+    "checks": [
+      {
+        "url": "/scripts.js",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "0841f8fe1fd0a5e23e8a8948099e62021f7f5bb0847dc9402276b8f4b429fdce"
+      },
+      {
+        "url": "/issuance-ui.js",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "c81c2284f3aee8f8fea8692fcd9a9cacf3357a0284d4037e604b035e5bff8c9b"
+      },
+      {
+        "url": "/styles.css",
+        "http": 200,
+        "matchesDisk": true,
+        "sha256": "5f0393a83ccd4b0f343c3ea5adc0e1b854bae176edf4e6750c6866b0a99b23d7"
+      }
+    ]
+  },
+  "sourceHashes": {
+    "scripts.js": "0841f8fe1fd0a5e23e8a8948099e62021f7f5bb0847dc9402276b8f4b429fdce",
+    "issuance-ui.js": "c81c2284f3aee8f8fea8692fcd9a9cacf3357a0284d4037e604b035e5bff8c9b",
+    "styles.css": "5f0393a83ccd4b0f343c3ea5adc0e1b854bae176edf4e6750c6866b0a99b23d7",
+    "evaluation/issuance-fees.cjs": "fa69e275cbe37a9e9a758eb954b26b8f41affec558757cf24b0b3ce752905fc5",
+    "evaluation/issuance-browser.cjs": "543b35aef8b17dbeae9d2568add6c57c6b1950a8c4b02d23addd86aa851e4246",
+    "docs/operations/CORRECTION-WORKFLOW.md": "8545c6f37c99d3bd6a1508c3973a87b2e3d679d5ec5bde8ef8c1d3034c19d1b8"
+  },
+  "reference": {
+    "title": "Polygon transaction-underpriced guidance",
+    "url": "https://support.polygon.technology/support/solutions/articles/82000906165-how-to-resolve-the-transaction-underpriced-error-",
+    "relevance": "Current estimates, fee buffers, estimated gas limit; no runtime Gas Station or provider change added"
+  },
+  "diagnostic": "First browser run stopped on transient EBUSY reading DevToolsActivePort; harness now waits for a readable startup file. Final browser40/40 passed; this is browser startup retry only, never transaction retry.",
+  "limitations": [
+    "Browser wallet/chain/Pinata/register simulated; real ethers signer wire payload checked with an EIP1193 stub",
+    "Harness/installed ethers6.17; user page reports CDN ethers6.7. Explicit fee-override interface remains the same, but no live MetaMask transaction test performed",
+    "Observed25gwei floor is node policy evidence, not a permanent network guarantee; higher future requirements may still reject",
+    "Prior upload/recovery files retained; no existing pin deletion",
+    "Other V1/governance fee settings unchanged",
+    "No backend/schema/contract/address/RPC/environment change, private-record edit/migration, local restart, hosted deployment, blockchain transaction, commit or push"
+  ],
+  "next": "Hard-refresh local page, check MetaMask Activity for pending/unknown transactions, then user may approve a fresh replacement request with explicit fees."
+}
