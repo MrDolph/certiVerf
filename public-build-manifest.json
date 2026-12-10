@@ -20,18 +20,28 @@
     },
     {
       "name": "v22/index.html",
-      "bytes": 31145,
-      "sha256": "88b6875d2cd655faace420bc66f7cc045e3098d02e5deac7ac65d63c24d82e5d"
+      "bytes": 33426,
+      "sha256": "9f26cf2a885f37bf4cdb0af364474fad16ab2927b5af3b216b2beec0a84d2f70"
+    },
+    {
+      "name": "v22/issuance-policy.js",
+      "bytes": 5360,
+      "sha256": "e3adbf8ba03d78199600cd5dfbc023a817f8bf7adaca74b57d40a2293e3ead25"
+    },
+    {
+      "name": "v22/issuance-ui.js",
+      "bytes": 18312,
+      "sha256": "3c03e3988eb866e80eede12e2745b9d1559966f3025f5a40cbc4b4b809296853"
     },
     {
       "name": "v22/styles.css",
-      "bytes": 34195,
-      "sha256": "4a9b995691e6a512a808b67c97383ce26a6d3c2b87d392024bb95d27dc29ec35"
+      "bytes": 34781,
+      "sha256": "5f0393a83ccd4b0f343c3ea5adc0e1b854bae176edf4e6750c6866b0a99b23d7"
     },
     {
       "name": "v22/scripts.js",
-      "bytes": 138384,
-      "sha256": "17a17376ffc7d3f5c97418bb92f33895c384cf3a0fa3710506aa32dd1872f64d"
+      "bytes": 148678,
+      "sha256": "57709a9bb319e3c27190b890fe814397ede7a46dc1f22bfae34f3fb0bd3f6f15"
     },
     {
       "name": "v22/nuc-v22.js",

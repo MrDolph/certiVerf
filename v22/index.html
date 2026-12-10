@@ -286,6 +286,15 @@
               </select>
               <div class="hint" id="issueVersionHint">V2.2 encrypts the PDF locally. Save the private recovery record.</div>
             </div>
+            <div id="cvCorrectionPanel" class="cv-correction" hidden>
+              <h3>Correct/reissue an existing certificate</h3>
+              <p>The old record remains Revoked. A new Valid record will link back to it; the old record is never overwritten.</p>
+              <p>You may reuse the PDF if it already represents the award correctly. Correct any wrong printed details before using it.</p>
+              <p>Original certificate: <span id="cvCorrectionOriginal" style="overflow-wrap:anywhere"></span></p>
+              <p id="cvCorrectionState"></p>
+              <button id="cvCorrectionRevoke" type="button" class="btn btn-ghost" onclick="cvCorrectionRevoke()">Step 1: prepare original revocation</button>
+              <button type="button" class="btn btn-ghost" onclick="cvCorrectionClear()">Cancel correction / new credential</button>
+            </div>
             <div class="fg">
               <div class="field"><label for="stuSurname">Surname <span class="req">*</span></label><input
                   id="stuSurname" type="text" autocomplete="family-name" /></div>
@@ -330,6 +339,12 @@
               </div>
             </div>
             <div class="divider"></div>
+            <div id="cvIssueChecks">
+              <button type="button" class="btn btn-ghost" onclick="cvCheckIssuePdf().catch(e=>setSt('issueSt','error',e.message))">Check PDF against details</button>
+              <p id="cvIssuePdfStatus" role="status"></p>
+              <label><input type="checkbox" id="cvIssueReviewed" /> <span id="cvIssueReviewText">I have reviewed the selected PDF and confirm these details belong to this graduate and award.</span></label>
+              <p class="hint">Certificates may omit some details. Confirm missing or unreadable details from your institution’s records. Recognised contradictions must be resolved. The institution remains responsible for the award and graduate identity.</p>
+            </div>
             <button class="btn btn-green" id="issueBtn" onclick="doIssue()">🔗 Issue Certificate on Blockchain</button>
             <div class="tx-st" id="issueSt"></div>
             <div id="issueResult" style="display:none">
@@ -553,7 +568,9 @@
   <script src="deployment-config.js"></script>
   <script src="frontend-transport.js"></script>
   <script src="certiverf-v2_2-config.js"></script>
+  <script src="issuance-policy.js"></script>
   <script class="src" src="scripts.js"></script>
+  <script src="issuance-ui.js"></script>
   <script src="nuc-v22.js"></script>
 </body>
 

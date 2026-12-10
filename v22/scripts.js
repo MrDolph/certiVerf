@@ -166,8 +166,26 @@ if (window.ethereum) {
     window.ethereum.on("chainChanged", () => { window.location.reload(); });
 }
 
-// SINGLE load event listener — tab restore happens FIRST before any async work
+async function cvOpenRequestedLookup(search = window.location.search) {
+    const params=new URLSearchParams(search),hash=params.get('hash');
+    if(!hash)return false;
+    // Public record links take precedence over a remembered institution tab.
+    // Preserve role/tab preferences and never reconnect a wallet for a lookup.
+    const previousTab=sessionStorage.getItem('activeTab');
+    switchTab('verify');
+    if(previousTab===null)sessionStorage.removeItem('activeTab');else sessionStorage.setItem('activeTab',previousTab);
+    document.getElementById('landingScreen').style.display='none';
+    document.body.classList.remove('tab-loading');
+    document.getElementById('changeRoleBtn').classList.add('show');
+    cv22SelectVersion(params.get('version')==='v2.2'?'v2.2':'v1');
+    document.getElementById('verifyHash').value=hash;
+    await runVerify();
+    return true;
+}
+// A public deep link opens verification before role restoration or wallet work.
 window.addEventListener("load", async () => {
+
+    if(await cvOpenRequestedLookup())return;
 
     // Check if user has already chosen a role — skip landing if so
     const selectedRole = sessionStorage.getItem("selectedRole");
@@ -189,15 +207,9 @@ window.addEventListener("load", async () => {
         return;
     }
 
-    // URL hash auto-verify
+    // Preserve normal (non-link) registry selection behaviour.
     const requestedVersion = new URLSearchParams(window.location.search).get("version");
     cv22SelectVersion(requestedVersion === "v2.2" ? "v2.2" : "v1");
-    const p = new URLSearchParams(window.location.search);
-    const h = p.get("hash");
-    if (h) {
-        document.getElementById("verifyHash").value = h;
-        runVerify();
-    }
 
     // FIX 2: Only auto-reconnect if user has NOT explicitly disconnected
     if (window.ethereum && !sessionStorage.getItem("walletDisconnected")) {
@@ -463,6 +475,7 @@ const CV22_REG_ABI = ['function isActiveIssuer(address) view returns (bool)', 'f
 const CV22_CERT_ABI = ['function issueCertificate(bytes32,bytes32,bytes32,bytes32,bytes32) returns (bytes32)', 'event CertificateIssued(bytes32 indexed certificateId,bytes32 indexed logicalId,uint256 indexed institutionId,address issuer,bytes32 docHash,bytes32 metadataCommitment)'];
 function cvIssueVersionChanged() {
     const v = document.getElementById('issueVersion').value;
+    for (const id of ['cvIssueChecks']) { const el=document.getElementById(id); if(el)el.hidden=v!=='v2.2'; }
     document.getElementById('issueVersionHint').textContent = v === 'v2.2'
         ? 'V2.2 encrypts the PDF locally. Save the private recovery record.'
         : 'V1 stores graduate details on-chain and uploads the PDF to IPFS. Only use test data.';
@@ -521,6 +534,7 @@ async function cvSaveInstitutionRecord(record, wallet, issuingSigner) {
     const { token } = await session.json();
     await ensureWallet();
     const fields = ['studentName', 'studentId', 'programme', 'degreeClass', 'completionYear', 'email', 'encryptedCid', 'ciphertextHash', 'salt', 'docHash', 'certificateId', 'certificateRegistry'];
+    if (record.commitmentVersion === 'abi-v2') fields.push(...CVIssuancePolicy.extra);
     const payload = Object.fromEntries(fields.map(f => [f, record[f]]));
     const response = await post('records', payload, token);
     if (!response.ok) throw Error('Private register save failed: HTTP '+response.status);
@@ -545,6 +559,7 @@ async function cvImportPrivateRecord(file, status) {
         throw Error('Certificate belongs to a different registry');
     }
     const fields = ['studentName','studentId','programme','degreeClass','completionYear','email','encryptedCid','ciphertextHash','salt','docHash','certificateId','certificateRegistry'];
+    if (record.commitmentVersion === 'abi-v2') fields.push(...CVIssuancePolicy.extra);
     if (fields.some(f => typeof record[f] !== 'string' || record[f].length > 1024)) throw Error('Missing or invalid academic metadata');
     const metadata = Object.fromEntries(fields.map(f => [f,record[f]]));
     record = null;
@@ -577,14 +592,18 @@ async function cvIssueV22() {
     const student = cvStudentNames();
     if (!student.surname || !student.firstName) { setSt('issueSt', 'error', 'Enter surname and first name.'); return; }
     const btn = document.getElementById('issueBtn');
-    if (btn.disabled) return;
+    if (btn.disabled || cvIssuanceBusy) return;
     const get = id => document.getElementById(id).value.trim();
     const name = get('stuName'), id = get('stuId'), prog = get('stuProg'), cls = get('stuClass'), year = get('stuYear'), email = get('stuEmail');
     const pdf = document.getElementById('certPdf').files[0];
     if (!name || !id || !prog || !cls || !/^\d{4}$/.test(year) || !pdf) { setSt('issueSt', 'error', 'Complete all required fields and select a PDF.'); return; }
     if (!signer || !userAddress) { setSt('issueSt', 'error', 'Connect an approved institution wallet.'); return; }
-    btn.disabled = true;
+    if (!document.getElementById('cvIssueReviewed').checked) return setSt('issueSt','error','Review the PDF and tick the confirmation before issuing.');
+    btn.disabled = true; cvIssuanceBusy = true;
     const issuingWallet = userAddress, issuingSigner = signer;
+    const correction = cvCorrection, snapshot = cvIssueSnapshot();
+    let submittedHash = null, confirmedId = null;
+    const ensure = async () => { await cvEnsureIssuer(issuingWallet,issuingSigner); if(!document.getElementById('cvIssueReviewed').checked || snapshot!==cvIssueSnapshot() || pdf!==document.getElementById('certPdf').files[0] || correction!==cvCorrection || document.getElementById('issueVersion').value!=='v2.2') throw Error('Issuance details changed. Check again before signing.'); };
     try {
         const reg = new ethers.Contract(CV22_REGISTRY, CV22_REG_ABI, cv22Reader());
         if (!(await reg.isActiveIssuer(userAddress))) throw new Error('This wallet is not an active V2.2 institution issuer. NUC must approve it in the V2.2 registry.');
@@ -596,11 +615,20 @@ async function cvIssueV22() {
         const chain = await provider.getNetwork();
         if (Number(chain.chainId) !== 80002) throw new Error('Switch MetaMask to Polygon Amoy (80002).');
         if (!pdf.name.toLowerCase().endsWith('.pdf') || pdf.size > 10 * 1024 * 1024) throw new Error('Select a PDF of at most 10 MB.');
-        setSt('issueSt', 'pending', 'Hashing PDF locally and preparing privacy-preserving commitments...');
+        await ensure();
+        setSt('issueSt', 'pending', 'Checking selected PDF against the academic details…');
+        const pdfReview = await cvCheckIssuePdf(institution, { requireReview:true }); await ensure();
+        const pdfSummary = pdfReview.matchedCount+' PDF field'+(pdfReview.matchedCount===1?'':'s')+' automatically matched; '+pdfReview.institutionReviewedCount+' confirmed through institution review.';
         const docHash = await sha256Pdf(pdf);
+        const request = await cvIssuanceAccess(issuingWallet, issuingSigner);
+        const preflightBody = { studentName:name, studentId:id, programme:prog, degreeClass:cls, completionYear:year, credentialReference:cvIssueReference(), docHash, supersedes:correction?.certificateId || ethers.ZeroHash };
+        const plan = await request('preflight', preflightBody); await ensure();
+        if (correction && !plan.predecessorRevoked) throw Error('Step 1 is still required: revoke the original, then return here to issue the replacement. No replacement transaction submitted.');
+        // Fail before uploading another encrypted PDF if fee data is unavailable.
+        let feeOverrides = await cvAmoyFeeOverrides(cv22Reader()); await ensure();
         const salt = ethers.hexlify(ethers.randomBytes(32));
-        const logicalId = ethers.keccak256(ethers.solidityPacked(['string', 'string', 'bytes32'], [id, year, salt]));
-        const identityCommitment = ethers.keccak256(ethers.solidityPacked(['string', 'string', 'bytes32'], [name, id, salt]));
+        const logicalId = plan.logicalId;
+        const identityCommitment = CVIssuancePolicy.commitments({ ...plan, studentName:name, studentId:id, salt, programme:prog, degreeClass:cls, completionYear:year, email, encryptedCid:'pending', ciphertextHash:ethers.ZeroHash }, ethers).identity;
         // Encrypt locally; only ciphertext leaves the browser. No student identifiers in Pinata metadata.
         setSt('issueSt', 'pending', 'Encrypting PDF locally (AES-256-GCM)…');
         const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
@@ -612,32 +640,45 @@ async function cvIssueV22() {
         const ciphertextHash = hex(await crypto.subtle.digest('SHA-256', ciphertext));
         const encryptedFile = new File([ciphertext], 'certificate.cvfenc', { type: 'application/octet-stream' });
         setSt('issueSt', 'pending', 'Uploading encrypted certificate to Pinata… Approve the wallet signature.');
-        const stored = await cv22UploadEncrypted(encryptedFile, ciphertextHash);
+        await ensure();
+        const stored = await cv22UploadEncrypted(encryptedFile, ciphertextHash); await ensure();
         document.getElementById('stuIpfs').value = stored.cid;
         // Commitment binds CID, ciphertext hash and disclosed metadata to the certificate.
-        const metadataCommitment = ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(
-            ['string', 'string', 'string', 'string', 'string', 'bytes32', 'bytes32'],
-            [prog, cls, year, email, stored.cid, ciphertextHash, salt]));
+        const metadataCommitment = CVIssuancePolicy.commitments({ ...plan, studentName:name, studentId:id, salt, programme:prog, degreeClass:cls, completionYear:year, email, encryptedCid:stored.cid, ciphertextHash }, ethers).metadata;
         const recovery = {
             version: 'v2.2', format: 'certiverf-aes256gcm-v1',
             encryptedCid: stored.cid, ciphertextHash, docHash, iv: hex(iv), aes256Key: hex(rawKey),
-            salt, logicalId, identityCommitment, metadataCommitment,
+            salt, logicalId, identityCommitment, metadataCommitment, commitmentVersion:plan.commitmentVersion, credentialReference:plan.credentialReference, supersedes:plan.supersedes,
             institutionCode, institutionId: String(institutionId), studentSurname: student.surname, studentFirstName: student.firstName, studentOtherNames: student.otherNames, keyId: 'CVF-KEY-' + privatePrefix + '-' + logicalId.slice(2, 26), certificateRegistry: CV22_CERTIFICATE, studentName: name, studentId: id, programme: prog, degreeClass: cls, completionYear: year, email
         };
         // Save recovery material BEFORE submitting the blockchain transaction.
         cv22SavePrivateRecord(recovery, 'CertiVerf-' + privatePrefix + '-' + stored.cid.slice(-12) + '-RECOVERY-PRIVATE.json');
-        const cert = new ethers.Contract(CV22_CERTIFICATE, CV22_CERT_ABI, signer);
-        const args = [logicalId, identityCommitment, metadataCommitment, docHash, ethers.ZeroHash];
-        const estimated = await cert.issueCertificate.estimateGas(...args);
-        const tx = await cert.issueCertificate(...args, { gasLimit: estimated * 120n / 100n });
+        await ensure();
+        // Recheck the latest predecessor and private duplicates immediately before submission.
+        const refreshed = await request('preflight',preflightBody); await ensure();
+        if(refreshed.logicalId!==logicalId || (correction && !refreshed.predecessorRevoked)) throw Error('Credential state changed. Check again.');
+        const cert = new ethers.Contract(CV22_CERTIFICATE, CV22_CERT_ABI, issuingSigner);
+        const args = [logicalId, identityCommitment, metadataCommitment, docHash, plan.supersedes];
+        feeOverrides = await cvAmoyFeeOverrides(cv22Reader());
+        const estimated = await cert.issueCertificate.estimateGas(...args,feeOverrides);
+        await ensure();
+        setSt('issueSt','pending','Review the transaction in MetaMask. Estimated priority fee: '+ethers.formatUnits(feeOverrides.maxPriorityFeePerGas,'gwei')+' gwei; maximum fee per gas: '+ethers.formatUnits(feeOverrides.maxFeePerGas,'gwei')+' gwei.');
+        const tx = await cert.issueCertificate(...args, { ...feeOverrides, gasLimit: estimated * 120n / 100n });
+        submittedHash = tx.hash;
         setSt('issueSt', 'pending', 'V2.2 transaction submitted: ' + tx.hash + '. Awaiting confirmation...');
         const receipt = await tx.wait();
         if (!receipt || receipt.status !== 1) throw new Error('Transaction was not confirmed successfully.');
         let certificateId = '';
         for (const log of receipt.logs) { try { const ev = cert.interface.parseLog(log); if (ev?.name === 'CertificateIssued') { certificateId = ev.args.certificateId; break; } } catch { } }
         if (!certificateId) throw new Error('Transaction confirmed but certificate ID could not be extracted. Inspect ' + tx.hash);
+        confirmedId = certificateId;
         const record = { ...recovery, certificateId, transactionHash: tx.hash };
+        // Receipt may arrive after an account switch. Always retain recovery, never display another wallet’s details.
         cv22SavePrivateRecord(record, 'CertiVerf-' + privatePrefix + '-' + certificateId.slice(2, 14) + '-PRIVATE.json');
+        await cvEnsureIssuer(issuingWallet,issuingSigner);
+        cvCorrection = null; document.getElementById('cvCorrectionPanel').hidden = true;
+        document.getElementById('cvIssueReviewed').checked = false;
+        document.getElementById('issueBtn').textContent = 'Issue certificate on blockchain';
         document.getElementById('issuedHash').textContent = certificateId;
         document.getElementById('issueResult').style.display = 'block';
         const qr = document.getElementById('issueQR'); qr.style.display = 'flex';
@@ -648,14 +689,14 @@ async function cvIssueV22() {
             setSt('issueSt', 'pending', 'Certificate issued successfully. Sign the private register access message to save academic details.');
             await cvSaveInstitutionRecord(record, issuingWallet, issuingSigner);
             privateRecordSaved = true;
-            if (signer === issuingSigner && userAddress === issuingWallet) setSt('issueSt', 'success', 'Certificate issued. Private institutional record saved. Keep the downloaded PRIVATE JSON securely; it contains the PDF decryption key.');
+            if (signer === issuingSigner && userAddress === issuingWallet) setSt('issueSt', 'success', 'Certificate issued. Private institutional record saved. '+pdfSummary+' Keep the downloaded PRIVATE JSON securely; it contains the PDF decryption key.');
         } catch (error) {
             console.error('Private register save failed:', error.message);
             if (signer === issuingSigner && userAddress === issuingWallet) setSt('issueSt', 'success', 'Certificate issued on-chain, but private register save was not confirmed. Keep the final PRIVATE JSON for later import. Do not reissue.');
         }
         return { success: true, certificateId, transactionHash: tx.hash, privateRecordSaved };
-    } catch (e) { setSt('issueSt', 'error', e.shortMessage || e.reason || e.message); return { success: false, error: e.message }; }
-    finally { btn.disabled = false; }
+    } catch (e) { const detail = confirmedId ? 'Certificate confirmed: '+confirmedId+'. Keep the final PRIVATE JSON and import it if needed. Do not reissue.' : submittedHash ? 'Transaction submitted: '+submittedHash+'. Check its receipt before retrying; do not issue again while its outcome is unknown.' : cvIssuanceErrorMessage(e); cvShowIssueError(detail); return { success: false, error: detail, submittedHash, confirmedId }; }
+    finally { btn.disabled = false; cvIssuanceBusy = false; }
 }
 
 async function doIssue(options = {}) {
@@ -998,9 +1039,41 @@ async function cvHistoryRecords(wallet = null) {
             if (!names.has(c.institutionId)) names.set(c.institutionId, reg.getInstitution(c.institutionId).catch(() => null));
             const inst = await names.get(c.institutionId); c.institutionName = inst?.name || 'Institution #' + c.institutionId; c.currentWallet = inst?.currentWallet || '';
         }
-        try { if (c.version === 'V1') { const r = await v1.verifyCertificate(c.certificateId); c.status = r.isValid ? 'Valid' : 'Revoked'; } else { const r = await v22.verifyCertificate(c.certificateId); if (String(r.record.institutionId) !== String(c.institutionId)) throw Error('Institution mismatch'); const status = CV22_STATUSES[Number(r.status)]; c.status = r.currentlyValid && status === 'Valid' ? 'Valid' : !r.currentlyValid && status && status !== 'Valid' ? status : 'Status unconfirmed'; } } catch (e) { console.warn('Certificate status unavailable', c.certificateId, e); }
+        try { if (c.version === 'V1') { const r = await v1.verifyCertificate(c.certificateId); c.status = r.isValid ? 'Valid' : 'Revoked'; } else { const r = await v22.verifyCertificate(c.certificateId); if (String(r.record.institutionId) !== String(c.institutionId)) throw Error('Institution mismatch'); const status = CV22_STATUSES[Number(r.status)]; c.status = r.currentlyValid && status === 'Valid' ? 'Valid' : !r.currentlyValid && status && status !== 'Valid' ? status : 'Status unconfirmed'; Object.assign(c,await cvHistoryChainDetails(c,r.record,v22)); } } catch (e) { console.warn('Certificate status unavailable', c.certificateId, e); }
     }));
+    if (unique.some(c=>c.replacementLookupFailed)) warnings.push('Some replacement links could not be checked. Those records retain their on-chain status.');
     return { records: unique.sort((a, b) => Number(b.issuedAt) - Number(a.issuedAt)), warnings };
+}
+async function cvHistoryChainDetails(c, record, contract) {
+    const result={logicalId:record.logicalId||'',supersedes:record.supersedes||'',replacementId:'',replacementVerified:false,replacementLookupFailed:false};
+    if (c.status!=='Revoked') return result;
+    const validId=id=>/^0x[0-9a-f]{64}$/i.test(id||'') && !/^0x0{64}$/i.test(id);
+    try {
+        if (!record.revoked || String(c.institutionId)!==String(record.institutionId)) throw Error('Revoked record not confirmed');
+        if (!validId(result.logicalId)) throw Error('Missing credential identifier');
+        const latest=await contract.latestByInstitutionAndLogicalId(record.institutionId,result.logicalId);
+        if (!validId(latest)) throw Error('Missing latest credential');
+        if (latest.toLowerCase()===c.certificateId.toLowerCase()) return result;
+        const replacement=(await contract.verifyCertificate(latest)).record;
+        if (String(replacement.institutionId)!==String(record.institutionId) || replacement.logicalId?.toLowerCase()!==result.logicalId.toLowerCase() || !validId(replacement.supersedes) || BigInt(replacement.issuedAt??0)===0n) throw Error('Replacement link not confirmed');
+        result.replacementId=latest; result.replacementVerified=true;
+    } catch { result.replacementLookupFailed=true; }
+    return result;
+}
+function cvHistoryIsReplaced(c) {
+    return c.version==='V2.2' && c.status==='Revoked' && c.replacementVerified===true && !c.replacementLookupFailed && /^0x[0-9a-f]{64}$/i.test(c.replacementId||'') && !/^0x0{64}$/i.test(c.replacementId) && c.replacementId.toLowerCase()!==c.certificateId.toLowerCase();
+}
+function cvHistoryMatchesFilter(c, filter) {
+    return filter==='All statuses' || (filter==='Replaced (revoked)' ? cvHistoryIsReplaced(c) : c.status===filter);
+}
+function cvHistoryStatusCell(c) {
+    const cell=cvHistoryNode('div'),status=cvHistoryNode('span',c.status);cell.append(status);
+    const id=cvHistoryIsReplaced(c)?c.replacementId:c.supersedes;
+    if(c.version==='V2.2' && /^0x[0-9a-f]{64}$/i.test(id||'') && !/^0x0{64}$/i.test(id)) {
+        const link=cvHistoryNode('a',cvHistoryIsReplaced(c)?'Replaced — view latest':'Replaces earlier record');
+        link.href=PAGE_URL+'?version=v2.2&hash='+encodeURIComponent(id);link.title=id;link.style.display='block';cell.append(link);
+    }
+    return cell;
 }
 let cvHistoryRun = 0, cvStatsRun = 0;
 async function loadHistory() {
@@ -1020,16 +1093,19 @@ function exportHistCSV() { document.getElementById('cvUnifiedExport')?.click(); 
 function cvRenderUnified(records,warnings,unlocked,authorize) {
     const el=document.getElementById('histContent'), run=cvPrivateRun, historyRun=cvHistoryRun;
     const current=()=>run===cvPrivateRun && historyRun===cvHistoryRun;
+    // A missing optional correction module must never lock otherwise valid private records.
+    const correctionAvailable=unlocked && typeof cvCorrectionHistoryAction==='function';
     el.replaceChildren(); window._histData=[];
     const search=cvHistoryNode('input'); search.type='search'; search.placeholder='Search certificates…'; search.setAttribute('aria-label',search.placeholder); search.style.width='100%';
     const filter=cvHistoryNode('select'); filter.setAttribute('aria-label','Certificate status');
-    for(const st of ['All statuses',...CV22_STATUSES,'Status unconfirmed']) {const opt=cvHistoryNode('option',st);opt.value=st;filter.append(opt);}
+    const options=['All statuses',...CV22_STATUSES.filter(st=>st!=='Superseded'),'Replaced (revoked)',...(records.some(c=>c.status==='Superseded')?['Superseded']:[]),'Status unconfirmed'];
+    for(const st of options) {const opt=cvHistoryNode('option',st);opt.value=st;filter.append(opt);}
     const btn=cvHistoryNode('button',unlocked?'Export private CSV':'Export CSV');btn.id='cvUnifiedExport';btn.type='button';btn.className='btn btn-ghost btn-sm';
     const notice=cvHistoryNode('p');notice.setAttribute('role','status');
     const table=cvHistoryNode('div');
-    const filtered=()=>records.filter(c=>(filter.value==='All statuses'||c.status===filter.value)&&[c.studentName,c.studentId,c.programme,c.certificateId,c.degreeClass,c.completionYear,c.status,c.version].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
-    const render=()=>{if(!current())return;table.replaceChildren();const list=filtered();table.append(cvHistoryNode('p',list.length+' of '+records.length+' records'));cvHistoryTable(table,['Version','Graduate / ID','Programme','Degree class','Completion year','Issued','Status','Certificate ID'],list.map(c=>{const b=cvHistoryNode('button',c.certificateId.slice(0,14)+'… Copy');b.className='copy-btn';b.title=c.certificateId;b.onclick=()=>navigator.clipboard.writeText(c.certificateId);return [c.version,[c.studentName,c.studentId].filter(Boolean).join(' / ') || (c.version==='V2.2'?'Private':'—'),c.programme || (c.version==='V2.2'?'Private':'—'),c.degreeClass||'—',c.completionYear||'—',fmtDate(c.issuedAt),c.status,b];}));};
-    const exportRows=async()=>{try{if(!current())return;if(unlocked)await authorize();if(!current())return;downloadCSV('certiverf_certificate_history.csv',['Version','Registry','Certificate ID','Institution ID','Student Name','Student ID','Programme','Degree class','Completion year','Issued','Status'],filtered().map(c=>[c.version,c.registry,c.certificateId,c.institutionId||'',c.studentName,c.studentId,c.programme,c.degreeClass,c.completionYear,fmtDate(c.issuedAt),c.status].map(cvCsvSafe)));notice.textContent='CSV download requested.';}catch{if(current())cvLockPrivate();}};
+    const filtered=()=>records.filter(c=>cvHistoryMatchesFilter(c,filter.value)&&[c.studentName,c.studentId,c.programme,c.certificateId,c.degreeClass,c.completionYear,c.status,c.version,cvHistoryIsReplaced(c)?'Replaced':'',c.replacementId||''].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
+    const render=()=>{if(!current())return;table.replaceChildren();const list=filtered();table.append(cvHistoryNode('p',list.length+' of '+records.length+' records'));cvHistoryTable(table,['Version','Graduate / ID','Programme','Degree class','Completion year','Issued','Status','Certificate ID',...(correctionAvailable?['Correction']:[])],list.map(c=>{const b=cvHistoryNode('button',c.certificateId.slice(0,14)+'… Copy');b.className='copy-btn';b.title=c.certificateId;b.onclick=()=>navigator.clipboard.writeText(c.certificateId);return [c.version,[c.studentName,c.studentId].filter(Boolean).join(' / ') || (c.version==='V2.2'?'Private':'—'),c.programme || (c.version==='V2.2'?'Private':'—'),c.degreeClass||'—',c.completionYear||'—',fmtDate(c.issuedAt),cvHistoryStatusCell(c),b,...(correctionAvailable?[cvCorrectionHistoryAction(c)]:[])];}));};
+    const exportRows=async()=>{try{if(!current())return;if(unlocked)await authorize();if(!current())return;downloadCSV('certiverf_certificate_history.csv',['Version','Registry','Certificate ID','Institution ID','Student Name','Student ID','Programme','Degree class','Completion year','Issued','Status','Replaces certificate','Latest replacement'],filtered().map(c=>[c.version,c.registry,c.certificateId,c.institutionId||'',c.studentName,c.studentId,c.programme,c.degreeClass,c.completionYear,fmtDate(c.issuedAt),c.status,c.supersedes||'',c.replacementId||''].map(cvCsvSafe)));notice.textContent='CSV download requested.';}catch{if(current())cvLockPrivate();}};
     btn.onclick=async()=>{if(!current())return;if(unlocked && !await cvDialog('Export confidential graduate data to this device?',{title:'Export private records?',action:'Export CSV'}))return;if(current())await exportRows();};
     search.oninput=render;filter.onchange=render;
     el.append(cvHistoryNode('p',unlocked?'Saved graduate details shown.':'Unlock to view saved graduate details.'));
@@ -1465,6 +1541,7 @@ async function loadNucStorage() {
 
 // Phase C.1: read-only V2.2 verification. No V2.2 transaction methods are exposed.
 const CV22_VERIFY_CERT_ABI = [
+    "function latestByInstitutionAndLogicalId(uint256,bytes32) view returns (bytes32)",
     "function registry() view returns (address)",
     "function verifyCertificate(bytes32 certificateId) view returns ((address originalIssuer,uint256 institutionId,bytes32 identityCommitment,bytes32 metadataCommitment,bytes32 docHash,bytes32 logicalId,bytes32 supersedes,uint64 issuedAt,uint64 revokedAt,bool revoked,bytes32 revocationReasonCommitment) record,bool currentlyValid,uint8 status)"
 ];
@@ -1539,6 +1616,17 @@ async function cv22Verify(hash) {
         ["Identity commitment", record.identityCommitment], ["Issued", fmtDate(record.issuedAt)],
         ["Revoked", record.revoked ? fmtDate(record.revokedAt) : "No"],
     ].forEach(([k, v]) => fields.appendChild(cv22Cell(k, v)));
+    // Show the immutable correction links without changing the Revoked verdict.
+    const linked = (label, id) => {
+        const cell = cv22Cell(label, id), a = document.createElement('a');
+        a.href = PAGE_URL + '?version=v2.2&hash=' + encodeURIComponent(id);
+        a.textContent = 'Open linked record'; cell.appendChild(a); fields.appendChild(cell);
+    };
+    if (record.supersedes && record.supersedes !== ethers.ZeroHash) linked('Replaces certificate', record.supersedes);
+    try {
+        const latest = await contract.latestByInstitutionAndLogicalId(record.institutionId,record.logicalId);
+        if (latest !== ethers.ZeroHash && latest.toLowerCase() !== hash.toLowerCase()) linked('Latest replacement certificate',latest);
+    } catch { fields.appendChild(cv22Cell('Replacement lookup','Unavailable; the status above remains authoritative.')); }
     const privacy = document.createElement("p"); privacy.className = "nuc-note";
     privacy.textContent = "V2.2 does not publish student names, matric numbers, or academic metadata. Identity and metadata commitments require independently authenticated, authorised off-chain disclosure; this screen does not establish holder identity.";
     fields.appendChild(privacy);
@@ -1624,6 +1712,15 @@ function cvMountPrivateHistory() {
     }),grantOut);grantPanel.append(grantTitle,grantBody);panel.append(grantPanel);
     history.before(panel); cvLockPrivate();
 }
+function cvPrivateAccessMessage(error, stage) {
+    if (stage === 'display') return 'Private records loaded, but this page could not display them. Refresh the page and unlock again.';
+    const message = error?.message || '';
+    if (error?.code === 'ACTION_REJECTED' || error?.code === 4001) return 'Wallet signature declined. Click Unlock when ready to approve it.';
+    if (/HTTP 401|Session expired/.test(message)) return 'Private session expired. Click Unlock and approve a fresh signature.';
+    if (/HTTP 403|Institution access denied/.test(message)) return 'This wallet cannot access these institution records. Connect the approved institution wallet.';
+    if (/Wallet or network changed|Connect your institution wallet/.test(message)) return 'Connect your institution wallet on Polygon Amoy, then unlock again.';
+    return 'Private access unavailable. Check the local backend connection, then click Unlock to retry.';
+}
 async function cvUnlockPrivate(reuse=false) {
     if(cvHistoryBusy) return;
     const cached=reuse?cvHistorySession:null;
@@ -1632,6 +1729,7 @@ async function cvUnlockPrivate(reuse=false) {
     const toggle=document.getElementById('cvPrivateToggle'); if(toggle)toggle.disabled=true;
     const run = cvPrivateRun, wallet = userAddress, currentSigner = signer;
     const out = document.getElementById('cvPrivateHistoryBody');
+    let stage = 'authentication';
     const current = () => run === cvPrivateRun && wallet === userAddress && currentSigner === signer;
     const ensure = async () => {
         if (!wallet || !currentSigner || !current() || sessionStorage.getItem('walletDisconnected')) throw Error('Connect your institution wallet');
@@ -1657,12 +1755,14 @@ async function cvUnlockPrivate(reuse=false) {
         session.expires=Date.now()+5*60*1000;
         }
         if(!current() || session.expires<=Date.now()) throw Error('Session expired');
+        stage = 'records';
         const data = await request('records',null,session.token);
         await ensure();
         if (!Array.isArray(data.records)) throw Error('Invalid register response');
         const rpc = cv22Reader(), reg = new ethers.Contract(CV22_REGISTRY,CV22_REG_ABI,rpc), cert = new ethers.Contract(CV22_CERTIFICATE,CV22_VERIFY_CERT_ABI,rpc);
         const id = await reg.institutionIdOf(wallet);
         if (String(id)!==String(data.institutionId) || !await reg.isActiveIssuer(wallet)) throw Error('Institution access denied');
+        stage = 'history';
         const {records,warnings}=await cvHistoryRecords(wallet);
         if(!current()) return;
         cvPublicHistory={records,warnings,wallet};
@@ -1670,17 +1770,18 @@ async function cvUnlockPrivate(reuse=false) {
         for (const r of data.records) {
             if (!current()) return;
             if (String(r.certificateRegistry).toLowerCase()!==CV22_CERTIFICATE.toLowerCase() || !/^0x[0-9a-fA-F]{64}$/.test(r.certificateId)) continue;
-            let status='Status unconfirmed', issued='';
+            let status='Status unconfirmed', issued='',chainDetails={logicalId:'',supersedes:'',replacementId:'',replacementVerified:false,replacementLookupFailed:false};
             try {
                 const v=await cert.verifyCertificate(r.certificateId);
                 if (String(v.record.institutionId)!==String(id)) continue;
                 issued=String(v.record.issuedAt);
                 const st=CV22_STATUSES[Number(v.status)];
                 if (v.currentlyValid && st==='Valid' || !v.currentlyValid && st && st!=='Valid') status=st;
+                chainDetails=await cvHistoryChainDetails({certificateId:r.certificateId,institutionId:String(id),status},v.record,cert);
             } catch { /* retain stored record with unconfirmed status */ }
             const key=CV22_CERTIFICATE.toLowerCase()+":"+r.certificateId.toLowerCase();
             const existing=rows.get(key);
-            rows.set(key,{...existing,version:'V2.2',registry:CV22_CERTIFICATE,certificateId:r.certificateId,institutionId:String(id),studentName:r.studentName,studentId:r.studentId,programme:r.programme,degreeClass:r.degreeClass,completionYear:r.completionYear,issuedAt:issued||existing?.issuedAt||'',status});
+            rows.set(key,{...existing,...chainDetails,version:'V2.2',registry:CV22_CERTIFICATE,certificateId:r.certificateId,institutionId:String(id),studentName:r.studentName,studentId:r.studentId,programme:r.programme,degreeClass:r.degreeClass,completionYear:r.completionYear,issuedAt:issued||existing?.issuedAt||'',status});
         }
         await ensure();
         if (!await reg.isActiveIssuer(wallet)) throw Error('Institution access denied');
@@ -1688,10 +1789,12 @@ async function cvUnlockPrivate(reuse=false) {
         if(session.expires<=Date.now()) throw Error('Session expired');
         cvHistorySession=session; cvPrivateVisible=true;
         ++cvHistoryRun;
+        if([...rows.values()].some(c=>c.replacementLookupFailed) && !warnings.some(w=>w.includes('replacement links')))warnings.push('Some replacement links could not be checked. Those records retain their on-chain status.');
+        stage = 'display';
         cvRenderUnified([...rows.values()].sort((a,b)=>Number(b.issuedAt)-Number(a.issuedAt)),warnings,true,async()=>{await ensure();if(!await reg.isActiveIssuer(wallet)||String(await reg.institutionIdOf(wallet))!==String(id))throw Error('Institution access denied');await ensure();});
         out.textContent='Private records unlocked'; if(toggle)toggle.textContent='Lock';
         clearTimeout(cvPrivateTimer); cvPrivateTimer=setTimeout(()=>cvLockPrivate(true),Math.max(0,session.expires-Date.now()));
-    } catch(e) { if(current()){cvLockPrivate(true);out.textContent='Private access unavailable. Unlock to retry.';} } finally { if(current()){cvHistoryBusy=false;if(toggle)toggle.disabled=false;} }
+    } catch(e) { if(current()){cvLockPrivate(true);out.textContent=cvPrivateAccessMessage(e,stage);} } finally { if(current()){cvHistoryBusy=false;if(toggle)toggle.disabled=false;} }
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',cvMountPrivateHistory,{once:true}); else cvMountPrivateHistory();
 
@@ -1793,7 +1896,7 @@ function cvOcrClaims(text){
  const heading=find(/^([^\n]+)\n\s*TEST CERTIFICATE\s*$/im);
  const institution=(/^CERTIVERF RESEARCH DATASET\b/i.test(heading)?'':heading)||find(/^(?:institution|university name)\s*[:\-]\s*([^\n]+)/im)||find(/^\s*((?:university of|federal university of|state university of|polytechnic of) [\p{L} .’'\-]+|[\p{L} .’'\-]+ (?:university|polytechnic))\s*$/imu);
  const programme=find(/^(?:degree programme|programme|course of study)\s*[:\-]\s*([^\n]+)/im)||find(/(?:awarded|conferred)\s+(?:with\s+)?(?:the\s+)?degree\s+of\s+([^\n]+)/i)||find(/(?:has been assigned the demonstration award of|has been awarded the degree of)\s*\n?\s*([^\n]+)/i);
- return {studentName:name,studentId:find(/(?:matriculation number|matric no\.?|student id|registration number)\s*[:\-]?\s*([A-Z0-9/\-]+)/i),programme,degreeClass:find(/\b(first class|second class upper|second class lower|third class|distinction|upper credit|lower credit)\b/i),completionYear:find(/(?:graduation year|completion year|year of graduation)\s*[:\-]?\s*((?:19|20)\d{2})/i),institution};
+ return {studentName:name,studentId:find(/(?:matriculation number|matric no\.?|student id|registration number)\s*[:\-]?\s*([A-Z0-9/\-]+)/i),programme,degreeClass:find(/\b(first class|second class upper|second class lower|third class|distinction|upper credit|lower credit|pass|merit)\b/i),completionYear:find(/(?:graduation year|completion year|year of graduation)\s*[:\-]?\s*((?:19|20)\d{2})/i),institution};
 }
 async function cvOcrScan(){
  if(cvOcrBusy)return;const file=cvOcrEl('cvOcrFile').files[0],status=cvOcrEl('cvOcrStatus');if(!file||! /\.(pdf|png|jpe?g)$/i.test(file.name)||file.size>20*1024*1024){status.textContent='Select a PDF, JPG or PNG up to 20 MB.';return;}
