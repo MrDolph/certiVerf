@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "c1a9e65f9bcf3608753c30bbd8e9fd0784efcba8",
+  "pagesCommit": "4fce50b3b1973f5bd401ab27f28af3cf72351295",
+  "render": {
+    "serviceId": "srv-dc9ed50jo6nc73cblh5g",
+    "deployId": "dep-dcdcp39ksfps73a5hcr0",
+    "status": "live",
+    "runtimeCommit": "c1a9e65f9bcf3608753c30bbd8e9fd0784efcba8",
+    "plan": "free",
+    "configurationChanges": false
+  },
+  "urls": {
+    "frontend": "https://mrdolph.github.io/certiVerf/v22/",
+    "backend": "https://certiverf-v22.onrender.com/",
+    "originalUrl": "https://mrdolph.github.io/certiVerf/v22/?version=v2.2&hash=0x22a817d029f0e4064394999670ed0a81ef0c6244ab6ce187950bec4877dd0684",
+    "replacementUrl": "https://mrdolph.github.io/certiVerf/v22/?version=v2.2&hash=0xe603672310e014c71e6b00fa0fe2be2a14111b828079d4bdc23ba5caaf37816b",
+    "previousUrl": "https://mrdolph.github.io/certiVerf/v22/?version=v2.2&hash=0x22a817d029f0e4064394999670ed0a81ef0c6244ab6ce187950bec4877dd0684"
+  },
+  "legacy": {
+    "mainCommit": "0d8eb8d5e32563f243476d0e429c1895d28a27dc",
+    "rootFilesByteIdentical": true,
+    "mainUnchanged": true,
+    "preexistingRpcReference": "Preserved only within byte-identical already-published V1; no new environment values in V2.2 or changed source files"
+  },
+  "checks": {
+    "freshLocalRegression": 101,
+    "localFullAppLinks": 5,
+    "liveHttpAndHashes": 56,
+    "liveBrowserLinks": 5,
+    "browserRuntimeExceptions": 0,
+    "publicAssetsHashed": 38,
+    "pagesBuild": "built"
+  },
+  "browserChecks": [
+    "Original revoked record auto-opens and links to the live latest replacement",
+    "Institution preference is preserved while public verification is visible",
+    "Clicking the actual replacement link opens its live public record",
+    "Clicking the actual predecessor link opens the earlier record",
+    "Browser network guard observed only allowed read-only API methods"
+  ],
+  "observedVerdicts": {
+    "original": "Revoked",
+    "latest": "Valid record; document not checked"
+  },
+  "initialBrowserAttempt": {
+    "outcome": "Failed to display record",
+    "cause": "Test network guard rejected cross-origin RPC OPTIONS preflight",
+    "resolution": "Allowed exact Pages-origin POST preflight to the existing RPC route; actual RPC POST method allowlist retained",
+    "applicationCodeChanged": false
+  },
+  "limitations": [
+    "No wallet signatures, authenticated hosted issuance/correction, or blockchain transactions performed",
+    "No private-record migration or row-level Neon integrity audit performed",
+    "Records created only locally do not automatically sync to hosted Neon; a private recovery record may require explicit import",
+    "PDF integrity remains not checked when no PDF is selected"
+  ],
+  "evidence": {
+    "http": "evaluation-results/github-release-20261210-all.json",
+    "browser": "evaluation-results/live-link-demo-1796918746991/result.json",
+    "initialBrowser": "evaluation-results/live-link-demo-1796918595298/browser.log",
+    "rawEvidenceIgnored": true
+  }
+}

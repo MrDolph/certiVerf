@@ -25,7 +25,11 @@ async function main(){
    if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.text);
    if(d.method==='Fetch.requestPaused'){
     const {request,requestId}=d.params,url=new URL(request.url);let safe=request.method==='GET';
-    if(url.origin===apiOrigin&&url.pathname==='/api/rpc'&&request.method==='POST'){
+    const headers=Object.fromEntries(Object.entries(request.headers).map(([k,v])=>[k.toLowerCase(),v]));
+    if(url.origin===apiOrigin&&url.pathname==='/api/rpc'&&request.method==='OPTIONS'){
+     safe=headers.origin===new URL(base).origin&&headers['access-control-request-method']==='POST';
+     requests.push({path:url.pathname,method:'OPTIONS',allowed:safe});
+    }else if(url.origin===apiOrigin&&url.pathname==='/api/rpc'&&request.method==='POST'){
      try{const q=JSON.parse(request.postData);safe=!Array.isArray(q)&&allowed.has(q.method);requests.push({path:url.pathname,method:q.method,allowed:safe});}catch{safe=false;}
     }else if(url.origin===apiOrigin&&url.pathname.startsWith('/api/'))safe=url.pathname==='/api/health'&&request.method==='GET';
     if(!safe)requests.push({path:url.pathname,method:request.method,allowed:false});
@@ -55,6 +59,7 @@ async function main(){
   assert.equal(requests.some(r=>!r.allowed),false);checks.push('Browser network guard observed only allowed read-only API methods');
   const report={date:new Date().toISOString(),scope:'Full unmodified '+(base.startsWith('https:')?'published Pages':'local')+' frontend, real public Amoy data, clean isolated browser; no private wallet/register',checks,originalUrl:oldUrl,replacementUrl:latest.url,previousUrl:latest.previous,originalHero:old.hero,replacementHero:latest.hero,requests,errors,preservedRole:true,images:['original.png','replacement.png']};
   fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({passed:checks.length,evidence:out,originalUrl:oldUrl,replacementUrl:latest.url,replacementHero:latest.hero}));
- }finally{clearTimeout(deadline);if(socket)socket.close();browser.kill();fs.closeSync(log);}
+ }catch(e){fs.writeFileSync(path.join(out,'failure.json'),JSON.stringify({error:e.message,checks,requests,errors},null,2));throw e;}
+ finally{clearTimeout(deadline);if(socket)socket.close();browser.kill();fs.closeSync(log);}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
