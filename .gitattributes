@@ -1,0 +1,29 @@
+# Freeze thesis evidence bytes so Git checkout does not change published SHA-256 values.
+# These rules apply only to the cited, non-secret evaluation summaries.
+/docs/evaluation/authority-encoding-coverage-2026-12-10.json -text
+/docs/evaluation/authority-identity-live-2026-12-05.json -text
+/docs/evaluation/f4-2026-12-04.json -text
+/docs/evaluation/f41-2026-12-04.json -text
+/docs/evaluation/f5-academic-mismatch-2026-12-04.json -text
+/docs/evaluation/f5-browser-2026-12-04.json -text
+/docs/evaluation/f5-correspondence-2026-12-04.json -text
+/docs/evaluation/f5-governance-2026-12-04.json -text
+/docs/evaluation/f5-issued-2026-12-04.json -text
+/docs/evaluation/f5-token-expiry-2026-12-04.json -text
+/docs/evaluation/f5-token-retry-2026-12-04.json -text
+/docs/evaluation/f5-v1-browser-2026-12-04.json -text
+/docs/evaluation/f5-verification-variants-2026-12-04.json -text
+/docs/evaluation/f5-wallet-free-2026-12-04.json -text
+/docs/evaluation/gas-comparison-readonly-2026-12-11.json -text
+/docs/evaluation/github-correction-release-2026-12-10.json -text
+/docs/evaluation/history-replacements-2026-12-10.json -text
+/docs/evaluation/issuance-correction-2026-12-10.json -text
+/docs/evaluation/neon-live-2026-12-05.json -text
+/docs/evaluation/neon-migration-2026-12-05.json -text
+/docs/evaluation/neon-three-record-transfer-2026-12-10.json -text
+/docs/evaluation/project-info-live-2026-12-05.json -text
+/docs/evaluation/public-hosting-2026-12-05.json -text
+/docs/evaluation/quiet-warmup-live-2026-12-05.json -text
+/docs/evaluation/same-pdf-reissue-2026-12-10.json -text
+/docs/evaluation/shared-local-neon-2026-12-10.json -text
+/docs/evaluation/thesis-evidence-checksums-2026-12-11.json -text

@@ -1,0 +1,54 @@
+{
+  "checkedOn": "2026-12-11",
+  "ssrn": {
+    "doi": "10.2139/ssrn.5375293",
+    "url": "https://ssrn.com/abstract=5375293",
+    "displayedAuthors": [
+      "Shraddha H D",
+      "Sushmitha N"
+    ],
+    "suggestedCitationIndexes": [
+      "H D, Shraddha",
+      "N, Sushmitha"
+    ],
+    "finding": "The initials-only APA entry was based on SSRN indexing, not missing author identities. Full displayed names are retained in the revised thesis for clarity; no surname expansion is invented."
+  },
+  "prabu": {
+    "doi": "10.1109/icnwc57852.2023.10127235",
+    "primaryURL": "https://ieeexplore.ieee.org/document/10127235/",
+    "metadataURL": "https://api.crossref.org/works/10.1109%2FICNWC57852.2023.10127235",
+    "metadataDepositor": "IEEE",
+    "authors": [
+      {
+        "given": "S",
+        "family": "Prabu"
+      },
+      {
+        "given": "M",
+        "family": "Sumathi"
+      },
+      {
+        "given": "M",
+        "family": "Rajkamal"
+      }
+    ],
+    "conference": "2023 International Conference on Networking and Communications (ICNWC)",
+    "pages": "1-7",
+    "publisher": "IEEE",
+    "authorCorroborationURL": "https://orcid.org/0000-0002-8039-0920",
+    "finding": "Publisher-deposited DOI metadata and co-author ORCID support M. Rajkamal, the conference and pages 1-7. ResearchGate displays Rajkamal Murugesan; this is a name-order/indexing variation, not evidence of a different contributor.",
+    "limitation": "IEEE Xplore direct automated access returned an empty HTTP 202; another IEEE request returned 418. No claim of direct visual inspection of the Xplore article page or PDF is made."
+  },
+  "nerd": {
+    "url": "https://www.ned.gov.ng/resources/NERD_national_policy.pdf",
+    "title": "National Policy for the Nigeria Education Repository and Databank Regulation, 2025",
+    "gazette": "No. 200, Vol. 112, 21 November 2025; Government Notice No. 75; S.I. No. 80",
+    "verificationLocations": [
+      "PDF page 2: document heading",
+      "PDF page 37: section 41 short title"
+    ],
+    "finding": "Both Policy and Regulation occur in the official title. Retain the existing title and official URL."
+  },
+  "functionalChanges": false,
+  "privateSourcesPublished": false
+}

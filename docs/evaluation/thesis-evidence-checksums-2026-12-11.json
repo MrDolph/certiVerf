@@ -1,0 +1,283 @@
+{
+  "date": "2026-12-11",
+  "hashConvention": "SHA-256 of exact archived bytes; no line-ending conversion. Canonical-LF hashes are additional cross-checkout aids.",
+  "evidence": [
+    {
+      "id": "L1",
+      "path": "evaluation-results/f1-f2-2026-11-30T15-11-50-323Z/summary.json",
+      "bytes": 737,
+      "sha256": "b5df65730aaeefafe64439abaccabc204ce5c36f15eae31e7e299cabc21360fd",
+      "sha256CanonicalLF": "b5df65730aaeefafe64439abaccabc204ce5c36f15eae31e7e299cabc21360fd",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "L2",
+      "path": "evaluation-results/f1-f2-2026-11-30T16-20-07-986Z/summary.json",
+      "bytes": 739,
+      "sha256": "8c5a8c2488eead857942ff3a11dc0d622f835a4d849d27e7ce84884ff7afaf6c",
+      "sha256CanonicalLF": "8c5a8c2488eead857942ff3a11dc0d622f835a4d849d27e7ce84884ff7afaf6c",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "L3",
+      "path": "evaluation-results/f2a-2026-12-01T12-38-16-508Z/summary.json",
+      "bytes": 704,
+      "sha256": "5ae9b49cbc905b104c19943628254a8e876cce42260970600f2e70ef120462db",
+      "sha256CanonicalLF": "5ae9b49cbc905b104c19943628254a8e876cce42260970600f2e70ef120462db",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "D1",
+      "path": "evaluation-results/f3-2026-11-30T17-26-35-774Z/summary.json",
+      "bytes": 754,
+      "sha256": "921378cf9bd5a3657e482b4e5a52d68975c69a1de5621822c913d1e9c943b984",
+      "sha256CanonicalLF": "921378cf9bd5a3657e482b4e5a52d68975c69a1de5621822c913d1e9c943b984",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "G1",
+      "path": "docs/evaluation/f5-governance-2026-12-04.json",
+      "bytes": 1410,
+      "sha256": "a27c6483e8b6cb2a2351d9c49a3a454927bc9c853a2c8f7c90317d696a794b22",
+      "sha256CanonicalLF": "3b68cb2ce1293057bbaf131031b764f1a42de6d5a0176b89232ca895cd4c493b",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "A1",
+      "path": "docs/evaluation/f5-issued-2026-12-04.json",
+      "bytes": 1825,
+      "sha256": "c62df0a3c3b710cae2ae15883510907b10c7cd71b110459caf3c3ac7a19a733a",
+      "sha256CanonicalLF": "8d2e763566795b6b43b23b7a9caa476f6c0e91e702fccb6373d2bb578bba30ad",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "A2",
+      "path": "docs/evaluation/gas-comparison-readonly-2026-12-11.json",
+      "bytes": 1471,
+      "sha256": "63fffeaa23adf0fa2971ff2271fba48ae06856bb140ce91da0e728705ed82abb",
+      "sha256CanonicalLF": "ebcad9ecd154f355db42873b144c154205b9044feb2e2adbfb05d583cb105454",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": null
+    },
+    {
+      "id": "B1",
+      "path": "docs/evaluation/f5-browser-2026-12-04.json",
+      "bytes": 1105,
+      "sha256": "febdf3b7693c29d5bc40ba5169e99e352d7e6583f88934a00d6701889bb80f2a",
+      "sha256CanonicalLF": "8beb603f708bf195e0511f857cb947f9bde580a09e1cfb7923aacd5e106ff337",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "B2",
+      "path": "docs/evaluation/f5-verification-variants-2026-12-04.json",
+      "bytes": 2036,
+      "sha256": "e461f976bf4e3e80ed4e47971f452b9ffb7d503544459960ae60d78e954e17bd",
+      "sha256CanonicalLF": "9d1de5e181773fc0f9ffe77230a3805ab582e1dc07adbed3565f9a501350d5f7",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "B3",
+      "path": "docs/evaluation/f5-wallet-free-2026-12-04.json",
+      "bytes": 476,
+      "sha256": "5e7844956c6374b05c3ecd2eea3b21c35f035e5c92ceef21fa3cb20e0f50698d",
+      "sha256CanonicalLF": "9abf677a5a671b718972346b6b2b07dc96b2f2ab658a8c58dc8e44f2f47726de",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "B4",
+      "path": "docs/evaluation/f5-correspondence-2026-12-04.json",
+      "bytes": 3914,
+      "sha256": "9455d8cbab33f9f7ba22cd106a5ed93193c26d4186d1ec26f90a1f5828f8da0b",
+      "sha256CanonicalLF": "1c74c4fc9a26f436f127e2d8baebfdaccb3fa132b62017c99b274738c5ac3a94",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "B5",
+      "path": "docs/evaluation/f5-token-retry-2026-12-04.json",
+      "bytes": 1019,
+      "sha256": "a77b654ad73ef2f72ba8039b6a725fdc50de78332390bc86f9c6e3e3be65ac74",
+      "sha256CanonicalLF": "9bfab4d284d211eea0bb9cac62150c2713854b1db972bc1f0ff9c09fc19c4036",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "B6",
+      "path": "docs/evaluation/f5-token-expiry-2026-12-04.json",
+      "bytes": 874,
+      "sha256": "d9266caa9c820d4f9d876adceb7506d262a65048e71cd0ac25378f3970c42b64",
+      "sha256CanonicalLF": "c1a6fa6e8f6d626bda852754ae0c4f6404765ae6312187f09b62f26389a54cb1",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "B7",
+      "path": "docs/evaluation/f5-academic-mismatch-2026-12-04.json",
+      "bytes": 1374,
+      "sha256": "71f20d6648596199c296e4ab02a0d27f7394dfb95bcdd26577bdc21769f1f8a7",
+      "sha256CanonicalLF": "352c8a3192d926a3b60bc1293825ba32f186891c1441ba6a8ef6b77a20e970e7",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "B8",
+      "path": "docs/evaluation/f5-v1-browser-2026-12-04.json",
+      "bytes": 1538,
+      "sha256": "52a25a2f63c7bf003ce0c7c1fcb00763b4a10527c49a224bfa5ac2c7a45178e5",
+      "sha256CanonicalLF": "90d3c15724f0bb9be6194ab253978da4b9554b2fc0f1effa0843eaa294267c18",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "S1",
+      "path": "docs/evaluation/f41-2026-12-04.json",
+      "bytes": 1824,
+      "sha256": "26b73bd3cdf81d72a829dc886a3dd06030bf86355a8e822eb60f876406cd1578",
+      "sha256CanonicalLF": "ff8bc9df152338115442b41b8d0262e1b772654dd578c5f514c31a09d4969aba",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "S2",
+      "path": "docs/evaluation/f4-2026-12-04.json",
+      "bytes": 1654,
+      "sha256": "d06944f72c78e1cbb2126a399788ff8be3520f88b5906671bca57b2565659bcb",
+      "sha256CanonicalLF": "e81fd16a83483ac33fab5170c8d4c16562eb7eac07a81f26897914a1c4ab36e7",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "N1",
+      "path": "docs/evaluation/neon-live-2026-12-05.json",
+      "bytes": 1909,
+      "sha256": "2e3283d1727c2f5ddfed1480c21cb7dc531760cfbf6a9c2767959fbf429d8925",
+      "sha256CanonicalLF": "04ad894963fff561d9287ff43665b124350079d5d29091b3c866ebfad130f067",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "N2",
+      "path": "docs/evaluation/neon-migration-2026-12-05.json",
+      "bytes": 2060,
+      "sha256": "0d439048f865c29b04ffe14ed0e870513163a1bd772f65b249cfa0478e6663ec",
+      "sha256CanonicalLF": "3c0c18d30abf8a16a8a53efaf48f11a3f7dfb1e20608b57e0c2bca11a6a9ba14",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "N3",
+      "path": "docs/evaluation/neon-three-record-transfer-2026-12-10.json",
+      "bytes": 2170,
+      "sha256": "bedde11bdd3586bc8fbe24eaacf2209f1e71f653935f72966a93b14c21ee953b",
+      "sha256CanonicalLF": "bedde11bdd3586bc8fbe24eaacf2209f1e71f653935f72966a93b14c21ee953b",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "N4",
+      "path": "docs/evaluation/shared-local-neon-2026-12-10.json",
+      "bytes": 2664,
+      "sha256": "c62e3d5adc83079da6a2e445b1671c5f2baa4c2413aa3c0a3ca60fdce998aaed",
+      "sha256CanonicalLF": "c62e3d5adc83079da6a2e445b1671c5f2baa4c2413aa3c0a3ca60fdce998aaed",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "H1",
+      "path": "docs/evaluation/public-hosting-2026-12-05.json",
+      "bytes": 7026,
+      "sha256": "96b50afb4790e11f63a8fadcde898310ac11d42596ddf1b5f5d0324083478914",
+      "sha256CanonicalLF": "ac9e33f480e7101cca9da239c24eab84736d285d6dab71292d2ed72e0dc500b3",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "H2",
+      "path": "docs/evaluation/project-info-live-2026-12-05.json",
+      "bytes": 663,
+      "sha256": "021897a3d9db171da9d4bbd8cc7898d48626e6b1c882ac4869de411d8becdf99",
+      "sha256CanonicalLF": "021897a3d9db171da9d4bbd8cc7898d48626e6b1c882ac4869de411d8becdf99",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "H3",
+      "path": "docs/evaluation/authority-identity-live-2026-12-05.json",
+      "bytes": 997,
+      "sha256": "91aba7a8247a4f74335948198ffa970891ee645d014fd7f4e1433f3077a8cafe",
+      "sha256CanonicalLF": "91aba7a8247a4f74335948198ffa970891ee645d014fd7f4e1433f3077a8cafe",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "H4",
+      "path": "docs/evaluation/quiet-warmup-live-2026-12-05.json",
+      "bytes": 1015,
+      "sha256": "6857395e65e1636fe6534ed702f75f829da4832f4ac70c844c03e6af155feb59",
+      "sha256CanonicalLF": "6857395e65e1636fe6534ed702f75f829da4832f4ac70c844c03e6af155feb59",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "R1",
+      "path": "docs/evaluation/authority-encoding-coverage-2026-12-10.json",
+      "bytes": 3342,
+      "sha256": "07f8054f11337799a71b140a7028737928541e26fdf58d2e234d3b9c4cde11c4",
+      "sha256CanonicalLF": "84e58bb9b0e8675aa7f7f076b2bc1f3ba17a68ab2ac60ebe2392207077477032",
+      "lineEndings": "CRLF",
+      "previousThesisHashMatched": true
+    },
+    {
+      "id": "R2",
+      "path": "docs/evaluation/issuance-correction-2026-12-10.json",
+      "bytes": 6274,
+      "sha256": "78ed1ab48ab3220cd82f16c41c8bb0e677ab4453f21b8091303605b1411fd9fe",
+      "sha256CanonicalLF": "78ed1ab48ab3220cd82f16c41c8bb0e677ab4453f21b8091303605b1411fd9fe",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": false
+    },
+    {
+      "id": "R3",
+      "path": "docs/evaluation/same-pdf-reissue-2026-12-10.json",
+      "bytes": 4879,
+      "sha256": "8fe8c7f4e9789544de822ca150c7fd9d91e28660a040b6f1b9d3f4fdf0e6479f",
+      "sha256CanonicalLF": "8fe8c7f4e9789544de822ca150c7fd9d91e28660a040b6f1b9d3f4fdf0e6479f",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": false
+    },
+    {
+      "id": "R4",
+      "path": "docs/evaluation/history-replacements-2026-12-10.json",
+      "bytes": 3742,
+      "sha256": "026119a94b2648925b703c0a733c6caef09771de4cf74202b241f507400d8ca3",
+      "sha256CanonicalLF": "026119a94b2648925b703c0a733c6caef09771de4cf74202b241f507400d8ca3",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": false
+    },
+    {
+      "id": "R5",
+      "path": "docs/evaluation/github-correction-release-2026-12-10.json",
+      "bytes": 3020,
+      "sha256": "03da03af9c0160af2cd694c1f6b2e3eeb3e59248483db192436844ca055f51e0",
+      "sha256CanonicalLF": "03da03af9c0160af2cd694c1f6b2e3eeb3e59248483db192436844ca055f51e0",
+      "lineEndings": "LF",
+      "previousThesisHashMatched": false
+    }
+  ],
+  "privateArchive": "CertiVerf_Private_Evaluation_Evidence_Source_Verified_11-12-2026.zip",
+  "rawFoldersRetained": true,
+  "excludedRuntimeData": [
+    "Transient browser profiles and dependency/build caches; original folders retained locally"
+  ],
+  "applicationChanged": false,
+  "supplement": "Read-only gas/source verification added; no original raw data changed"
+}

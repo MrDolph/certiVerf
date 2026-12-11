@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-10",
+  "scope": "User-approved normal local backend cutover to the existing hosted Neon database; SQLite retained",
+  "configuration": {
+    "date": "2026-12-10T16:37:41.745Z",
+    "localBackend": "postgres",
+    "targetProject": "patient-mouse-15289424",
+    "targetBranch": "br-frosty-water-bgkbtpjo",
+    "database": "certiverf",
+    "pooledConnection": true,
+    "verifiedTLS": true,
+    "matchingLocalAssociations": 14,
+    "sqliteRecords": 7,
+    "sqliteReferences": 7,
+    "existingEnvironmentPreserved": true,
+    "originalEnvironmentBackupEncrypted": true,
+    "privateValuesPrinted": false,
+    "sqliteFilesRetained": true
+  },
+  "verification": {
+    "date": "2026-12-10T16:39:01.504Z",
+    "passed": 8,
+    "checks": [
+      "Local operational .env selects PostgreSQL and the existing shared database",
+      "Local GET /api/health returned 200",
+      "Local GET / returned 200",
+      "Local GET /api/v22/register/records returned 401",
+      "Local POST /api/v22/register/issuance/preflight returned 401",
+      "Actual local configured storage returns six UNILAG and one LASUSTECH complete records from Neon",
+      "Original SQLite academic records and references remain logically identical to the consistent backup",
+      "Isolated failed PostgreSQL startup exits with failure and does not listen or fall back to SQLite"
+    ],
+    "localServerPid": 716,
+    "sharedRecords": 7,
+    "sqliteBackupRetained": true,
+    "applicationCodeChanged": false,
+    "privateValuesPrinted": false,
+    "limitations": [
+      "Real wallet re-unlock in the user browser remains user confirmation",
+      "No new private record or blockchain transaction created as a test",
+      "Original SQLite is a dated backup, not an automatic replica of future Neon changes"
+    ]
+  },
+  "privateArchive": ".local-archive/neon-migration-1796920558148",
+  "localServerPid": 716,
+  "replacedLocalServerPid": 18648,
+  "hostedServiceChanged": false,
+  "thesisEdited": false,
+  "remaining": [
+    "User browser hard refresh and new private unlock after local restart",
+    "Any offline SQLite-to-Neon import remains separately controlled; whole-database replacement on deploy was not implemented"
+  ],
+  "notes": [
+    "Local .env contains the user-authorised pooled connection privately; credentials never printed or committed",
+    "Original local environment backed up with authenticated encryption and verified recovery",
+    "Normal startup uses PostgreSQL; no application source changes, migration, contract/RPC/address changes or blockchain transactions",
+    "SQLite is a dated retained backup and evaluation store, not a live Neon replica"
+  ]
+}

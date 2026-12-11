@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-11",
+  "scope": "Read-only check of already recorded Amoy issuance; no signing or transactions",
+  "transactionHash": "0x0114f68f01da42c25b878e515d66ece2093f26e7f63b73c0a608ee4db984cee8",
+  "explorer": "https://amoy.polygonscan.com/tx/0x0114f68f01da42c25b878e515d66ece2093f26e7f63b73c0a608ee4db984cee8",
+  "contractAddress": "0x6270cd6EaDA9B0867dE9Ba51Ae201fE962Fb1aE9",
+  "expectedContractMatches": true,
+  "chainId": "80002",
+  "selector": "0x31038abc",
+  "function": "issueCertificate",
+  "inputBytes": 164,
+  "digestArguments": 5,
+  "zeroPredecessor": true,
+  "documentDigestMatchesRecordedFixture": true,
+  "gasUsed": "243774",
+  "status": 1,
+  "localMeanGas": 218568.132,
+  "differenceGas": 25205.867999999988,
+  "differencePercent": 11.53227040436068,
+  "liveRuntimeBytes": 3157,
+  "localArtifactRuntimeBytes": 3157,
+  "maskedRuntimeMatches": true,
+  "maskedRuntimeWithoutMetadataMatches": true,
+  "localCompiler": "0.8.20+commit.a1b79de6",
+  "localCompilerSettings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "viaIR": true,
+    "evmVersion": "paris"
+  },
+  "limitations": [
+    "Local runtime comparison uses the currently retained artifact, not independently proven historical F1 deployed bytecode",
+    "The observed gas difference does not by itself identify its cause",
+    "Gas price changes affect transaction fees and cannot explain a difference in gas units"
+  ]
+}

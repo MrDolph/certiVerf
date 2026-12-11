@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-10",
+  "scope": "User-approved targeted UNILAG local SQLite to existing production Neon transfer",
+  "projectId": "patient-mouse-15289424",
+  "branchId": "br-frosty-water-bgkbtpjo",
+  "database": "certiverf",
+  "institutionId": "2",
+  "sourceBackup": ".local-archive/neon-migration-1796919712338",
+  "transfer": {
+    "recordsInserted": 3,
+    "referencesInserted": 3,
+    "updates": 0,
+    "deletes": 0,
+    "verifiedAssociations": 6,
+    "preexistingTargetRowsPreserved": 28
+  },
+  "verification": {
+    "hostedInstitutionRecords": 6,
+    "hostedInstitutionReferences": 6,
+    "remainingChanges": 0,
+    "verifiedTLS": true,
+    "sourceAndHostedCommitmentsMatch": true,
+    "actualBackendStorageReadsPassed": true,
+    "localAcademicDataUnchanged": true,
+    "independentNeonCounts": {
+      "record": 6,
+      "reference": 6
+    }
+  },
+  "preTransferRegression": {
+    "syntheticMigrationChecks": 14
+  },
+  "planDigest": "42cb7e3e6e1c9f351b1ca1fb72f9eb50f2356282ec7c688872b942d4eaecde7d",
+  "checks": [
+    "Verified immutable SQLite backup and selected exactly three scoped records with three references",
+    "Verified TLS and intended production database",
+    "Every pre-existing target row retained byte-for-byte, with six imported associations verified",
+    "All six hosted UNILAG records and their references decrypt and match chain commitments",
+    "Actual backend storage list and verificationRecord return all six complete scoped records",
+    "Live local academic records and references remain logically unchanged"
+  ],
+  "privateValuesPrinted": false,
+  "notes": [
+    "Backups and one-off operator remain ignored and local; no plaintext academic export",
+    "Terminal raw-mode echo disabled for credential handoff; no credentials written to .env or command arguments",
+    "Initial plain-pipe credential input ended before a credential was supplied; no target mutation occurred in that attempt",
+    "No app changes, redeploy, commits, pushes, environment/RPC/address changes, IPFS operations or blockchain transactions",
+    "Real user-wallet browser refresh remains user confirmation; no signature performed by the agent"
+  ]
+}
